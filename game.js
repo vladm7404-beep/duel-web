@@ -1,10 +1,11 @@
 import { WEAPONS, CLASSES, SKINS, SUITS, HP, ROUND_MS, weaponById, Gun, Body, Match, damageOf, damageTo } from './core.js';
+import { LANGS, guess, setLang, lang, tr, trf, decimal } from './lang.js';
 import { drawFighter, drawSuit, loadSuit, mannequin } from './suits.js';
 import { mazeMenu, wireMaze, mazeInfo, mazeRun } from './mazeview.js';
 import { Haunt, GHOSTS, REACH, touches, axes, axesDrag, heading, local, project, wrap } from './ghosts.js';
 
 const $ = id => document.getElementById(id);
-const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); for (const k of ['textContent', 'alt']) if (k in props) e[k] = tr(props[k]); e.append(...kids.map(tr)); return e; };
 const store = { get(k) { try { return localStorage.getItem('duel.' + k); } catch { return null; } }, set(k, v) { try { localStorage.setItem('duel.' + k, v); } catch { /* приватный режим */ } } };
 const known = (list, v) => list.some(([k]) => k === v) ? v : '';
 
@@ -120,7 +121,7 @@ function host() {
 }
 function join(code) {
   net.host = false; const p = newPeer(); if (!p) return;
-  sheet(el('h2', { textContent: 'Соединяемся', className: 'wait' }), el('p', { textContent: `Бой ${code}. Обычно это занимает несколько секунд.` }), row(btn('Отмена', () => leave(''))));
+  sheet(el('h2', { textContent: 'Соединяемся', className: 'wait' }), el('p', { textContent: trf('Бой {0}. Обычно это занимает несколько секунд.', code) }), row(btn('Отмена', () => leave(''))));
   p.on('open', () => wire(p.connect(PREFIX + code, { reliable: true })));
   setTimeout(() => { if (net.peer === p && !match) leave(NETFAIL); }, 20000);
 }
@@ -211,7 +212,7 @@ function slash(now) {
 }
 function hauntOver() {
   trigger = null; play('lose'); const was = +store.get('ghosts') || 0, record = haunt.wave > was; if (record) store.set('ghosts', haunt.wave);
-  $('over').replaceChildren(el('h2', { textContent: `Волна ${haunt.wave}` }), el('p', { textContent: record ? 'Это новый рекорд.' : `Рекорд: волна ${was}.` }), el('p', { textContent: `Призраков ${haunt.kills}, точность ${accuracy()}%, в голову ${heads}` }), btn('Ещё раз', survive, 'main'), btn('Выйти', () => leave('')));
+  $('over').replaceChildren(el('h2', { textContent: trf('Волна {0}', haunt.wave) }), el('p', { textContent: record ? 'Это новый рекорд.' : trf('Рекорд: волна {0}.', was) }), el('p', { textContent: trf('Призраков {0}, точность {1}%, в голову {2}', haunt.kills, accuracy(), heads) }), btn('Ещё раз', survive, 'main'), btn('Выйти', () => leave('')));
   $('over').hidden = false;
 }
 function drawGhost(v) {
@@ -243,13 +244,13 @@ function arrows(cx, cy) {
 }
 function hauntHud(now, L, R, y, cx, cy) {
   const b = haunt.state === 'break', first = !haunt.wave;
-  text(b && first ? 'Призраки' : `Волна ${haunt.wave}`, L + 20 * u, y, 15, WHITE); text(b ? first ? '' : `Точность ${accuracy()}%` : `Осталось ${haunt.left}`, cx, y, 17, WHITE, { w: 600, align: 'center' });
+  text(b && first ? 'Призраки' : trf('Волна {0}', haunt.wave), L + 20 * u, y, 15, WHITE); text(b ? first ? '' : trf('Точность {0}%', accuracy()) : trf('Осталось {0}', haunt.left), cx, y, 17, WHITE, { w: 600, align: 'center' });
   const y2 = y + 28 * u; battery(L + 6 * u, y2 - 13 * u, 52 * u, 18 * u, haunt.hp, now); text(String(haunt.hp), L + 68 * u, y2 + 1 * u, 17, haunt.hp <= 25 ? RED : WHITE, { w: 700, face: COND });
   if (!b) return arrows(cx, cy);
   const s = Math.ceil((haunt.ends - haunt.t) / 1000);
-  text(first ? 'Призраки летят из углов' : `Волна ${haunt.wave} пройдена`, cx, cy - 78 * u, 20, WHITE, { w: 700, align: 'center' });
-  text(first ? (tilt.on ? 'Стойте на месте и поворачивайтесь' : 'Водите пальцем, чтобы осмотреться') : `Здоровье +25, в голову ${heads}`, cx, cy - 55 * u, 15, WHITE, { align: 'center' });
-  text(`${first ? 'Начало' : 'Следующая'} через ${s}`, cx, cy - 30 * u, 15, DIM, { align: 'center' });
+  text(first ? 'Призраки летят из углов' : trf('Волна {0} пройдена', haunt.wave), cx, cy - 78 * u, 20, WHITE, { w: 700, align: 'center' });
+  text(first ? (tilt.on ? 'Стойте на месте и поворачивайтесь' : 'Водите пальцем, чтобы осмотреться') : trf('Здоровье +25, в голову {0}', heads), cx, cy - 55 * u, 15, WHITE, { align: 'center' });
+  text(trf(first ? 'Начало через {0}' : 'Следующая через {0}', s), cx, cy - 30 * u, 15, DIM, { align: 'center' });
   const w = 78 * u, by = cy + 48 * u; g.beginPath(); g.rect(cx - w, by - 20 * u, w * 2, 40 * u); g.fillStyle = 'rgba(0,0,0,.45)'; g.fill(); g.strokeStyle = WHITE; g.lineWidth = 1.6 * u; g.stroke(); text('Начать сейчас', cx, by + 5.5 * u, 15, WHITE, { w: 600, align: 'center' });
   zones.push({ x: cx, y: by, r: 0, w, h: 24 * u, act: () => haunt?.skip() });
 }
@@ -263,13 +264,13 @@ function say(t, bad = false) { note = t; warn = bad; drawBar(); }
 
 function drawMenu() {
   const w0 = shown, blade = w0 === KNIFE;
-  $('gname').textContent = w0.name; $('gcal').textContent = w0.cal.label;
-  $('stats').replaceChildren(...(blade ? [['Урон', w0.cal.damage], ['Дальность', '2 м'], ['Патроны', 'не нужны'], ['За призрака', `+${w0.heal} здоровья`]]
-    : [['Голова/грудь/нога', ['head', 'body', 'leg'].map(z => Math.min(HP, damageTo(w0, z) * w0.pellets)).join('/')], ['Магазин', w0.mag], w0.cls === 'sniper' ? ['Прицел', w0.zoom + '×'] : ['Темп', w0.auto ? w0.rpm + ' в мин' : 'одиночный'], ['Перезарядка', (w0.reload / 1000).toFixed(1).replace('.', ',') + ' с']])
+  $('gname').textContent = tr(w0.name); $('gcal').textContent = tr(w0.cal.label);
+  $('stats').replaceChildren(...(blade ? [['Урон', w0.cal.damage], ['Дальность', '2 м'], ['Патроны', 'не нужны'], ['За призрака', trf('+{0} здоровья', w0.heal)]]
+    : [['Голова/грудь/нога', ['head', 'body', 'leg'].map(z => Math.min(HP, damageTo(w0, z) * w0.pellets)).join('/')], ['Магазин', w0.mag], w0.cls === 'sniper' ? ['Прицел', w0.zoom + '×'] : ['Темп', w0.auto ? trf('{0} в мин', w0.rpm) : 'одиночный'], ['Перезарядка', trf('{0} с', decimal((w0.reload / 1000).toFixed(1)))]])
     .map(([k, v]) => el('div', {}, el('dt', { textContent: k }), el('dd', { textContent: v }))));
   for (const k of ['gun', 'skin', 'suit']) $('p-' + k).hidden = k !== panel;
   $('seg').replaceChildren(...[['gun', 'Оружие'], ['skin', 'Раскраска'], ['suit', 'Костюм']].map(([k, t]) => { const b = el('button', { type: 'button', textContent: t, onclick: () => { panel = k; drawMenu(); } }); b.setAttribute('aria-pressed', k === panel); return b; }));
-  $('load').replaceChildren(...[[main, 'Основное'], [side, 'Пистолет'], [KNIFE, 'Мачете']].map(([w, t]) => { const b = el('button', { type: 'button', onclick: () => { shown = w; tab = w.cls; panel = 'gun'; drawMenu(); } }, el('img', { src: art('icon', w, skin), alt: `${t}: ${w.name}` })); b.setAttribute('aria-pressed', w === shown); return b; }));
+  $('load').replaceChildren(...[[main, 'Основное'], [side, 'Пистолет'], [KNIFE, 'Мачете']].map(([w, t]) => { const b = el('button', { type: 'button', onclick: () => { shown = w; tab = w.cls; panel = 'gun'; drawMenu(); } }, el('img', { src: art('icon', w, skin), alt: `${tr(t)}: ${tr(w.name)}` })); b.setAttribute('aria-pressed', w === shown); return b; }));
   $('tabs').replaceChildren(...CLASSES.map(([k, t]) => { const b = el('button', { type: 'button', textContent: t, onclick: () => { tab = k; drawMenu(); } }); b.setAttribute('aria-pressed', k === tab); return b; }));
   $('cards').replaceChildren(...WEAPONS.filter(w => w.cls === tab).map(w => {
     const b = el('button', { type: 'button', onclick: () => choose(() => { shown = w; if (isSide(w)) { side = w; store.set('side', w.id); } else if (isMain(w)) { main = w; store.set('main', w.id); } play(w === KNIFE ? 'clap' : 'mag_in', .6); }) }, el('img', { src: art('icon', w, skin), alt: '' }), el('b', { textContent: w.name }), el('span', { textContent: w.cal.label }));
@@ -290,7 +291,7 @@ function drawMenu() {
 let heroKey = '';
 function drawHero() {
   const c = $('hero'), W = c.clientWidth, H = c.clientHeight, d = Math.min(devicePixelRatio || 1, 3), w0 = shown, key = [w0.id, skin, suit, W, H, d].join(); if (!W || key === heroKey) return;
-  const fresh = heroKey && heroKey.split(',').slice(0, 3).join() !== [w0.id, skin, suit].join(); heroKey = key; c.setAttribute('aria-label', `${SUITS.find(q => q[0] === suit)[1] === 'Без' ? 'Боец' : SUITS.find(q => q[0] === suit)[1]}, ${w0.name}`);
+  const fresh = heroKey && heroKey.split(',').slice(0, 3).join() !== [w0.id, skin, suit].join(); heroKey = key; c.setAttribute('aria-label', `${tr(suit ? SUITS.find(q => q[0] === suit)[1] : 'Боец')}, ${tr(w0.name)}`);
   const img = new Image(); img.onload = () => loadSuit(suit || 'none', () => {
     if (key !== heroKey) return; c.width = W * d; c.height = H * d; const g = c.getContext('2d'); g.scale(d, d); g.imageSmoothingQuality = 'high';
     const top = document.querySelector('h1').offsetTop, k = Math.min((H - top) / 132, W / 122); drawFighter(g, suit, w0.id, img, W * .46, top + k * 63, k);
@@ -298,12 +299,21 @@ function drawHero() {
   }); img.src = art('icon', w0, skin);
 }
 new ResizeObserver(() => { if (!$('menu').hidden) drawHero(); }).observe($('hero'));
+/** Выбор языка: сразу переводит всё, что на экране. */
+function applyLang() {
+  document.documentElement.lang = lang() === 'zh' ? 'zh-Hans' : lang(); document.title = tr('Дуэль в кадре'); const h = document.querySelector('h1'); h.textContent = tr('ДУЭЛЬ'); h.setAttribute('aria-label', tr('Дуэль в кадре')); document.querySelector('.tag').textContent = tr('В КАДРЕ');
+  $('lang').lastChild.textContent = LANGS.find(l => l[0] === lang())[2]; $('lang').setAttribute('aria-label', `${tr('Язык')}: ${LANGS.find(l => l[0] === lang())[1]}`); heroKey = ''; $('suits').replaceChildren(); drawMenu(); drawBar();
+}
+function askLang(back = closeSheet) {
+  sheet(el('h2', { textContent: 'Язык' }), el('div', { className: 'langs' }, ...LANGS.map(([k, name]) => { const b = el('button', { type: 'button', className: 'btn' + (k === lang() ? ' main' : ''), textContent: name, lang: k, onclick: () => { store.set('lang', k); setLang(k); applyLang(); back(); } }); b.setAttribute('aria-pressed', k === lang()); return b; })), row(btn('Назад', () => back())));
+}
+$('lang').onclick = () => askLang();
 function choose(fn) { if (match?.meReady) return; fn(); drawMenu(); }
 function drawBar() {
   const p = el('p', { textContent: note, className: warn ? 'warn' : '' });
   if (match) {
     const r = match.meReady;
-    p.textContent = match.enemyReady ? 'Соперник готов и ждёт вас.' : r ? 'Ждём, пока соперник нажмёт «Готов».' : note || 'Соперник выбирает оружие.'; p.className = '';
+    p.textContent = tr(match.enemyReady ? 'Соперник готов и ждёт вас.' : r ? 'Ждём, пока соперник нажмёт «Готов».' : note || 'Соперник выбирает оружие.'); p.className = '';
     $('bar').replaceChildren(p, btn(r ? 'Ждём' : 'Готов', () => { match.ready(performance.now()); drawBar(); }, 'main', { disabled: r }), btn('Выйти', () => leave('')));
   } else {
     $('bar').replaceChildren(...(note ? [p] : []), btn('Создать бой', () => begin(host), 'main'), btn('Войти по коду', () => begin(() => askCode())), btn('Тренировка', () => begin(train), 'third'), btn('Призраки', () => { const ask = askMotion(); loadGhosts(); begin(survive, false, ask); }, 'third'), btn('Лабиринт', () => { wakeAudio(); mazeMenu(mazeApi); }, 'third'));
@@ -325,19 +335,20 @@ let token = 0;
 function showCode() {
   const url = location.origin + location.pathname + '?c=' + net.code;
   const share = btn('Отправить ссылку', async () => {
-    try { if (navigator.share) await navigator.share({ title: 'Дуэль в кадре', text: 'Заходи в бой, код ' + net.code, url }); else { await navigator.clipboard.writeText(url); share.textContent = 'Ссылка скопирована'; } } catch { /* передумал */ }
+    try { if (navigator.share) await navigator.share({ title: tr('Дуэль в кадре'), text: trf('Заходи в бой, код {0}', net.code), url }); else { await navigator.clipboard.writeText(url); share.textContent = tr('Ссылка скопирована'); } } catch { /* передумал */ }
   }, 'main');
   sheet(el('h2', { textContent: 'Ждём соперника', className: 'wait' }), el('p', { textContent: 'Второй игрок открывает эту же страницу, нажимает «Войти по коду» и вводит:' }), el('div', { className: 'code', textContent: net.code }), el('p', { textContent: 'Не сворачивайте страницу, пока он не войдёт.' }), row(share, btn('Отмена', () => leave(''))));
 }
 function askCode(v = '') {
-  const i = el('input', { inputMode: 'numeric', maxLength: 5, placeholder: '00000', value: v, autocomplete: 'off' }); i.setAttribute('aria-label', 'Код боя');
+  const i = el('input', { inputMode: 'numeric', maxLength: 5, placeholder: '00000', value: v, autocomplete: 'off' }); i.setAttribute('aria-label', tr('Код боя'));
   const go = () => { const c = i.value.replace(/\D/g, ''); if (c.length === 5) { i.blur(); join(c); } else i.focus(); };
   i.onkeydown = e => { if (e.key === 'Enter') go(); };
   sheet(el('h2', { textContent: 'Код боя' }), el('p', { textContent: 'Пять цифр с экрана соперника.' }), i, row(btn('Войти', go, 'main'), btn('Отмена', () => leave(''))));
 }
 function safety(then) {
   const li = (a, b) => el('li', {}, el('b', { textContent: a }), b);
-  sheet(el('h2', { textContent: 'Прежде чем стрелять' }), el('ul', {},
+  const say = $('lang').cloneNode(true); say.removeAttribute('id'); say.className = 'lang flat'; say.onclick = () => askLang(() => safety(then));
+  sheet(say, el('h2', { textContent: 'Прежде чем стрелять' }), el('ul', {},
     li('Смотрите по сторонам', 'Играйте там, где нет машин, лестниц и ям. На бегу в экран не смотрите.'),
     li('В руках только телефон', 'Не берите ничего похожего на оружие: прохожие и полиция не знают, что это игра.'),
     li('Только со своими', 'Наводите камеру на того, кто согласился играть. Видео не записывается и не покидает телефон.')),
@@ -386,7 +397,7 @@ function onMatch(e) {
   else if (e === 'pause') { trigger = null; play(match.result === 'won' ? 'win' : 'lose', .7); }
   else if (e === 'over') {
     trigger = null; const won = match.my > match.enemy; play(won ? 'win' : 'lose');
-    $('over').replaceChildren(el('h2', { textContent: won ? 'Победа' : 'Поражение' }), el('p', { textContent: `Счёт ${match.my} : ${match.enemy}` }),
+    $('over').replaceChildren(el('h2', { textContent: won ? 'Победа' : 'Поражение' }), el('p', { textContent: trf('Счёт {0} : {1}', match.my, match.enemy) }),
       btn('Ещё бой', () => { match?.again(); closeArena(); say('Можно сменить оружие. Нажмите «Готов» для нового боя.'); }, 'main'), btn('Выйти', () => leave('')));
     $('over').hidden = false;
   }
@@ -421,6 +432,7 @@ function loop(now0) {
 }
 
 function text(s, x, y, px, color, { w = 500, face = SANS, align = 'left', shadow = true } = {}) {
+  s = tr(s);
   g.font = `${w} ${px * u}px ${face}`; g.textAlign = align; g.fillStyle = color;
   if (shadow) { g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = 3 * u; g.shadowOffsetY = .6 * u; }
   g.fillText(s, x, y, CW - 24 * u); g.shadowColor = 'transparent'; g.shadowBlur = g.shadowOffsetY = 0; return g.measureText(s).width;
@@ -448,7 +460,7 @@ function paint(now, b) {
   const ht = now - hurtAt; if (ht < 450) { q = g.createRadialGradient(cx, cy, Math.min(CW, CH) * .3, cx, cy, Math.hypot(CW, CH) * .55); q.addColorStop(0, 'rgba(224,48,30,0)'); q.addColorStop(1, `rgba(224,48,30,${.85 * (1 - ht / 450)})`); g.fillStyle = q; g.fillRect(0, 0, CW, CH); }
   sparks = sparks.filter(p => now - p.t < p.l); for (const p of sparks) { const t = (now - p.t) / 1000; g.globalAlpha = 1 - (now - p.t) / p.l; circle(p.x + p.vx * t, p.y + p.vy * t + 220 * u * t * t, p.r, p.tone === '#ff7a2e' && p.r > 2.4 * u ? '#ffd9a0' : p.tone); } g.globalAlpha = 1;
   corners(L - 4 * u, T - 2 * u, R + 4 * u, B, 16 * u, WHITE, 1.6 * u);
-  if (ended) { if (st === 'pause') banner(match.result === 'won' ? 'Раунд за вами' : match.result === 'lost' ? 'Раунд проигран' : 'Ничья', `Счёт ${match.my} : ${match.enemy}`); return; }
+  if (ended) { if (st === 'pause') banner(match.result === 'won' ? 'Раунд за вами' : match.result === 'lost' ? 'Раунд проигран' : 'Ничья', trf('Счёт {0} : {1}', match.my, match.enemy)); return; }
 
   // Верх: запись, счёт, заряд батареи как здоровье.
   const y = T + 22 * u; if (st !== 'fight' || Math.floor(now / 500) % 2) circle(L + 9 * u, y - 5 * u, 4.5 * u, RED);
@@ -458,7 +470,7 @@ function paint(now, b) {
     const y2 = y + 28 * u; battery(L + 6 * u, y2 - 13 * u, 52 * u, 18 * u, match.hp, now); text(String(match.hp), L + 68 * u, y2 + 1 * u, 17, match.hp <= 25 ? RED : WHITE, { w: 700, face: COND });
     text('враг', R - 48 * u, y2, 13, DIM, { align: 'right' }); battery(R - 42 * u, y2 - 10 * u, 34 * u, 13 * u, match.enemyHp, now);
   } else if (haunt) hauntHud(now, L, R, y, cx, cy);
-  else { text('Тренировка', L + 20 * u, y, 15, WHITE); text(`Попаданий ${hits} из ${shots}`, L + 6 * u, y + 24 * u, 15, WHITE); }
+  else { text('Тренировка', L + 20 * u, y, 15, WHITE); text(trf('Попаданий {0} из {1}', hits, shots), L + 6 * u, y + 24 * u, 15, WHITE); }
   const ex = R - 14 * u, ey = y - 6 * u; circle(ex, ey, 14 * u, 'rgba(0,0,0,.4)'); g.strokeStyle = WHITE; g.lineWidth = 2 * u; g.beginPath(); for (const d of [-1, 1]) { g.moveTo(ex - 5 * u, ey - 5 * u * d); g.lineTo(ex + 5 * u, ey + 5 * u * d); } g.stroke(); zones.push({ x: ex, y: ey, r: 26 * u, act: () => leave('') });
   if (!alive) return banner('Вы выбыли', '');
 
@@ -467,7 +479,7 @@ function paint(now, b) {
   if (weapon === KNIFE) { text(weapon.name, L + 6 * u, B - 28 * u, 30, WHITE, { w: 700, face: COND }); text('Удар вблизи, убийство лечит', L + 6 * u, B - 10 * u, 12, WHITE); }
   else {
     const low = gun.ammo <= weapon.mag / 5, aw = text(String(gun.ammo), L + 6 * u, B - 28 * u, 38, low ? RED : WHITE, { w: 700, face: COND }); text('/ ' + weapon.mag, L + 12 * u + aw, B - 28 * u, 16, DIM);
-    text(gun.reloading ? 'Перезарядка' : gun.ammo ? `${weapon.name}, ${weapon.cal.label}` : 'Пусто', L + 6 * u, B - 10 * u, 12, WHITE);
+    text(gun.reloading ? 'Перезарядка' : gun.ammo ? `${tr(weapon.name)}, ${tr(weapon.cal.label)}` : 'Пусто', L + 6 * u, B - 10 * u, 12, WHITE);
   }
   // Кнопки: огонь как кнопка записи, перезарядка, зум.
   const fx = R - 38 * u, fy = CH > CW ? CH * .62 : CH * .60, on = trigger !== null && canShoot();
@@ -540,12 +552,12 @@ for (const t of ['touchstart', 'touchmove']) hud.addEventListener(t, e => e.prev
 for (const t of ['gesturestart', 'contextmenu', 'dblclick']) document.addEventListener(t, e => { if (e.target.tagName !== 'INPUT') e.preventDefault(); });
 
 // ---------- старт ----------
-drawMenu(); drawBar();
+setLang(store.get('lang') || guess()); applyLang();
 const invite = /^\d{5}$/.exec(new URLSearchParams(location.search).get('c') || '')?.[0];
-const first = () => { if (invite) { history.replaceState(null, '', location.pathname); sheet(el('h2', { textContent: 'Вас зовут в бой' }), el('p', { textContent: `Код ${invite}. Оружие и костюм можно выбрать после соединения.` }), row(btn('Войти в бой', () => begin(() => join(invite)), 'main'), btn('Не сейчас', closeSheet))); } };
+const first = () => { if (invite) { history.replaceState(null, '', location.pathname); sheet(el('h2', { textContent: 'Вас зовут в бой' }), el('p', { textContent: trf('Код {0}. Оружие и костюм можно выбрать после соединения.', invite) }), row(btn('Войти в бой', () => begin(() => join(invite)), 'main'), btn('Не сейчас', closeSheet))); } };
 if (store.get('safe')) first(); else safety(first);
 loadModel().catch(e => console.warn('model', e));
 // Для автотестов: только чтение.
-const mazeApi = { $, el, btn, play, store, art, sheet, closeSheet, wake: wakeAudio, leave: t => leave(t), kit: () => [main, side, KNIFE], skin: () => skin, suit: () => suit };
+const mazeApi = { $, el, tr, trf, btn, play, store, art, sheet, closeSheet, wake: wakeAudio, leave: t => leave(t), kit: () => [main, side, KNIFE], skin: () => skin, suit: () => suit };
 wireMaze($('mazecv'));
 window.duel = { get maze() { return mazeInfo(); }, get run() { return mazeRun(); }, get info() { return { note, sounds: Object.keys(audio.buf).length, playing: playing(), locked, slot, held: weapon.id, ammo: gun?.ammo, aim, shots, hits, step: eye.step, ms: eye.ms, scale: eye.body?.scale, model: !!eye.model, code: net.code, enemySuit: enemy.suit, haunt: haunt && { wave: haunt.wave, state: haunt.state, hp: haunt.hp, kills: haunt.kills, heads, acc: accuracy(), left: haunt.left, tilt: tilt.on, near: haunt.list.filter(z => !z.dead).map(z => ({ id: z.id, d: z.d, el: z.el, off: wrap(z.az - heading(sight())) })) }, match: match && { state: match.state, hp: match.hp, enemyHp: match.enemyHp, my: match.my, enemy: match.enemy, round: match.round } }; } };

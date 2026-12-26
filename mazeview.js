@@ -2,6 +2,7 @@
 import { Run, LEVELS, PLACES, REELS, WALL, PROP, DOOR, FLOOR, PITCH, FULL, wrap } from './maze.js';
 import { limb } from './suits.js';
 import { Gun, WEAPONS } from './core.js';
+import { tr, trf } from './lang.js';
 
 const RED = '#e0301e', WHITE = '#f6f4ee', DIM = '#b1ada5', ACID = '#d6ff2e', HEAD = 'Head,"Avenir Next",Roboto,sans-serif', SANS = '-apple-system,system-ui,Roboto,sans-serif', TAU = Math.PI * 2;
 const LOOK = [
@@ -10,7 +11,7 @@ const LOOK = [
   { top: '#10131a', edge: '#33506b', lit: [84, 106, 138], lamp: '80,190,255', dark: '3,5,11' },
 ];
 const ROWS = { duck: 0, toaster: 1, cactus: 2, ghost: 3 }, BITS = { duck: ['#ffd42a', '#fff1a8'], toaster: ['#c98a45', '#d9dcde'], cactus: ['#3f9a2f', '#ff77b7'], ghost: ['#9fdcff', '#ffffff'], zombie: ['#cfc4a2', '#7fa05a'], spider: ['#8d9196', '#ff4a30'] };
-const PROPS = [[0, 1, 2], [3, 4, 5], [6, 7, 8]], NAMES = { duck: 'утка', toaster: 'тостер' };
+const PROPS = [[0, 1, 2], [3, 4, 5], [6, 7, 8]];
 // Длина ствола по оси: от приклада до дула, в сантиметрах от рукояти.
 const AXIS = [[-5.4, 14.6], [-6.5, 16.9], [-5.3, 20.5], [-6.8, 22.1], [-21.3, 32.7], [-18.9, 22.1], [-22, 29.6], [-16.9, 25.4], [-21.2, 50], [-23.4, 47.6], [-25.8, 50], [-21.8, 51.1], [-24.3, 52.1], [-21.5, 46.1], [-24.6, 67.1], [-21.9, 72.7]];
 
@@ -27,8 +28,8 @@ const pad = { move: null, aim: null, keys: new Set(), mouse: null }, gun = () =>
 
 export function mazeMenu(a) {
   api = a; const open = Math.min(LEVELS.length, 1 + (+api.store.get('maze') || 0)), { el, btn } = api;
-  const tile = (l, i) => { const n = i + 1, b = el('button', { type: 'button', className: 'scene p' + l.place, disabled: n > open, onclick: () => start(n) }, el('strong', { textContent: n }), el('b', { textContent: PLACES[l.place].name }), el('span', { textContent: n > open ? 'Закрыто' : n < open ? 'Пройдено' : 'Босс: ' + PLACES[l.place].title })); return b; };
-  api.sheet(el('h2', { textContent: 'Лабиринт' }), el('p', { textContent: 'На киностудии ожил реквизит. Соберите три плёнки, откройте зал босса и победите его.' }), el('div', { className: 'scenes' }, ...LEVELS.map(tile)), el('div', { className: 'row' }, btn(open > 1 ? `Играть сцену ${open}` : 'Начать', () => start(open), 'main'), btn('Назад', () => api.leave(''))));
+  const tile = (l, i) => { const n = i + 1, b = el('button', { type: 'button', className: 'scene p' + l.place, disabled: n > open, onclick: () => start(n) }, el('strong', { textContent: n }), el('b', { textContent: PLACES[l.place].name }), el('span', { textContent: n > open ? 'Закрыто' : n < open ? 'Пройдено' : trf('Босс: {0}', tr(PLACES[l.place].title)) })); return b; };
+  api.sheet(el('h2', { textContent: 'Лабиринт' }), el('p', { textContent: 'На киностудии ожил реквизит. Соберите три плёнки, откройте зал босса и победите его.' }), el('div', { className: 'scenes' }, ...LEVELS.map(tile)), el('div', { className: 'row' }, btn(open > 1 ? trf('Играть сцену {0}', open) : 'Начать', () => start(open), 'main'), btn('Назад', () => api.leave(''))));
   preload(1);
 }
 function preload(n) { for (const f of ['t_foes', 't_spider', 't_props', 't_guns', 't_zombie', 's_zombie', 't_' + (api.suit() || 'none'), 's_' + (api.suit() || 'none'), 'floor' + LEVELS[n - 1].place, 'icon_k1' + (api.skin() ? '_' + api.skin() : '')]) pic(f); }
@@ -37,7 +38,7 @@ function start(n) {
   preload(n); api.closeSheet(); run = new Run(n); look = LOOK[run.level.place]; floor = null;
   kit = api.kit().map(w => ({ w, gun: new Gun({ ...w, auto: true }), ic: pic(`icon_${w.id}${api.skin() ? '_' + api.skin() : ''}`) })); slot = 0; shotAt = swingAt = -1e6; swapAt = 0; shake = 0; bits = []; marks = []; trails = []; nums = []; says = []; rings = []; shots = hits = 0; pad.move = pad.aim = null; pad.keys.clear();
   box = api.$('maze'); cv = api.$('mazecv'); g = cv.getContext('2d'); shade ||= document.createElement('canvas'); sg = shade.getContext('2d'); api.$('mazeover').hidden = true; box.hidden = false; api.$('menu').inert = true; size(); cam.x = run.x; cam.y = run.y;
-  tell(`Сцена ${n}: ${run.place.name}`, 'Найдите три плёнки', 3600); api.play('clap', .8); navigator.wakeLock?.request('screen').then(l => { if (wake) wake.release().catch(() => {}); wake = l; if (box.hidden) { l.release().catch(() => {}); wake = null; } }).catch(() => {});
+  tell(trf('Сцена {0}: {1}', n, tr(run.place.name)), 'Найдите три плёнки', 3600); api.play('clap', .8); navigator.wakeLock?.request('screen').then(l => { if (wake) wake.release().catch(() => {}); wake = l; if (box.hidden) { l.release().catch(() => {}); wake = null; } }).catch(() => {});
   started = last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
 }
 let wake = null;
@@ -48,7 +49,7 @@ function size() {
   shade.width = Math.ceil(W / 3); shade.height = Math.ceil(H / 3); const s = getComputedStyle(api.$('safe')); safe = [s.paddingTop, s.paddingRight, s.paddingBottom, s.paddingLeft].map(parseFloat);
 }
 addEventListener('resize', () => { if (run) size(); });
-const tell = (a, b = '', ms = 2200) => says = [{ a, b, t: performance.now(), ms }];
+const tell = (a, b = '', ms = 2200) => says = [{ a: tr(a), b: tr(b), t: performance.now(), ms }];
 
 // ---------- управление ----------
 const R = () => 46 * u;
@@ -108,7 +109,7 @@ function react(ev, now) {
     if (e === 'wake') { if (Math.random() < .6) near(VOICE[f.kind][0], f, .45, VOICE[f.kind][1]); } else if (e === 'quack') near('quack', f, .9, f.boss ? .5 : f.size < 1 ? 1.5 : 1); else if (e === 'pop') near('pop', f, .6, f.boss ? .7 : 1); else if (e === 'spike') near('splat', f, .7, 1.6); else if (e === 'bite') near('bite', f, .6);
     else if (e === 'splat') { near('splat', { x, y }, .4); const c = kind === 'toast' ? ['#d9a35a', '#8a5226'] : ['#d8c890']; for (let i = 0; i < 6; i++) { const a = Math.random() * TAU, v = 1 + Math.random() * 2; bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: .03 + Math.random() * .04, c: c[i % c.length], t: now, l: 260 + Math.random() * 200, s: 2 }); } }
     else if (e === 'hurt') { api.play('hurt', .8); shake = Math.min(1, shake + .5); navigator.vibrate?.(30); } else if (e === 'kit') { api.play('heal', .8); nums.push({ x, y, n: '+35', t: now, good: true }); }
-    else if (e === 'reel') { api.play('reel', .9); rings.push({ x, y, t: now, c: ACID }); tell(`Плёнка ${n} из ${REELS}`, n < REELS ? 'Здоровье +30' : 'Зал босса открыт. Идите по стрелке', n < REELS ? 1700 : 3200); }
+    else if (e === 'reel') { api.play('reel', .9); rings.push({ x, y, t: now, c: ACID }); tell(trf('Плёнка {0} из {1}', n, REELS), n < REELS ? 'Здоровье +30' : 'Зал босса открыт. Идите по стрелке', n < REELS ? 1700 : 3200); }
     else if (e === 'door') setTimeout(() => run && api.play('gate', .9), 350); else if (e === 'boss') { api.play('boss', 1); shake = 1; tell(run.place.title, 'Босс', 2000); } else if (e === 'slam') { shake = Math.min(1, shake + .7); near('chop', f, .8, .6); rings.push({ x: f.x, y: f.y, t: now, c: '#fff' }); }
     else if (e === 'aim') near('beep', f, .8, .7); else if (e === 'beam') near('beam', f, .8); else if (e === 'flash') { near('shot_57', f, .5, .5); rings.push({ x: f.x, y: f.y, t: now, c: '#fff', big: true }); }
     else if (e === 'die') { spray(f, f.boss ? 90 : 20); rings.push({ x: f.x, y: f.y, t: now, c: BITS[f.kind][0], big: f.boss }); marks.push({ x: f.x, y: f.y, c: BITS[f.kind][0], r: f.r * 1.5, s: Math.random() * 9 }); if (marks.length > 60) marks.shift(); near(f.kind === 'duck' ? 'quack' : f.kind === 'ghost' ? 'gdie' : 'splat', f, .9, f.kind === 'duck' ? .65 : .8); if (f.boss) { shake = 1; api.play('boss', .8, 1.5); } }
@@ -118,7 +119,7 @@ function react(ev, now) {
 function finish(won) {
   const n = run.no, s = Math.round(run.t / 1000), time = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`, acc = shots ? Math.min(100, Math.round(hits / shots * 100)) : 0, was = +api.store.get('maze') || 0; if (won && n > was) api.store.set('maze', n); api.play(won ? 'win' : 'lose');
   const { el, btn } = api, more = won && n < LEVELS.length, o = api.$('mazeover');
-  o.replaceChildren(el('h2', { textContent: won ? 'Снято!' : 'Стоп, камера' }), el('p', { textContent: won ? (more ? `Сцена ${n} пройдена.` : 'Все шесть сцен пройдены. Вы звезда.') : `Реквизит победил. Плёнок собрано: ${run.got} из ${REELS}.` }), el('p', { textContent: `Время ${time}, врагов ${run.kills}, точность ${acc}%` }), more ? btn('Следующая сцена', () => start(n + 1), 'main') : btn(won ? 'Сыграть снова' : 'Ещё дубль', () => start(n), 'main'), btn('Выйти', quit)); o.hidden = false;
+  o.replaceChildren(el('h2', { textContent: won ? 'Снято!' : 'Стоп, камера' }), el('p', { textContent: won ? (more ? trf('Сцена {0} пройдена.', n) : 'Все шесть сцен пройдены. Вы звезда.') : trf('Реквизит победил. Плёнок собрано: {0} из {1}.', run.got, REELS) }), el('p', { textContent: trf('Время {0}, врагов {1}, точность {2}%', time, run.kills, acc) }), more ? btn('Следующая сцена', () => start(n + 1), 'main') : btn(won ? 'Сыграть снова' : 'Ещё дубль', () => start(n), 'main'), btn('Выйти', quit)); o.hidden = false;
 }
 
 // ---------- рисование ----------
@@ -223,7 +224,7 @@ function hero(now, dt) {
   else { const [z0, z1] = AXIS[i], c = (z0 + z1) / 2, back = rec + sw * 14 + pr * 4, gy = (pistol ? -40 : -24) + back, sc = pistol ? 1.35 : 1.06, fore = pistol ? 3 : Math.min(26, z1 * .55); arms = { r: [[17, -1], [21, -13], [pistol ? 5 : 6, gy + 6]], l: [[-17, -1], [-20, -17], [pistol ? 0 : 1 - pr * 8, gy - fore + 6 + pr * 16]], gun: () => { const im = pic('t_guns'); if (!ready(im)) return; g.save(); g.translate(4 * k, gy * k); g.rotate(-pr * .35 - sw * .8); const h = 120 * k * sc, yy = -(c + 2) * k * sc; g.drawImage(im, i * 48, ['', 'gold', 'tiger'].indexOf(api.skin()) * 300, 48, 300, -h * .08 * 1.25, yy - h / 2, h * .16 * 1.25, h); g.restore(); } }; }
   body(kind, k, run.walk, step, now, run.t - run.hurtAt < 70 && run.hurtAt > 0, arms); g.restore(); g.globalAlpha = 1;
 }
-function txt(s, x, y, px, color, { w = 600, face = SANS, align = 'left', shade: sh = true } = {}) { g.font = `${w} ${px * u}px ${face}`; g.textAlign = align; if (sh) { g.fillStyle = 'rgba(0,0,0,.55)'; g.fillText(s, x + 1, y + 1.4 * u); } g.fillStyle = color; g.fillText(s, x, y); return g.measureText(s).width; }
+function txt(s, x, y, px, color, { w = 600, face = SANS, align = 'left', shade: sh = true } = {}) { s = tr(s); g.font = `${w} ${px * u}px ${face}`; g.textAlign = align; if (sh) { g.fillStyle = 'rgba(0,0,0,.55)'; g.fillText(s, x + 1, y + 1.4 * u); } g.fillStyle = color; g.fillText(s, x, y); return g.measureText(s).width; }
 const chip = (x, y, w, h, c) => { const q = Math.min(8 * u, h * .28); g.fillStyle = c; g.beginPath(); g.moveTo(x + q, y); g.lineTo(x + w, y); g.lineTo(x + w, y + h - q); g.lineTo(x + w - q, y + h); g.lineTo(x, y + h); g.lineTo(x, y + q); g.fill(); };
 const dot = (x, y, r, fill, line, lw) => { g.beginPath(); g.arc(x, y, r, 0, TAU); if (fill) { g.fillStyle = fill; g.fill(); } if (line) { g.strokeStyle = line; g.lineWidth = lw; g.stroke(); } };
 function hud(now) {

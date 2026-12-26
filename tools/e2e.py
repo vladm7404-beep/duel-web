@@ -17,7 +17,7 @@ def wait(p, js, t=30, what=''):
     p.screenshot(path=f'{OUT}/fail.png'); raise SystemExit(f'НЕ ДОЖДАЛИСЬ {what or js}: {p.evaluate("duel.info")} {errs[-5:]}')
 with sync_playwright() as pw:
     b = pw.chromium.launch(args=['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', f'--use-file-for-fake-video-capture={VIDEO}', '--autoplay-policy=no-user-gesture-required', '--enable-unsafe-swiftshader', '--disable-features=WebRtcHideLocalIpsWithMdns'])
-    cx = b.new_context(viewport={'width': 393, 'height': 695}, device_scale_factor=2, has_touch=True, is_mobile=True, permissions=['camera'])
+    cx = b.new_context(viewport={'width': 393, 'height': 695}, device_scale_factor=2, has_touch=True, is_mobile=True, locale='ru-RU', permissions=['camera'])
     if MOCK:
         cx.route('**/vendor/vision_bundle.mjs', lambda r: r.fulfill(path=ROOT + '/tools/mock/vision.mjs', content_type='text/javascript'))
         cx.route('**/vendor/peerjs.min.js', lambda r: r.fulfill(path=ROOT + '/tools/mock/peer.js', content_type='text/javascript'))
@@ -95,4 +95,7 @@ with sync_playwright() as pw:
     for k in range(3): A.evaluate("(()=>{const r=duel.run,o=r.items.find(o=>o.kind==='reel');r.x=o.x;r.y=o.y})()"); wait(A, f'duel.maze.got>={k + 1}', 20, 'плёнка')
     A.evaluate("(()=>{const r=duel.run,b=r.map.boss;r.x=b.x+3.5;r.y=b.y+5.6;r.bossFoe.hp=60})()"); wait(A, 'duel.maze.boss', 20, 'босс'); A.wait_for_timeout(300); shot(A, '43-maze-boss'); touch('touchStart', (310, 600, 2)); wait(A, "duel.maze.state==='won'", 40, 'победа над боссом'); touch('touchEnd'); A.get_by_role('button', name='Следующая сцена').wait_for(timeout=20000); shot(A, '44-maze-won'); print('лабиринт', A.evaluate('duel.maze'))
     A.get_by_role('button', name='Следующая сцена').click(); wait(A, "duel.maze?.no===2"); A.wait_for_timeout(700); A.set_viewport_size({'width': 852, 'height': 393}); A.wait_for_timeout(600); shot(A, '45-maze-land'); A.evaluate("duel.run.hurt(999,0,0)"); A.get_by_role('button', name='Ещё дубль').wait_for(timeout=20000); A.locator('#mazeover').get_by_role('button', name='Выйти').click(); wait(A, '!duel.maze'); A.set_viewport_size({'width': 393, 'height': 695})
+    for code, name, word in (('en', 'English', 'Create a duel'), ('uk', 'Українська', 'Створити бій'), ('fr', 'Français', 'Créer un duel'), ('es', 'Español', 'Crear duelo'), ('pt', 'Português', 'Criar duelo'), ('zh', '简体中文', '创建对战'), ('ru', 'Русский', 'Создать бой')):
+        A.locator('#lang').click(); A.get_by_role('button', name=name).click(); A.get_by_role('button', name=word).wait_for(timeout=5000); shot(A, '50-lang-' + code)
+    A.reload(); A.get_by_role('button', name='Создать бой').wait_for(timeout=20000); print('языки: семь, выбор запоминается')
     print('ошибки страницы:', [e for e in errs if 'favicon' not in e]); print('ВСЁ ПРОШЛО')
