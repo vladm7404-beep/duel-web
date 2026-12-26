@@ -296,7 +296,7 @@ function drawHero() {
     if (fresh && c.animate && !matchMedia('(prefers-reduced-motion:reduce)').matches) c.animate([{ filter: 'brightness(1.9)', transform: 'scale(1.015)' }, { filter: 'brightness(1)', transform: 'none' }], { duration: 260, easing: 'ease-out' });
   }); img.src = art('icon', w0, skin);
 }
-addEventListener('resize', () => { if (!$('menu').hidden) drawHero(); });
+new ResizeObserver(() => { if (!$('menu').hidden) drawHero(); }).observe($('hero'));
 function choose(fn) { if (match?.meReady) return; fn(); drawMenu(); }
 function drawBar() {
   const p = el('p', { textContent: note, className: warn ? 'warn' : '' });
