@@ -144,7 +144,7 @@ setInterval(() => {
   send('.'); if (now - net.heard > 12000) leave('Связь с соперником пропала.');
 }, 1000);
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { trigger = null; if (playing() && match) leave('Вы свернули игру, поэтому бой прерван.'); } else if (playing()) cam.play().catch(() => {}); else if (net.peer?.disconnected && !net.peer.destroyed && !match) net.peer.reconnect();
+  if (document.hidden) { trigger = null; if (playing()) freeze(); if (playing() && match) leave('Вы свернули игру, поэтому бой прерван.'); } else if (playing()) cam.play().catch(() => {}); else if (net.peer?.disconnected && !net.peer.destroyed && !match) net.peer.reconnect();
 });
 addEventListener('pagehide', () => send('B'));
 
@@ -215,6 +215,12 @@ function slash(now) {
   if (v) { any = true; if (strike(now, v, KNIFE.cal.damage, false) === 'kill') { haunt.hp = Math.min(HP, haunt.hp + KNIFE.heal); play('heal', .5); } }
   for (const c of [...haunt.kits]) { const p = kitAt(c); if (p && c.d < 4 && Math.hypot(p.x - CW / 2, p.y - CH / 2) < p.r + 60 * u) { haunt.take(c); play('heal'); } }
   if (any) setTimeout(() => { if (playing()) { play('chop', .9, .94 + Math.random() * .12); play('clap', .45); } }, 90);
+}
+let frozen = false;
+/** Пауза у призраков. В дуэли её нет: соперник живой и ждать не обязан. */
+function freeze() {
+  if (!haunt || haunt.state === 'over' || frozen) return; frozen = true; trigger = null;
+  $('over').replaceChildren(el('h2', { textContent: 'Пауза' }), btn('Продолжить', () => { frozen = false; $('over').hidden = true; lastTick = performance.now(); }, 'main'), btn('Выйти', () => leave(''))); $('over').hidden = false;
 }
 function hauntOver() {
   trigger = null; play('lose'); const was = +store.get('ghosts') || 0, record = haunt.wave > was; if (record) store.set('ghosts', haunt.wave);
@@ -381,7 +387,7 @@ function openArena() {
   kit = [main, side, ...(haunt ? [KNIFE] : [])].map(w => { const im = new Image(), ic = new Image(); im.src = art('fp', w, skin); ic.src = art('icon', w, skin); return { w, im, ic, gun: new Gun(w) }; });
   slot = 0; weapon = main; gun = kit[0].gun; drawnAt = -1e6; trigger = null; aim = false; shotAt = hitAt = hurtAt = -1e6; sparks = []; eye.body = null; eye.step = 0;
   cam.style.transform = '';
-  $('over').hidden = true; $('arena').hidden = false; cam.play().catch(() => {}); size();
+  frozen = false; $('over').hidden = true; $('arena').hidden = false; cam.play().catch(() => {}); size();
   awake(true);
   cancelAnimationFrame(run); run = requestAnimationFrame(loop);
 }
@@ -433,7 +439,7 @@ function doReload(now) { if (canShoot() && gun.reload(now)) play('mag_out'); }
 
 function loop(now0) {
   run = requestAnimationFrame(loop);
-  const now = performance.now(); match?.tick(now); if (!playing()) return;
+  const now = performance.now(); match?.tick(now); if (!playing() || frozen) return;
   if (haunt) hauntTick(now); else look(now);
   if (match?.state === 'count') { const s = Math.ceil(match.left(now) / 1000); if (s !== lastBeep) { lastBeep = s; if (s > 0 && s < 4) play('beep'); } }
   const b = eye.body && now - eye.body.at < Body.STALE + eye.ms * 2 ? eye.body : null; if (!haunt) locked = !!b?.hit(0, 0);
@@ -483,7 +489,7 @@ function paint(now, b) {
     text('враг', R - 48 * u, y2, 13, DIM, { align: 'right' }); battery(R - 42 * u, y2 - 10 * u, 34 * u, 13 * u, match.enemyHp, now);
   } else if (haunt) hauntHud(now, L, R, y, cx, cy);
   else { text('Тренировка', L + 20 * u, y, 15, WHITE); text(trf('Попаданий {0} из {1}', hits, shots), L + 6 * u, y + 24 * u, 15, WHITE); }
-  const ex = R - 14 * u, ey = y - 6 * u; circle(ex, ey, 14 * u, 'rgba(0,0,0,.4)'); g.strokeStyle = WHITE; g.lineWidth = 2 * u; g.beginPath(); for (const d of [-1, 1]) { g.moveTo(ex - 5 * u, ey - 5 * u * d); g.lineTo(ex + 5 * u, ey + 5 * u * d); } g.stroke(); zones.push({ x: ex, y: ey, r: 26 * u, act: () => leave('') });
+  const ex = R - 14 * u, ey = y - 6 * u; circle(ex, ey, 14 * u, 'rgba(0,0,0,.4)'); g.strokeStyle = WHITE; g.lineWidth = 2 * u; g.beginPath(); if (haunt) { g.lineWidth = 3 * u; for (const d of [-1, 1]) { g.moveTo(ex + 3.2 * u * d, ey - 5.5 * u); g.lineTo(ex + 3.2 * u * d, ey + 5.5 * u); } } else for (const d of [-1, 1]) { g.moveTo(ex - 5 * u, ey - 5 * u * d); g.lineTo(ex + 5 * u, ey + 5 * u * d); } g.stroke(); zones.push({ x: ex, y: ey, r: 26 * u, act: () => haunt ? freeze() : leave('') });
   if (!alive) return banner('Вы выбыли', '');
 
   if ((!match || st === 'fight') && !(haunt?.state === 'break' && !haunt.kits.length) && weapon !== KNIFE) crosshair(now, cx, cy, k);
@@ -572,4 +578,4 @@ loadModel().catch(e => console.warn('model', e));
 // Для автотестов: только чтение.
 const mazeApi = { $, el, tr, trf, btn, play, feel, recoil, awake, store, art, sheet, closeSheet, wake: wakeAudio, leave: t => leave(t), kit: () => [main, side, KNIFE], skin: () => skin, suit: () => suit };
 wireMaze($('mazecv'));
-window.duel = { get maze() { return mazeInfo(); }, get run() { return mazeRun(); }, get info() { return { note, sounds: Object.keys(audio.buf).length, playing: playing(), locked, slot, held: weapon.id, ammo: gun?.ammo, aim, shots, hits, step: eye.step, ms: eye.ms, scale: eye.body?.scale, model: !!eye.model, code: net.code, enemySuit: enemy.suit, haunt: haunt && { wave: haunt.wave, state: haunt.state, hp: haunt.hp, kills: haunt.kills, heads, acc: accuracy(), left: haunt.left, tilt: tilt.on, near: haunt.list.filter(z => !z.dead).map(z => ({ id: z.id, d: z.d, el: z.el, off: wrap(z.az - heading(sight())) })) }, match: match && { state: match.state, hp: match.hp, enemyHp: match.enemyHp, my: match.my, enemy: match.enemy, round: match.round } }; } };
+window.duel = { get maze() { return mazeInfo(); }, get run() { return mazeRun(); }, get info() { return { note, frozen, sounds: Object.keys(audio.buf).length, playing: playing(), locked, slot, held: weapon.id, ammo: gun?.ammo, aim, shots, hits, step: eye.step, ms: eye.ms, scale: eye.body?.scale, model: !!eye.model, code: net.code, enemySuit: enemy.suit, haunt: haunt && { wave: haunt.wave, state: haunt.state, hp: haunt.hp, kills: haunt.kills, heads, acc: accuracy(), left: haunt.left, tilt: tilt.on, near: haunt.list.filter(z => !z.dead).map(z => ({ id: z.id, d: z.d, el: z.el, off: wrap(z.az - heading(sight())) })) }, match: match && { state: match.state, hp: match.hp, enemyHp: match.enemyHp, my: match.my, enemy: match.enemy, round: match.round } }; } };
