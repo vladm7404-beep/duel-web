@@ -29,7 +29,7 @@ const FINGERS = navigator.maxTouchPoints > 0 || 'ontouchstart' in window || matc
 const pad = { move: null, aim: null, keys: new Set(), mouse: null }, gun = () => kit[slot].gun, held = () => kit[slot].w, blade = () => held().cls === 'melee';
 
 // Кем играть: свой боец в костюме или персонаж с характером.
-const CAST = [['', 'Боец'], ['kon', 'Константиныч'], ['lulu', 'Люлю']];
+const CAST = [['', 'Боец'], ['kon', 'Константиныч'], ['lulu', 'Люлю'], ['vik', 'ВикинГар'], ['zuza', 'Зуза']], VOX = { lulu: 1.45, zuza: 1.32, vik: .84 }; // высота голоса
 const star = () => { const h = api.store.get('hero') || ''; return CAST.some(c => c[0] === h) ? h : ''; }, who = () => star() || api.suit() || 'none';
 function cast() {
   const box = api.el('div', { className: 'cast' }), gunner = api.kit()[0]; for (const [k, name] of CAST) {
@@ -110,7 +110,7 @@ function loop(now) {
 }
 function shoot(now) {
   const w = held(); shotAt = now; shots++;
-  if (blade()) { swings++; swingAt = now; api.play('swing', .8, .95 + Math.random() * .1); if (swings % 2) api.play('hak' + (1 + Math.random() * 4 | 0), .7, star() === 'lulu' ? 1.45 : 1); // у Люлю голос выше
+  if (blade()) { swings++; swingAt = now; api.play('swing', .8, .95 + Math.random() * .1); if (swings % 2) api.play('hak' + (1 + Math.random() * 4 | 0), .7, VOX[star()] || 1);
  const n = w.cal.damage * run.power, q = run.slash(n); if (q?.box) hits++; else if (q) { hits++; const big = q.kill; num(q.f, n); spray(q.f, big ? 0 : 8); setTimeout(() => run && api.play('chop', .8), 60); if (big && run.hp < FULL) { run.hp = Math.min(FULL, run.hp + w.heal); api.play('heal', .4); } } return; }
   api.feel(api.recoil(w)); api.play(w.cal.sound, .75, .97 + Math.random() * .06); if (w.rack) setTimeout(() => run && held() === w && api.play(w.rack, .6), 280); shake = Math.min(1, shake + .12 + w.cal.damage * w.pellets / 160);
   let any = false; const dmg = w.cal.damage * run.power, sum = new Map(), [mxp, myp] = muzzle();
