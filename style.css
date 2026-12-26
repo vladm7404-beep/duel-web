@@ -21,6 +21,7 @@ h2{font-size:.95rem;font-weight:600;margin:1.25rem 0 .5rem}h2 small{font-weight:
 .cards img{display:block;width:100%;height:2.2rem;object-fit:contain;margin-bottom:.35rem}
 .cards b{display:block;font-size:.78rem;font-weight:600;overflow:hidden;text-overflow:ellipsis}.cards span{font-size:.72rem;color:var(--mute);white-space:nowrap}
 .cards [aria-pressed=true],.chips [aria-pressed=true],.suits [aria-pressed=true]{background:#fff;border-color:var(--red)}
+.load{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}.load button{background:var(--card);border:2px solid transparent;border-radius:.5rem;padding:.45rem .5rem;text-align:left;min-width:0}.load img{display:block;width:100%;height:1.9rem;object-fit:contain;margin-bottom:.3rem}.load span{display:block;font-size:.72rem;color:var(--mute)}.load b{display:block;font-size:.82rem;font-weight:600;overflow:hidden;text-overflow:ellipsis}.load [aria-pressed=true]{background:#fff;border-color:var(--ink)}
 .chips{display:flex;gap:.5rem}.chips button{flex:1;min-height:2.75rem;border-radius:.5rem;background:var(--card);border:2px solid transparent;font-weight:500;font-size:.92rem}
 .suits{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}
 .suits button{background:var(--card);border-radius:.5rem;border:2px solid transparent;padding:.4rem .2rem .5rem;font-size:.75rem;font-weight:500;min-width:0}

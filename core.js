@@ -7,13 +7,18 @@ export const CALIBERS = {
   c45: { label: '.45 ACP', damage: 14, sound: 'shot_45' },
   c762: { label: '7,62×39', damage: 16, sound: 'shot_762' },
   c762n: { label: '7,62×51', damage: 20, sound: 'shot_762n' },
-  c50: { label: '.50 AE', damage: 34, sound: 'shot_50' },
+  c20: { label: '20 калибр', damage: 7, sound: 'shot_20' },
+  c12: { label: '12 калибр', damage: 9, sound: 'shot_12' },
+  c86: { label: '8,6×70', damage: 60, sound: 'shot_338' },
+  c127: { label: '12,7×99', damage: 95, sound: 'shot_127' },
+  c50: { label: '.50 AE', damage: 40, sound: 'shot_50' },
 };
-export const CLASSES = [['pistol', 'Пистолеты'], ['smg', 'Пистолеты-пулемёты'], ['rifle', 'Штурмовые винтовки']];
+export const CLASSES = [['pistol', 'Пистолеты'], ['smg', 'Пистолеты-пулемёты'], ['rifle', 'Штурмовые винтовки'], ['shotgun', 'Дробовики'], ['sniper', 'Снайперские'], ['melee', 'Мачете']];
 
 // Спрайт: x, y, ширина, высота, дуло x, дуло y. Доли высоты кадра от центра.
-const W = (id, name, cls, cal, mag, rpm, auto, reload, spread, bloom, sprite) =>
-  ({ id, name, cls, cal: CALIBERS[cal], mag, rpm, auto, reload, spread, bloom, sprite });
+// pellets: дробин за выстрел (урон калибра у каждой), zoom: кратность прицела, hip: разброс снайперской без прицела.
+const W = (id, name, cls, cal, mag, rpm, auto, reload, spread, bloom, sprite, more = {}) =>
+  ({ id, name, cls, cal: CALIBERS[cal], mag, rpm, auto, reload, spread, bloom, sprite, pellets: 1, zoom: 2, ...more });
 export const WEAPONS = [
   W('p1', 'Вальд-9', 'pistol', 'c9', 17, 420, false, 1500, .004, .010, [0.0324, 0.044, 0.4873, 0.456, 0.1925, 0.0789]),
   W('p2', 'Командор', 'pistol', 'c45', 8, 330, false, 1400, .004, .013, [0.0324, 0.0428, 0.4873, 0.4572, 0.1847, 0.0745]),
@@ -27,6 +32,12 @@ export const WEAPONS = [
   W('r2', 'Рейнджер', 'rifle', 'c556', 30, 750, true, 2400, .005, .0065, [-0.1262, -0.0278, 0.9259, 0.5278, 0.1025, 0.0146]),
   W('r3', 'Степь', 'rifle', 'c762', 30, 600, true, 2500, .006, .0080, [-0.11, -0.0312, 0.6759, 0.5312, 0.0984, 0.0222]),
   W('r4', 'Таран', 'rifle', 'c762n', 20, 500, true, 2800, .004, .0110, [-0.0995, -0.0694, 0.8438, 0.5694, 0.0974, 0.0108]),
+  W('d1', 'Гром', 'shotgun', 'c12', 6, 75, false, 2900, .125, .012, [-0.1238, -0.022, 0.6817, 0.522, 0.0959, -0.0022], { pellets: 8, rack: 'pump' }),
+  W('d2', 'Шмель', 'shotgun', 'c20', 8, 190, false, 2500, .15, .02, [-0.0868, -0.0069, 0.8125, 0.5069, 0.1043, 0.0123], { pellets: 7 }),
+  W('n1', 'Шёпот', 'sniper', 'c86', 5, 48, false, 2800, .001, 0, [-0.0961, -0.0694, 0.8194, 0.5694, 0.0787, -0.0144], { zoom: 4, hip: .07, rack: 'bolt' }),
+  W('n2', 'Гора', 'sniper', 'c127', 5, 42, false, 3300, .001, 0, [-0.1042, -0.1042, 0.8657, 0.6042, 0.0732, -0.0176], { zoom: 5, hip: .09, rack: 'bolt' }),
+  // Мачете-хлопушка. Патронов нет, поэтому урон свой, не по калибру.
+  { id: 'k1', name: 'Дубль', cls: 'melee', cal: { label: 'мачете-хлопушка', damage: 40, sound: 'swing' }, mag: Infinity, rpm: 95, auto: true, reload: 0, spread: 0, bloom: 0, sprite: [0.0822, -0.4039, 0.4005, 0.9039, 0.1465, -0.2482], pellets: 1, zoom: 2, reach: 2.3, heal: 5 },
 ];
 export const weaponById = id => WEAPONS.find(w => w.id === id);
 
@@ -40,6 +51,8 @@ export class Gun {
   refill() { this.ammo = this.w.mag; this.reloadAt = -1; this.bloom = 0; this.was = true; }
   get reloading() { return this.reloadAt >= 0; }
   get spread() { return this.w.spread + this.bloom; }
+  /** Убрали в кобуру: перезарядка прерывается, достать новый ствол стоит времени. */
+  draw(now) { this.reloadAt = -1; this.was = true; this.next = Math.max(this.next, now + 300); }
   progress(now) { return this.reloading ? Math.min(1, (now - this.reloadAt) / this.w.reload) : 0; }
   reload(now) {
     if (this.reloading || this.ammo === this.w.mag) return false;
@@ -120,7 +133,7 @@ export class Match {
     if (this.state !== 'pick' || this.meReady) return;
     this.meReady = true; this.send('R'); this.#maybe(now);
   }
-  hitEnemy(w) { if (this.state === 'fight' && this.hp > 0) this.send(`T|${this.round}|${w.id}`); }
+  hitEnemy(w, n = 1) { if (this.state === 'fight' && this.hp > 0) this.send(`T|${this.round}|${w.id}|${n}`); }
   tick(now) {
     if (this.state === 'count' && now >= this.ends) { this.state = 'fight'; this.ends = now + ROUND_MS; this.on('fight'); }
     else if (this.host && this.state === 'fight' && now >= this.ends) this.#finish(this.hp > this.enemyHp ? 1 : this.hp < this.enemyHp ? 2 : 0, now);
@@ -132,8 +145,8 @@ export class Match {
     else if (p[0] === 'S') { if (!this.host && n(1) > 0) this.#count(n(1), now); }
     else if (p[0] === 'T') {
       const w = weaponById(p[2]);
-      if (!w || this.state !== 'fight' || n(1) !== this.round || this.hp <= 0) return;
-      this.hp = Math.max(0, this.hp - w.cal.damage);
+      if (!w || w.cls === 'melee' || this.state !== 'fight' || n(1) !== this.round || this.hp <= 0) return;
+      this.hp = Math.max(0, this.hp - w.cal.damage * Math.min(w.pellets, Math.max(1, n(3))));
       this.send(`P|${this.round}|${this.hp}`); this.on('hurt');
       if (!this.hp && this.host) this.#finish(2, now);
     } else if (p[0] === 'P') {

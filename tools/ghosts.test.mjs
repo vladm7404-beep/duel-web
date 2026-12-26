@@ -13,7 +13,13 @@ export function bot(id, shake, seed) {
     const z = aim; let on = false;
     if (z) { const dx = wrap(z.az - az), dy = z.el - el, d = Math.hypot(dx, dy), v = Math.min(d, 1.7 * .016) * Math.min(1, .25 + d * 4); if (d > 1e-6) { az += dx / d * v; el += dy / d * v; } on = d < .09; }
     press = g.w.auto ? on : on && !press; if (!g.ammo || (!z && g.ammo < g.w.mag * .9)) g.reload(t);
-    if (g.tick(t, press) === 'shot' && z) { shots++; const e = () => (rnd() + rnd() + rnd() - 1.5) * shake, k = ({ wraith: 1.35, imp: .9, lord: 2 })[z.kind]; if (touches((wrap(z.az - az) + e()) * z.d / k, (el - z.el + e()) * z.d / k)) { hits++; h.hit(z, g.w.cal.damage); } }
+    if (g.tick(t, press) === 'shot' && z) {
+      const w = g.w, k = ({ wraith: 1.35, imp: .9, lord: 2 })[z.kind], n01 = () => rnd() + rnd() + rnd() - 1.5, ex = n01() * shake * (w.zoom > 2 ? .55 : 1), ey = n01() * shake * (w.zoom > 2 ? .55 : 1); let n = 0;
+      if (w.cls === 'melee') { if (z.d <= w.reach && h.hit(z, w.cal.damage) === 'kill') h.hp = Math.min(100, h.hp + w.heal); continue; }
+      // Разброс в долях кадра переводим в угол: фокус около 1.48 короткой стороны.
+      for (let i = 0; i < w.pellets; i++) { const a = rnd() * 6.28, r = Math.sqrt(rnd()) * (w.pellets > 1 ? w.spread : 0) / 1.48; if (touches((wrap(z.az - az) + ex + Math.cos(a) * r) * z.d / k, (el - z.el + ey + Math.sin(a) * r) * z.d / k)) n++; }
+      if (n) h.hit(z, w.cal.damage * n);
+    }
   }
   return h.wave;
 }

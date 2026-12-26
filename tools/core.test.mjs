@@ -10,7 +10,8 @@ function net(lag) {
 }
 test('по 4 ствола каждого вида, магазина хватает на победу', () => {
   for (const c of ['pistol', 'smg', 'rifle']) assert.equal(WEAPONS.filter(w => w.cls === c).length, 4);
-  for (const w of WEAPONS) assert.ok(w.mag * w.cal.damage >= 100, w.name);
+  for (const w of WEAPONS) assert.ok(w.mag * w.cal.damage * w.pellets >= 100, w.name);
+  for (const c of ['shotgun', 'sniper']) assert.equal(WEAPONS.filter(w => w.cls === c).length, 2);
 });
 test('урон только от калибра', () => {
   const n = net(30); n.h.ready(0); n.g.ready(0); n.until(() => n.h.state === 'fight' && n.g.state === 'fight');
@@ -44,3 +45,8 @@ test('зоны попадания', () => {
   assert.ok(b.hit(0, -.336) && b.hit(0, -.12) && b.hit(-.07, .28)); assert.ok(!b.hit(0, .3) && !b.hit(0, -.48) && !b.hit(.25, -.12));
   assert.ok(!Body.from(p(.3, .8), 0).hit(0, 0)); assert.equal(Body.from(p(0, .8, .2), 0), null);
 });
+test('дробь: урон по числу попавших дробин, мачете в дуэли не действует', () => {
+  const n = net(10); n.h.ready(0); n.g.ready(0); n.until(() => n.h.state === 'fight' && n.g.state === 'fight'); const run = () => { for (let i = 0; i < 6; i++) n.step(); };
+  n.h.hitEnemy(weaponById('d1'), 3); run(); assert.equal(n.g.hp, 73); n.g.receive('T|1|d1|900', n.now); assert.equal(n.g.hp, 1); n.g.receive('T|1|k1|1', n.now); assert.equal(n.g.hp, 1); n.g.receive('T|1|p1|50', n.now); assert.equal(n.g.hp, 0);
+});
+test('смена ствола прерывает перезарядку и не дарит патроны', () => { const g = new Gun(weaponById('p1')); g.tick(0, false); g.tick(500, true); assert.equal(g.ammo, 16); g.reload(600); g.draw(700); assert.ok(!g.reloading); assert.equal(g.ammo, 16); g.tick(710, false); assert.equal(g.tick(800, true), ''); });

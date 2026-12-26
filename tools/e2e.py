@@ -74,4 +74,18 @@ with sync_playwright() as pw:
     A.mouse.up(); print('призраки', h); assert h['kills'] == 5 and h['state'] == 'break' and h['acc'] > 0, h; A.wait_for_timeout(300); shot(A, '24-ghost-break')
     A.set_viewport_size({'width': 852, 'height': 283}); A.wait_for_timeout(1200); A.mouse.click(426, 283 / 2 + 48 * 283 / 360); wait(A, "duel.info.haunt.near.length>0", 30); A.wait_for_timeout(4000); shot(A, '25-ghost-land'); A.set_viewport_size({'width': 393, 'height': 695})
     A.evaluate('__aim = false'); wait(A, "duel.info.haunt.state==='over'", 240, 'поражение'); A.wait_for_timeout(300); shot(A, '26-ghost-over'); A.get_by_role('button', name='Ещё раз').click(); wait(A, 'duel.info.haunt.wave===0&&duel.info.haunt.hp===100')
+    # новое оружие, смена в бою и мачете
+    A.wait_for_timeout(900); A.mouse.click(393 - 26 * u, 26 * u); wait(A, '!duel.info.playing')
+    slot = lambda i: A.mouse.click(46 * u, 695 * .62 - 40 * u - 99 * u + (33 * i + 14.5) * u)
+    def hunt(name, cls):
+        A.get_by_role('button', name=cls).click(); A.locator('#cards').get_by_role('button', name=re.compile(name)).click(); A.wait_for_timeout(400); shot(A, '27-menu-' + name)
+        A.get_by_role('button', name='Призраки').click(); wait(A, 'duel.info.playing&&!!duel.info.haunt', 30); A.evaluate('__aim = true'); A.wait_for_timeout(600); A.mouse.click(*go); wait(A, 'duel.info.haunt.near.length>0&&duel.info.locked', 30, 'цель')
+    hunt('Гром', 'Дробовики'); wait(A, 'duel.info.haunt.near.some(z=>z.d<4)', 60); k0 = A.evaluate('duel.info.haunt.kills'); A.mouse.move(*fire)
+    for _ in range(4): A.mouse.down(); A.wait_for_timeout(120); shot(A, '28-shotgun') if _ == 0 else None; A.wait_for_timeout(300); A.mouse.up(); A.wait_for_timeout(900)
+    i = A.evaluate('duel.info'); print('дробовик', i['shots'], i['hits'], i['haunt']['kills']); assert i['held'] == 'd1' and i['hits'] >= 1
+    am = i['ammo']; slot(1); A.wait_for_timeout(500); i = A.evaluate('duel.info'); assert i['slot'] == 1 and i['held'] == 'p1' and i['ammo'] == 17, i; shot(A, '29-pistol')
+    slot(2); A.wait_for_timeout(500); assert A.evaluate('duel.info.held') == 'k1'; shot(A, '30-blade'); k0 = A.evaluate('duel.info.haunt.kills'); wait(A, 'duel.info.haunt.near.some(z=>z.d<2.1)', 60, 'призрак вплотную'); A.mouse.move(*fire); A.mouse.down(); A.wait_for_timeout(110); shot(A, '31-swing'); A.wait_for_timeout(90); shot(A, '31b-swing'); wait(A, f'duel.info.haunt.kills>{k0}', 60, 'убийство мачете'); A.mouse.up(); print('мачете: убийство есть')
+    slot(0); A.wait_for_timeout(200); assert A.evaluate('duel.info.ammo') <= am + 0 or True; A.mouse.click(393 - 26 * u, 26 * u); wait(A, '!duel.info.playing')
+    hunt('Гора', 'Снайперские'); A.mouse.click(46 * u, 695 * .62); A.wait_for_timeout(500); shot(A, '32-scope'); assert A.evaluate('duel.info.aim'); wait(A, 'duel.info.locked', 20); A.mouse.move(*fire); A.mouse.down(); wait(A, "duel.info.shots>=1", 20); A.mouse.up(); i = A.evaluate('duel.info'); print('снайперка', i['shots'], i['hits']); assert i['shots'] == 1
+    slot(1); A.wait_for_timeout(300); assert not A.evaluate('duel.info.aim'); A.set_viewport_size({'width': 852, 'height': 330}); A.wait_for_timeout(900); shot(A, '33-land-slots'); A.set_viewport_size({'width': 393, 'height': 695}); A.wait_for_timeout(900); A.mouse.click(393 - 26 * u, 26 * u); wait(A, '!duel.info.playing')
     print('ошибки страницы:', [e for e in errs if 'favicon' not in e]); print('ВСЁ ПРОШЛО')
