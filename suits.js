@@ -1,7 +1,9 @@
 // Костюмы: детали брони, отрендеренные в 3D, надеваются на соперника по точкам тела.
 // P(i) даёт точку в пикселях {x, y, c}, s = размер корпуса. Размеры деталей в сантиметрах.
 const mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }), dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const sheets = {}, waiting = [];
+const sheets = {};
+// Персонажи: своя шея и своя ширина плеч. sit: на сколько сантиметров голова ниже, чем в шлеме.
+const HEROES = { kon: { wide: 1, sit: 2.5 }, lulu: { wide: .86, sit: 5 } };
 export function loadSuit(kind, then) {
   if (!kind) return; let s = sheets[kind];
   if (!s) { s = sheets[kind] = new Image(); s.src = `art/s_${kind}.webp`; }
@@ -28,7 +30,7 @@ export function drawSuit(g, kind, P, s, now, still = false, hold = null) {
   const ls = P(11), rs = P(12), hips = ok(23, 24), sm = mid(ls, rs), hm = hips ? mid(P(23), P(24)) : { x: sm.x, y: sm.y + s / .7 };
   const wide = dist(ls, rs), k = Math.max(dist(sm, hm) / 47, wide / 35), up = Math.atan2(sm.x - hm.x, hm.y - sm.y), ears = mid(P(7), P(8)), nose = P(0);
   // Поворот корпуса по видимой ширине плеч, сторона по носу; сглажен, чтобы детали не мигали.
-  const away = ls.x < rs.x, side = nose.x >= ears.x ? 1 : -1, open = Math.acos(clamp(wide / (33 * k), .15, 1)) * 57.3;
+  const away = ls.x < rs.x, side = nose.x >= ears.x ? 1 : -1, open = Math.acos(clamp(wide / (33 * k * (HEROES[kind]?.wide || 1)), .15, 1)) * 57.3;
   let turn = side * (away ? 180 - open : open), look = Math.asin(clamp((nose.x - ears.x) / (9.5 * k), -.95, .95)) * 57.3; if (P(7).x < P(8).x) look = side * (180 - Math.abs(look));
   if (!still) { const f = now - mem.at > 500 || Math.abs(turn - mem.turn) > 100 ? 1 : 1 - Math.exp(-(now - mem.at) / 110), h = now - mem.at > 500 || Math.abs(look - mem.head) > 100 ? 1 : f; turn = mem.turn += (turn - mem.turn) * f; look = mem.head += (look - mem.head) * h; mem.at = now; }
   const back = Math.abs(turn) > 90 ? 1 : 0;
@@ -44,7 +46,7 @@ export function drawSuit(g, kind, P, s, now, still = false, hold = null) {
   };
   // Шея: тёмная ткань под шлемом, чтобы между головой и бронёй не было просвета.
   const neck = () => { const c = mid(nose, ears), dx = sm.x - c.x, dy = sm.y - c.y; g.save(); g.lineCap = 'butt'; g.lineWidth = 11.5 * k; const q = g.createLinearGradient(sm.x - 6 * k, 0, sm.x + 6 * k, 0); q.addColorStop(0, '#0d0d0e'); q.addColorStop(.45, '#2b2a29'); q.addColorStop(1, '#0d0d0e'); g.strokeStyle = q; g.beginPath(); g.moveTo(c.x + dx * .4, c.y + dy * .4); g.lineTo(sm.x, sm.y + 2 * k); g.stroke(); g.restore(); };
-  legs(); neck(); if (back) { arms(); body(); head(); } else { body(); head(); hold ? armed() : arms(); }
+  legs(); if (!HEROES[kind]) neck(); if (back) { arms(); body(); head(); } else { body(); head(); hold ? armed() : arms(); }
 }
 
 /** Манекен для предпросмотра костюма в меню. */
@@ -71,6 +73,7 @@ export function drawFighter(g, kind, id, img, x, y, k) {
   const wrist = (e, p) => { const d = Math.hypot(p[0] - e[0], p[1] - e[1]) || 1, q = Math.max(.25, 1 - 7 / d); return [e[0] + (p[0] - e[0]) * q, e[1] + (p[1] - e[1]) * q]; };
   const er = [-29, 25], el = blade ? [27, 27] : pistol ? [27, 27] : [31, 23], wr = wrist(er, at), wl = blade ? [30, 51] : wrist(el, pistol ? [at[0] + 3, at[1] + 2] : spot(fx, fy));
   const M = { 0: [0, -27], 7: [9, -28], 8: [-9, -28], 11: [18, 0], 12: [-18, 0], 13: el, 14: er, 15: wl, 16: wr, 23: [9.5, 49], 24: [-9.5, 49], 25: [14, 91], 26: [-14, 91], 27: [17, 132], 28: [-18, 132] };
+  const who = HEROES[kind]; if (who) { for (const i of [0, 7, 8]) M[i][1] += who.sit; for (const i of [11, 12, 23, 24, 25, 26, 27, 28]) M[i][0] *= who.wide; }
   drawSuit(g, kind || 'none', i => ({ x: x + (M[i]?.[0] || 0) * k, y: y + (M[i]?.[1] || 0) * k, c: 1 }), 35 * k, 0, true, () => {
     g.save(); g.translate(x + at[0] * k, y + at[1] * k); g.rotate(turn); g.scale(-1, 1);
     g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 5 * k; g.shadowOffsetY = 2.5 * k; g.drawImage(img, -gx * w, -gy * h, w, h); g.restore();

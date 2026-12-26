@@ -1,6 +1,6 @@
 // Экран режима «Лабиринт»: вид сверху, свет фонаря, два джойстика.
 import { Run, LEVELS, PLACES, BOSSES, REELS, WALL, PROP, DOOR, FLOOR, PITCH, FULL, POWER_MS, wrap } from './maze.js';
-import { limb } from './suits.js';
+import { limb, loadSuit, drawFighter } from './suits.js';
 import { Gun, WEAPONS } from './core.js';
 import { tr, trf } from './lang.js';
 
@@ -28,13 +28,23 @@ let kit = [], slot = 0, shotAt = -1e6, swingAt = -1e6, swapAt = 0, swings = 0, c
 const FINGERS = navigator.maxTouchPoints > 0 || 'ontouchstart' in window || matchMedia('(pointer:coarse)').matches;
 const pad = { move: null, aim: null, keys: new Set(), mouse: null }, gun = () => kit[slot].gun, held = () => kit[slot].w, blade = () => held().cls === 'melee';
 
+// Кем играть: свой боец в костюме или персонаж с характером.
+const CAST = [['', 'Боец'], ['kon', 'Константиныч'], ['lulu', 'Люлю']];
+const star = () => { const h = api.store.get('hero') || ''; return CAST.some(c => c[0] === h) ? h : ''; }, who = () => star() || api.suit() || 'none';
+function cast() {
+  const box = api.el('div', { className: 'cast' }), gunner = api.kit()[0]; for (const [k, name] of CAST) {
+    const pic = k ? api.el('img', { src: `art/h_${k}.webp`, alt: '' }) : api.el('canvas', { width: 300, height: 330 }), b = api.el('button', { type: 'button', onclick: () => { api.store.set('hero', k); for (const x of box.children) x.setAttribute('aria-pressed', x === b); api.play('mag_in', .6); preload(1); } }, pic, api.el('b', { textContent: name }));
+    if (!k) { const im = new Image(); im.onload = () => loadSuit(api.suit() || 'none', () => drawFighter(pic.getContext('2d'), api.suit(), gunner.id, im, 146, 150, 3.55)); im.src = api.art('icon', gunner, api.skin()); } b.setAttribute('aria-pressed', k === star()); box.append(b);
+  }
+  return box;
+}
 export function mazeMenu(a) {
   api = a; const open = Math.min(LEVELS.length, 1 + (+api.store.get('maze') || 0)), { el, btn } = api;
   const tile = (l, i) => { const n = i + 1, b = el('button', { type: 'button', className: 'scene p' + l.place, disabled: n > open, onclick: () => start(n) }, el('strong', { textContent: n }), el('b', { textContent: PLACES[l.place].name }), el('span', { textContent: n > open ? 'Закрыто' : n < open ? 'Пройдено' : trf('Босс: {0}', tr(BOSSES[l.boss])) })); return b; };
-  api.sheet(el('h2', { textContent: 'Лабиринт' }), el('p', { textContent: 'На киностудии ожил реквизит. Соберите три плёнки, откройте зал босса и победите его.' }), el('div', { className: 'scenes' }, ...LEVELS.map(tile)), el('div', { className: 'row stick' }, btn(open > 1 ? trf('Играть сцену {0}', open) : 'Начать', () => start(open), 'main'), btn('Назад', () => api.leave(''))));
+  api.sheet(el('h2', { textContent: 'Лабиринт' }), el('p', { textContent: 'На киностудии ожил реквизит. Соберите три плёнки, откройте зал босса и победите его.' }), cast(), el('div', { className: 'scenes' }, ...LEVELS.map(tile)), el('div', { className: 'row stick' }, btn(open > 1 ? trf('Играть сцену {0}', open) : 'Начать', () => start(open), 'main'), btn('Назад', () => api.leave(''))));
   preload(1);
 }
-function preload(n) { for (const f of ['t_foes', 't_spider', 't_props', 't_bosses', 't_guns', 't_zombie', 's_zombie', 't_' + (api.suit() || 'none'), 's_' + (api.suit() || 'none'), 'floor' + LEVELS[n - 1].place, 'icon_k1' + (api.skin() ? '_' + api.skin() : '')]) pic(f); }
+function preload(n) { for (const f of ['t_foes', 't_spider', 't_props', 't_bosses', 't_guns', 't_zombie', 's_zombie', 't_' + who(), 's_' + who(), 'floor' + LEVELS[n - 1].place, 'icon_k1' + (api.skin() ? '_' + api.skin() : '')]) pic(f); }
 
 function start(n) {
   preload(n); api.closeSheet(); run = new Run(n); look = LOOK[run.level.place]; floor = null;
@@ -100,7 +110,8 @@ function loop(now) {
 }
 function shoot(now) {
   const w = held(); shotAt = now; shots++;
-  if (blade()) { swings++; swingAt = now; api.play('swing', .8, .95 + Math.random() * .1); if (swings % 2) api.play('hak' + (1 + Math.random() * 4 | 0), .7); const n = w.cal.damage * run.power, q = run.slash(n); if (q?.box) hits++; else if (q) { hits++; const big = q.kill; num(q.f, n); spray(q.f, big ? 0 : 8); setTimeout(() => run && api.play('chop', .8), 60); if (big && run.hp < FULL) { run.hp = Math.min(FULL, run.hp + w.heal); api.play('heal', .4); } } return; }
+  if (blade()) { swings++; swingAt = now; api.play('swing', .8, .95 + Math.random() * .1); if (swings % 2) api.play('hak' + (1 + Math.random() * 4 | 0), .7, star() === 'lulu' ? 1.45 : 1); // у Люлю голос выше
+ const n = w.cal.damage * run.power, q = run.slash(n); if (q?.box) hits++; else if (q) { hits++; const big = q.kill; num(q.f, n); spray(q.f, big ? 0 : 8); setTimeout(() => run && api.play('chop', .8), 60); if (big && run.hp < FULL) { run.hp = Math.min(FULL, run.hp + w.heal); api.play('heal', .4); } } return; }
   api.feel(api.recoil(w)); api.play(w.cal.sound, .75, .97 + Math.random() * .06); if (w.rack) setTimeout(() => run && held() === w && api.play(w.rack, .6), 280); shake = Math.min(1, shake + .12 + w.cal.damage * w.pellets / 160);
   let any = false; const dmg = w.cal.damage * run.power, sum = new Map(), [mxp, myp] = muzzle();
   for (let i = 0; i < w.pellets; i++) { const a = run.a + (Math.random() - .5) * 2 * (w.pellets > 1 ? .17 : gun().spread * 1.3), b = run.bullet(a, dmg, w.cls === 'sniper'); for (const f of b.hits) { any = true; sum.set(f, (sum.get(f) || 0) + dmg); } const ex = run.x + Math.cos(a) * b.len, ey = run.y + Math.sin(a) * b.len; trails.push({ x: mxp, y: myp, ex, ey, t: now, w: w.pellets > 1 ? 1 : 1 + w.cal.damage / 45 }); if (b.box) any = true; if (!b.hits.length) puff(ex, ey, now); }
@@ -245,7 +256,7 @@ function body(kind, k, walk, step, now, lit, arms) {
   g.save(); g.rotate(s * .05); g.drawImage(im, 160, 0, 180, 180, -34 * k, -34 * k, 68 * k, 68 * k); g.restore(); const h = 28 * k * 1.06; g.drawImage(im, 0, 0, 160, 160, -h, -h - 3 * k, h * 2, h * 2);
 }
 function hero(now, dt) {
-  const [x, y] = at(run.x, run.y), k = T / 78, w = held(), i = WEAPONS.indexOf(w), pistol = w.cls === 'pistol', kind = api.suit() || 'none', since = now - shotAt, rec = since < 110 && !blade() ? (1 - since / 110) * (3 + w.cal.damage * w.pellets / 12) : 0, step = Math.hypot(run.vx, run.vy) > .3 ? wrap(Math.atan2(run.vy, run.vx) - run.a) : 0; shadow(x, y, T * .33);
+  const [x, y] = at(run.x, run.y), k = T / 78, w = held(), i = WEAPONS.indexOf(w), pistol = w.cls === 'pistol', kind = who(), since = now - shotAt, rec = since < 110 && !blade() ? (1 - since / 110) * (3 + w.cal.damage * w.pellets / 12) : 0, step = Math.hypot(run.vx, run.vy) > .3 ? wrap(Math.atan2(run.vy, run.vx) - run.a) : 0; shadow(x, y, T * .33);
   g.save(); g.translate(x, y); g.rotate(run.a + Math.PI / 2); if (run.state === 'lost') g.globalAlpha = Math.max(.25, 1 - (run.t - run.hurtAt) / 900); const pr = gun().reloading ? Math.sin(gun().progress(now) * Math.PI) : 0, sw = now - swapAt < 280 ? 1 - (now - swapAt) / 280 : 0;
   let arms;
   if (blade()) { const t = Math.min(1, (now - swingAt) / 260), a = t < 1 ? 1.5 - 3 * (1 - (1 - t) ** 3) : .75, hx = 8 + Math.sin(a) * 24, hy = -8 - Math.cos(a) * 24; arms = { r: [[17, -1], [21, -12], [hx, hy]], l: [[-17, -1], [-21, -13], [-12, -24]], gun: () => { const ic = kit[slot].ic; if (!ready(ic)) return; g.save(); g.translate(hx * k, hy * k); g.rotate(a + Math.PI / 2); const l = 62 * k, h = l * ic.naturalHeight / ic.naturalWidth; g.drawImage(ic, -l * .86, -h * .32, l, h); g.restore(); if (t < 1) { g.globalAlpha = .5 * (1 - t); g.strokeStyle = '#fff'; g.lineWidth = 9 * k; g.beginPath(); g.arc(8 * k, -8 * k, 66 * k, -Math.PI / 2 + a - .1, -Math.PI / 2 + 1.5); g.stroke(); g.globalAlpha = 1; } } }; }
@@ -287,5 +298,5 @@ function map(right, top, now) {
   for (const q of m.rooms) { const s = run.seen.has(q.i), boss = q === m.boss; if (!s && !(boss && run.got >= REELS)) continue; g.fillStyle = boss ? RED : q.i === run.room(run.x, run.y).i ? '#8b877e' : '#56534e'; g.fillRect(x + q.x * k, y + q.y * k, 7 * k, 7 * k); if (s) for (const j of q.links) { const o = m.rooms[j]; g.fillStyle = '#56534e'; const cx = x + (q.x + 3.5) * k, cy = y + (q.y + 3.5) * k; g.fillRect(cx + (o.c - q.c) * p * .5 - 1.4 * u, cy + (o.r - q.r) * p * .5 - 1.4 * u, 2.8 * u, 2.8 * u); } }
   for (const o of run.items) if (o.kind === 'reel' && run.seen.has(run.room(o.x, o.y).i)) dot(x + o.x * k, y + o.y * k, 2.6 * u, ACID); const a = run.a, px = x + run.x * k, py = y + run.y * k; g.fillStyle = '#fff'; g.beginPath(); g.moveTo(px + Math.cos(a) * 5 * u, py + Math.sin(a) * 5 * u); g.lineTo(px + Math.cos(a + 2.5) * 4 * u, py + Math.sin(a + 2.5) * 4 * u); g.lineTo(px + Math.cos(a - 2.5) * 4 * u, py + Math.sin(a - 2.5) * 4 * u); g.fill();
 }
-export const mazeInfo = () => run && { no: run.no, state: run.state, paused, hp: run.hp, got: run.got, kills: run.kills, x: run.x, y: run.y, foes: run.foes.length, held: held().id, shots, hits, boss: run.bossFoe.awake };
+export const mazeInfo = () => run && { no: run.no, state: run.state, paused, hp: run.hp, hero: who(), got: run.got, kills: run.kills, x: run.x, y: run.y, foes: run.foes.length, held: held().id, shots, hits, boss: run.bossFoe.awake };
 export const mazeRun = () => run;

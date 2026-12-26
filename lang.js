@@ -104,6 +104,8 @@ const ROWS = [
   ['Звук выключен', 'Sound is off', 'Звук вимкнено', 'Son coupé', '声音已关闭', 'Sonido desactivado', 'Som desligado'],
   ['Вибрация включена', 'Vibration is on', 'Вібрацію увімкнено', 'Vibrations activées', '震动已开启', 'Vibración activada', 'Vibração ligada'],
   ['Вибрация выключена', 'Vibration is off', 'Вібрацію вимкнено', 'Vibrations coupées', '震动已关闭', 'Vibración desactivada', 'Vibração desligada'],
+  ['Константиныч', 'Konstantinych', 'Константинич', 'Konstantinych', '康斯坦丁内奇', 'Konstantinych', 'Konstantinych'],
+  ['Люлю', 'Lulu', 'Люлю', 'Loulou', '露露', 'Lulú', 'Lulu'],
   ['Пауза', 'Paused', 'Пауза', 'Pause', '暂停', 'Pausa', 'Pausa'],
   ['Продолжить', 'Resume', 'Продовжити', 'Reprendre', '继续', 'Continuar', 'Continuar'],
   ['Код боя', 'Duel code', 'Код бою', 'Code du duel', '对战代码', 'Código del duelo', 'Código do duelo'],
