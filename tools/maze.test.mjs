@@ -58,3 +58,7 @@ test('у каждого персонажа одна способность, и �
   const k = far(GIFT.lulu) / far(); assert.ok(k > 1.1 && k < 1.2, String(k));
   const r = new Run(1, 5, GIFT.kon); assert.equal(r.hp, 125); r.hurt(40, r.x, r.y); r.items = [{ kind: 'kit', x: r.x, y: r.y }]; r.foes = [r.bossFoe]; r.hp = 110; r.tick(16); assert.equal(r.hp, 125); assert.equal(new Run(1, 5).hp, 100);
 });
+test('ярость Эль Санчо: плавно растёт, половина урона сверху при 12 здоровья', async () => {
+  const { fury, GIFT } = await import('../maze.js'); let was = 1; for (let h = 100; h >= 0; h--) { const k = fury(h / 100, .5); assert.ok(k >= was && k <= 1.5); was = k; }
+  assert.equal(fury(1, .5), 1); assert.equal(fury(.12, .5), 1.5); assert.ok(Math.abs(fury(.5, .5) - 1.21) < .01); assert.equal(fury(.1, 0), 1); const r = new Run(1, 5, GIFT.sancho); r.hp = 15; assert.ok(r.fury > 1.46);
+});

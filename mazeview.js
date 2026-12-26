@@ -29,7 +29,7 @@ const FINGERS = navigator.maxTouchPoints > 0 || 'ontouchstart' in window || matc
 const pad = { move: null, aim: null, keys: new Set(), mouse: null }, gun = () => kit[slot].gun, held = () => kit[slot].w, blade = () => held().cls === 'melee';
 
 const pct = k => Math.round(Math.abs(k - 1) * 100), gift = () => GIFT[star()] || {};
-const SKILL = { '': () => tr('Ваш костюм'), kon: () => trf('Здоровье {0}', FULL * GIFT.kon.hp), lulu: () => trf('Бег +{0}%', pct(GIFT.lulu.speed)), vik: () => trf('Мачете +{0}%', pct(GIFT.vik.blade)), zuza: () => trf('Перезарядка −{0}%', pct(GIFT.zuza.reload)), vados: () => trf('Патроны +{0}%', pct(GIFT.vados.mag)), sancho: () => trf('Разброс −{0}%', pct(GIFT.sancho.spread)) };
+const SKILL = { '': () => tr('Ваш костюм'), kon: () => trf('Здоровье {0}', FULL * GIFT.kon.hp), lulu: () => trf('Бег +{0}%', pct(GIFT.lulu.speed)), vik: () => trf('Мачете +{0}%', pct(GIFT.vik.blade)), zuza: () => trf('Перезарядка −{0}%', pct(GIFT.zuza.reload)), vados: () => trf('Патроны +{0}%', pct(GIFT.vados.mag)), sancho: () => trf('Урон до +{0}%', GIFT.sancho.rage * 100) };
 // Кем играть: свой боец в костюме или персонаж с характером.
 const CAST = [['', 'Боец'], ['kon', 'Константиныч'], ['lulu', 'Люлю'], ['vik', 'ВикинГар'], ['zuza', 'Зуза'], ['vados', 'ВАдос'], ['sancho', 'Эль Санчо']], VOX = { lulu: 1.45, zuza: 1.32, sancho: 1.38, vik: .84, vados: .94 }; // высота голоса
 const star = () => { const h = api.store.get('hero') || ''; return CAST.some(c => c[0] === h) ? h : ''; }, who = () => star() || api.suit() || 'none';
@@ -114,10 +114,10 @@ function loop(now) {
 function shoot(now) {
   const w = held(); shotAt = now; shots++;
   if (blade()) { swings++; swingAt = now; api.play('swing', .8, .95 + Math.random() * .1); if (swings % 2) api.play('hak' + (1 + Math.random() * 4 | 0), .7, VOX[star()] || 1);
- const n = w.cal.damage * run.power * run.gift.blade, q = run.slash(n); if (q?.box) hits++; else if (q) { hits++; const big = q.kill; num(q.f, n); spray(q.f, big ? 0 : 8); setTimeout(() => run && api.play('chop', .8), 60); if (big && run.hp < run.full) { run.hp = Math.min(run.full, run.hp + w.heal); api.play('heal', .4); } } return; }
+ const n = Math.round(w.cal.damage * run.power * run.gift.blade * run.fury), q = run.slash(n); if (q?.box) hits++; else if (q) { hits++; const big = q.kill; num(q.f, n); spray(q.f, big ? 0 : 8); setTimeout(() => run && api.play('chop', .8), 60); if (big && run.hp < run.full) { run.hp = Math.min(run.full, run.hp + w.heal); api.play('heal', .4); } } return; }
   api.feel(api.recoil(w)); api.play(w.cal.sound, .75, .97 + Math.random() * .06); if (w.rack) setTimeout(() => run && held() === w && api.play(w.rack, .6), 280); shake = Math.min(1, shake + .12 + w.cal.damage * w.pellets / 160);
-  let any = false; const dmg = w.cal.damage * run.power, sum = new Map(), [mxp, myp] = muzzle();
-  for (let i = 0; i < w.pellets; i++) { const a = run.a + (Math.random() - .5) * 2 * (w.pellets > 1 ? .17 : gun().spread * 1.3) * run.gift.spread, b = run.bullet(a, dmg, w.cls === 'sniper'); for (const f of b.hits) { any = true; sum.set(f, (sum.get(f) || 0) + dmg); } const ex = run.x + Math.cos(a) * b.len, ey = run.y + Math.sin(a) * b.len; trails.push({ x: mxp, y: myp, ex, ey, t: now, w: w.pellets > 1 ? 1 : 1 + w.cal.damage / 45 }); if (b.box) any = true; if (!b.hits.length) puff(ex, ey, now); }
+  let any = false; const dmg = w.cal.damage * run.power * run.fury, sum = new Map(), [mxp, myp] = muzzle();
+  for (let i = 0; i < w.pellets; i++) { const a = run.a + (Math.random() - .5) * 2 * (w.pellets > 1 ? .17 : gun().spread * 1.3), b = run.bullet(a, dmg, w.cls === 'sniper'); for (const f of b.hits) { any = true; sum.set(f, (sum.get(f) || 0) + dmg); } const ex = run.x + Math.cos(a) * b.len, ey = run.y + Math.sin(a) * b.len; trails.push({ x: mxp, y: myp, ex, ey, t: now, w: w.pellets > 1 ? 1 : 1 + w.cal.damage / 45 }); if (b.box) any = true; if (!b.hits.length) puff(ex, ey, now); }
   for (const [f, n] of sum) { num(f, n); spray(f, 5); } if (any) { hits++; api.play('hit', .35); }
 }
 function num(f, n) { const o = nums.find(o => o.f === f && performance.now() - o.t < 260 && o.hits < 6); if (o) { o.n += n; o.hits++; o.t = performance.now(); return; } nums.push({ f, hits: 1, x: f.x + (Math.random() - .5) * .3, y: f.y - f.r - .15, n, t: performance.now() }); }
@@ -179,7 +179,7 @@ function draw(now, dt) {
   for (const t of trails) { const k = (now - t.t) / 90; if (k > 1) continue; const [ax, ay] = at(t.x, t.y), [bx, by] = at(t.ex, t.ey), q = k * .7; g.strokeStyle = `rgba(255,232,170,${.85 * (1 - k)})`; g.lineWidth = t.w * u * 1.3; g.beginPath(); g.moveTo(ax + (bx - ax) * q, ay + (by - ay) * q); g.lineTo(bx, by); g.stroke(); } trails = trails.filter(t => now - t.t < 90);
   bits = bits.filter(b => now - b.t < b.l); const f1 = Math.exp(-dt / 160); for (const b of bits) { b.x += b.vx * dt / 1000; b.y += b.vy * dt / 1000; b.vx *= f1; b.vy *= f1; const [x, y] = at(b.x, b.y), r = b.r * T; g.globalAlpha = Math.min(1, 2 * (1 - (now - b.t) / b.l)); g.fillStyle = b.c; g.save(); g.translate(x, y); g.rotate(b.s + (now - b.t) / 200); g.fillRect(-r, -r * .7, r * 2, r * 1.4); g.restore(); } g.globalAlpha = 1;
   walls(x0, x1, y0, y1); dusk(now); glow(now, vis);
-  g.setTransform(D, 0, 0, D, 0, 0); for (const n of nums) { const t = (now - n.t) / 650; if (t > 1) continue; const [x, y] = at(n.x, n.y - t * .5); g.globalAlpha = 1 - t * t; txt(n.good ? n.n : '−' + n.n, x, y, 14 + (n.n > 60 ? 5 : 0), n.good ? ACID : WHITE, { w: 900, face: HEAD, align: 'center' }); } g.globalAlpha = 1; nums = nums.filter(n => now - n.t < 650);
+  g.setTransform(D, 0, 0, D, 0, 0); for (const n of nums) { const t = (now - n.t) / 650; if (t > 1) continue; const [x, y] = at(n.x, n.y - t * .5); g.globalAlpha = 1 - t * t; txt(n.good ? n.n : '−' + Math.round(n.n), x, y, 14 + (n.n > 60 ? 5 : 0), n.good ? ACID : WHITE, { w: 900, face: HEAD, align: 'center' }); } g.globalAlpha = 1; nums = nums.filter(n => now - n.t < 650);
   hud(now);
 }
 function item(o, now) {
@@ -275,6 +275,7 @@ function hud(now) {
   // Здоровье и плёнки
   const bw = 112 * u, bh = 15 * u; chip(L, Tp, bw, bh, 'rgba(0,0,0,.6)'); g.save(); g.beginPath(); g.rect(L, Tp, bw * run.hp / run.full, bh); g.clip(); chip(L, Tp, bw, bh, run.hp <= 25 ? RED : ACID); g.restore(); txt(String(run.hp), L + bw + 7 * u, Tp + 13 * u, 15, WHITE, { w: 900, face: HEAD });
   const im = pic('t_props'); for (let i = 0; i < REELS; i++) { const x = L + 11 * u + i * 26 * u, y = Tp + 32 * u, r = 11 * u; g.globalAlpha = i < run.got ? 1 : .28; if (ready(im)) g.drawImage(im, 1440, 0, 160, 160, x - r, y - r, r * 2, r * 2); g.globalAlpha = 1; }
+  if (run.fury >= 1.01) txt(trf('Урон +{0}%', pct(run.fury)), L + bw + 38 * u, Tp + 13 * u, 11, RED, { w: 900, face: HEAD });
   if (run.power > 1) { const x = L + 92 * u, y = Tp + 32 * u, k = (run.boost - run.t) / POWER_MS; bolt(x, y, 10 * u, '#ffc23a'); chip(x + 12 * u, y - 4 * u, 44 * u, 8 * u, 'rgba(0,0,0,.6)'); g.save(); g.beginPath(); g.rect(x + 12 * u, y - 4 * u, 44 * u * k, 8 * u); g.clip(); chip(x + 12 * u, y - 4 * u, 44 * u, 8 * u, '#ffc23a'); g.restore(); }
   map(Rr, Tp + 34 * u, now); const ex = Rr - 13 * u, ey = Tp + 9 * u; dot(ex, ey, 14 * u, 'rgba(0,0,0,.45)'); g.strokeStyle = WHITE; g.lineWidth = 2 * u; g.beginPath(); g.lineWidth = 3 * u; for (const d of [-1, 1]) { g.moveTo(ex + 3.2 * u * d, ey - 5.5 * u); g.lineTo(ex + 3.2 * u * d, ey + 5.5 * u); } g.stroke(); zones.push({ x: ex, y: ey, w: 24 * u, h: 22 * u, act: pause });
   const b = run.bossFoe; if (b.awake && !b.dead) { const land = W > H, w = land ? Math.min(W * .4, 300 * u) : Rr - L - 84 * u, x = land ? W / 2 - w / 2 : L, y = Tp + (land ? 22 : 70) * u; txt(run.bossName, x + w / 2, y - 5 * u, 13, WHITE, { w: 900, face: HEAD, align: 'center' }); chip(x, y, w, 9 * u, 'rgba(0,0,0,.65)'); g.save(); g.beginPath(); g.rect(x, y, w * Math.max(0, b.hp) / b.max, 9 * u); g.clip(); chip(x, y, w, 9 * u, RED); g.restore(); }

@@ -92,10 +92,12 @@ export class Map2 {
 }
 
 /** Способности персонажей: одна на каждого, множители к обычному бойцу. */
-export const GIFT = { kon: { hp: 1.25 }, lulu: { speed: 1.15 }, vik: { blade: 1.5 }, zuza: { reload: .7 }, vados: { mag: 1.3 }, sancho: { spread: .5 } };
+export const GIFT = { kon: { hp: 1.25 }, lulu: { speed: 1.15 }, vik: { blade: 1.5 }, zuza: { reload: .7 }, vados: { mag: 1.3 }, sancho: { rage: .5 } };
+/** Ярость: чем меньше здоровья, тем больнее бьёт. Сначала растёт медленно, полная сила при 12% и ниже. */
+export const fury = (share, max) => 1 + max * Math.min(1, Math.max(0, 1 - share) / .88) ** 1.5;
 export class Run {
   constructor(no, seed = Math.random() * 1e9, gift = {}) {
-    this.gift = { hp: 1, speed: 1, blade: 1, reload: 1, mag: 1, spread: 1, ...gift }; this.full = Math.round(FULL * this.gift.hp);
+    this.gift = { hp: 1, speed: 1, blade: 1, reload: 1, mag: 1, rage: 0, ...gift }; this.full = Math.round(FULL * this.gift.hp);
     this.no = no; this.level = LEVELS[no - 1]; this.place = PLACES[this.level.place]; this.bossName = BOSSES[this.level.boss]; this.puddles = []; const rnd = this.rnd = dice(seed); this.map = new Map2(this.level, rnd);
     this.t = 0; this.state = 'play'; this.hp = this.full; this.kills = 0; this.got = 0; this.foes = []; this.shots = []; this.items = []; this.ev = []; this.id = 0; this.flow = new Int16Array(this.map.g.length); this.flowAt = -1; this.hurtAt = -1e6; this.progressAt = 0;
     const s = this.map.start; this.x = s.x + 3.5; this.y = s.y + 3.5; this.a = -Math.PI / 2; this.vx = this.vy = 0; this.walk = 0; this.seen = new Set([s.i]);
@@ -114,6 +116,7 @@ export class Run {
     if (sick) for (let i = 0; i < m.g.length; i++) { const v = m.look[i] - m.look[i] % 3; m.look[i] = this.crates.has(i) ? v : v + 1 + (v >> 2) % 2; if (m.look[i] > 255) m.look[i] -= 3; }
   }
   /** Во сколько раз сильнее сейчас оружие. */
+  get fury() { return fury(this.hp / this.full, this.gift.rage); }
   get power() { return this.t < this.boost ? 2 : 1; }
   /** Удар по ящику в этой точке. Возвращает true, если там был ящик. */
   crack(x, y, n) {
