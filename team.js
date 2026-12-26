@@ -3,26 +3,32 @@ import { Gun, WEAPONS, weaponById } from './core.js';
 import { Map2, GIFT, fury, wrap, dice, FLOOR, WALL, PROP, FULL } from './maze.js';
 
 export const HEROES = ['kon', 'lulu', 'vik', 'zuza', 'vados', 'sancho'], NAMES = { kon: 'Константиныч', lulu: 'Люлю', vik: 'ВикинГар', zuza: 'Зуза', vados: 'ВАдос', sancho: 'Эль Санчо' };
-export const R = .34, SPEED = 3.7, RANGE = 14, PVP = .8, RESPAWN = 3500, SHIELD = 1500, DASH_MS = 170, DASH_V = 13, DASH_CD = 3500, NADES = 2, NADE_MS = 1150, NADE_R = 2.7, KIT_MS = 14000, KIT_HP = 45;
-export const MODES = { 2: { goal: 15, ms: 180000, map: 0 }, 5: { goal: 40, ms: 300000, map: 1 } };
+export const R = .34, SPEED = 4, RANGE = 14, PVP = .8, RESPAWN = 3500, SHIELD = 1500, DASH_MS = 170, DASH_V = 13, DASH_CD = 3500, NADES = 2, NADE_MS = 1150, NADE_R = 2.7, KIT_MS = 14000, KIT_HP = 45;
+export const MODES = { 2: { goal: 15, ms: 240000, map: 0 }, 5: { goal: 40, ms: 420000, map: 1 } };
 /** Сколько клеток занимает предмет. */
-export const SIZE = { cont: [6, 2], contv: [2, 6], crate: [1, 1], crate2: [1, 1], pile: [2, 2], barR: [1, 1], barS: [1, 1], car: [4, 2], carv: [2, 4], lift: [3, 2], block: [2, 1], blockv: [1, 2], pal: [1, 1], bags: [2, 1], bagsv: [1, 2], tyre: [1, 1], dump: [2, 1], bush: [1, 1] };
+export const SIZE = { cont: [6, 2], contv: [2, 6], crate: [1, 1], crate2: [1, 1], pile: [2, 2], barR: [1, 1], barS: [1, 1], car: [4, 2], carv: [2, 4], lift: [3, 2], block: [2, 1], blockv: [1, 2], pal: [1, 1], bags: [2, 1], bagsv: [1, 2], tyre: [1, 1], dump: [2, 1], bush: [1, 1], truck: [6, 2], truckv: [2, 6], pipes: [3, 1], pipesv: [1, 3], spool: [1, 1], tank: [3, 2], booth: [2, 2], shelf: [2, 1] };
 const sizeOf = k => SIZE[k] || SIZE[k.endsWith('v') ? 'contv' : 'cont'], MIRROR = { contB: 'contR', contR: 'contB', contBv: 'contRv', contRv: 'contBv' };
 // Половина двора: вторая получается поворотом на 180°, поэтому стороны равны.
+// Цеха: прямоугольник стен с проёмами [x, y]. Пол внутри другой.
 const YARDS = [
-  { w: 24, h: 16, mid: [['pile', 11, 7]], half: [['contBv', 6, 2], ['block', 8, 11], ['crate2', 4, 9], ['crate', 4, 10], ['barR', 9, 6], ['car', 8, 13], ['bags', 2, 5], ['tyre', 5, 13], ['barS', 3, 12], ['bush', 1, 1], ['pal', 9, 3], ['bagsv', 7, 9]], kits: [[9.5, 8.5], [3.5, 14.5]] },
-  { w: 38, h: 26, mid: [['pile', 18, 12]], half: [['contB', 6, 3], ['contGv', 14, 2], ['contRv', 15, 17], ['block', 8, 8], ['bagsv', 12, 11], ['crate', 5, 11], ['crate2', 5, 12], ['car', 8, 16], ['dump', 2, 6], ['barR', 12, 20], ['barS', 13, 20], ['lift', 4, 20], ['tyre', 9, 13], ['bush', 1, 1], ['bush', 1, 24], ['pal', 2, 9], ['crate', 17, 9], ['barR', 16, 13], ['bags', 10, 23], ['pal', 7, 23], ['crate2', 11, 6], ['blockv', 13, 14], ['barS', 6, 6], ['tyre', 18, 6], ['crate', 2, 16]], kits: [[9.5, 11.5], [18.5, 2.5], [4.5, 23.5]] },
+  { w: 36, h: 24, mid: [['pile', 17, 11]], halls: [{ x: 7, y: 3, w: 9, h: 8, gaps: [[10, 10], [11, 10], [15, 6], [15, 7], [7, 6], [7, 7]] }],
+    half: [['shelf', 9, 5], ['crate', 13, 8], ['pal', 9, 9], ['crate2', 12, 4], ['truckv', 2, 15], ['block', 6, 13], ['car', 9, 14], ['barR', 14, 13], ['barS', 13, 13], ['bagsv', 4, 10], ['tyre', 8, 19], ['contB', 9, 20], ['bush', 1, 1], ['spool', 3, 4], ['blockv', 18, 6], ['crate2', 17, 2], ['dump', 3, 7], ['bags', 14, 17], ['crate', 6, 21], ['pipes', 19, 9]], kits: [[11.5, 6.5], [6.5, 17.5], [18.5, 4.5]], slab: [[1, 12, 5, 11]] },
+  { w: 64, h: 44, mid: [['pile', 31, 21]], halls: [{ x: 8, y: 4, w: 13, h: 10, gaps: [[13, 13], [14, 13], [20, 8], [20, 9], [8, 8], [8, 9], [14, 4], [15, 4]] }, { x: 7, y: 29, w: 11, h: 10, gaps: [[17, 33], [17, 34], [11, 29], [12, 29], [11, 38], [12, 38]] }],
+    half: [['shelf', 10, 6], ['shelf', 10, 11], ['shelf', 17, 6], ['crate2', 18, 11], ['pal', 12, 8], ['crate', 16, 10], ['barS', 19, 5], ['shelf', 9, 32], ['lift', 13, 35], ['crate2', 9, 36], ['pal', 15, 31], ['tyre', 8, 30], ['crate', 9, 35],
+      ['contB', 23, 4], ['contGv', 29, 9], ['contRv', 23, 13], ['contB', 24, 30], ['contGv', 21, 34], ['truck', 14, 23], ['car', 3, 18], ['carv', 4, 24], ['tank', 24, 24], ['pipes', 18, 18], ['booth', 3, 11], ['block', 9, 17], ['block', 12, 17], ['bagsv', 21, 27], ['bags', 27, 19], ['barR', 27, 14], ['barS', 27, 15], ['dump', 23, 8], ['spool', 26, 9], ['bush', 1, 1], ['bush', 1, 42], ['bush', 6, 27], ['crate2', 5, 36], ['crate', 5, 37], ['tyre', 20, 41], ['pal', 28, 36], ['blockv', 27, 25], ['crate', 12, 21], ['barR', 9, 22], ['barS', 10, 26], ['crate2', 30, 3], ['pipesv', 31, 14], ['spool', 19, 30], ['bags', 24, 40], ['crate', 30, 33], ['car', 26, 34], ['dump', 14, 41], ['pal', 4, 5], ['spool', 5, 6], ['blockv', 5, 31], ['crate2', 24, 20], ['crate', 31, 26], ['tyre', 31, 38], ['shelf', 27, 11]], kits: [[15.5, 8.5], [12.5, 33.5], [21.5, 21.5], [3.5, 40.5], [29.5, 17.5]], slab: [[1, 15, 11, 13], [22, 10, 9, 14]] },
 ];
 export class Yard {
   constructor(n) {
     const y = YARDS[n], m = this.map = Object.create(Map2.prototype); m.w = y.w; m.h = y.h; m.g = new Uint8Array(y.w * y.h).fill(FLOOR); this.w = y.w; this.h = y.h;
     for (let x = 0; x < y.w; x++) m.set(x, 0, WALL), m.set(x, y.h - 1, WALL); for (let k = 0; k < y.h; k++) m.set(0, k, WALL), m.set(y.w - 1, k, WALL);
+    const back = ([x, v]) => [y.w - 1 - x, y.h - 1 - v]; this.walls = []; this.rooms = []; this.slabs = [...y.slab, ...y.slab.map(([a, c, w, h]) => [y.w - a - w, y.h - c - h, w, h])];
+    for (const q of y.halls) for (const flip of [false, true]) { const at = c => flip ? back(c) : c, gap = new Set(q.gaps.map(c => at(c).join())), [x, v] = flip ? [y.w - q.x - q.w, y.h - q.y - q.h] : [q.x, q.y]; this.rooms.push([x, v, q.w, q.h]); for (let i = 0; i < q.w; i++) for (let j = 0; j < q.h; j++) if ((!i || !j || i === q.w - 1 || j === q.h - 1) && !gap.has([x + i, v + j].join())) { m.set(x + i, v + j, WALL); this.walls.push([x + i, v + j]); } }
     const turn = ([k, x, v]) => { const [a, b] = sizeOf(k); return [MIRROR[k] || k, y.w - x - a, y.h - v - b]; };
     this.things = [...y.mid, ...y.half, ...y.half.map(turn)].map(([k, x, v]) => { const [w, h] = sizeOf(k); for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) m.set(x + i, v + j, PROP); return { k, x, y: v, w, h }; });
     this.kits = [...y.kits, ...y.kits.map(([a, b]) => [y.w - a, y.h - b])];
   }
-  /** Точки возрождения: своя кромка двора. */
-  spots(team) { const o = []; for (let y = 1; y < this.h - 1; y++) for (let x = 1; x < 5; x++) { const X = team ? this.w - 1 - x : x; if (this.map.at(X, y) === FLOOR) o.push([X + .5, y + .5]); } return o; }
+  /** Точки возрождения: своя треть двора. deep: сколько клеток от своей кромки. */
+  spots(team, deep = Math.round(this.w * .22)) { const o = [], d = this.open ||= flood(this.map, 1.5, this.h / 2, null); for (let y = 1; y < this.h - 1; y++) for (let x = 1; x < deep; x++) { const X = team ? this.w - 1 - x : x; if (this.map.at(X, y) === FLOOR && d[y * this.w + X] >= 0) o.push([X + .5, y + .5]); } return o; }
 }
 /** Расстояния по клеткам до цели: по ним боты находят дорогу. */
 export function flood(m, x, y, out) { const d = out || new Int16Array(m.w * m.h); d.fill(-1); const s = Math.floor(y) * m.w + Math.floor(x), q = [s]; d[s] = 0; for (let i = 0; i < q.length; i++) { const c = q[i]; for (const o of [1, -1, m.w, -m.w]) if (d[c + o] === -1 && m.g[c + o] === FLOOR) { d[c + o] = d[c] + 1; q.push(c + o); } } return d; }
@@ -44,7 +50,7 @@ export class Battle {
   gun(u) { return u.guns[u.slot]; }
   #spawn(u) {
     const foes = this.units.filter(o => o.team !== u.team && !o.dead), mates = this.units.filter(o => o !== u && o.team === u.team && !o.dead); let best = null, top = -1e9;
-    for (const [x, y] of this.yard.spots(u.team)) { const q = Math.min(9, ...foes.map(f => Math.hypot(f.x - x, f.y - y))) + Math.min(1.5, ...mates.map(f => Math.hypot(f.x - x, f.y - y))) * 3 + this.rnd() * 2; if (q > top) { top = q; best = [x, y]; } }
+    for (const [x, y] of this.yard.spots(u.team)) { const far = Math.min(16, ...foes.map(f => Math.hypot(f.x - x, f.y - y))), pal = Math.min(12, ...mates.map(f => Math.hypot(f.x - x, f.y - y))), q = (this.t ? 0 : -Math.abs(y - this.yard.h / 2) * .7 - (u.team ? this.yard.w - x : x) * .5) + far - (far < 9 && foes.some(f => this.map.clear(f.x, f.y, x, y)) ? 12 : 0) + (pal < 1.4 ? -4 : -pal * .3) + this.rnd() * 3; if (q > top) { top = q; best = [x, y]; } }
     [u.x, u.y] = best; u.vx = u.vy = 0; u.hp = u.full; u.dead = false; u.safe = this.t + SHIELD; u.nades = NADES; u.a = u.team ? Math.PI : 0; u.mind = null; for (const g of u.guns) g.refill(); this.ev.push({ e: 'spawn', id: u.id });
   }
   /** Видит ли команда этого бойца. */
