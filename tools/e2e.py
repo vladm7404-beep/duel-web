@@ -58,4 +58,17 @@ with sync_playwright() as pw:
     # неверный код и альбомная ориентация
     B.get_by_role('button', name='Войти по коду').click(); B.get_by_label('Код боя').fill('00001'); B.get_by_role('button', name='Войти', exact=True).click(); B.get_by_text('Боя с таким кодом нет').wait_for(timeout=25000); print('неверный код: сообщение есть')
     A.set_viewport_size({'width': 750, 'height': 340}); A.wait_for_timeout(300); shot(A, '16-land-menu'); A.get_by_role('button', name='Тренировка').click(); wait(A, 'duel.info.playing&&duel.info.locked', 60); A.wait_for_timeout(400); shot(A, '17-land-train')
+    A.mouse.click(750 - 26 * 340 / 360, 26 * 340 / 360); wait(A, '!duel.info.playing'); A.set_viewport_size({'width': 393, 'height': 695})
+    # зомби: поворот телефона подделываем событиями датчика, бот наводится на ближайшего
+    A.get_by_role('button', name='Зомби').click(); wait(A, 'duel.info.playing&&!!duel.info.horde', 30)
+    A.evaluate('''() => { window.__a = 0; window.__b = 87; window.__aim = false; setInterval(() => { const q = duel.info.horde?.near || [], n = q.find(z => z.id === window.__id) || q.sort((a, b) => a.d - b.d)[0]; window.__id = n?.id; if (n && __aim) __a -= Math.max(-3, Math.min(3, n.off * 57.3)); dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: (__a % 360 + 360) % 360, beta: __b, gamma: 0 })); }, 16); }''')
+    A.wait_for_timeout(700); shot(A, '19-zombie-start'); A.mouse.click(393 / 2, 695 / 2 + 62 * u); wait(A, "duel.info.horde.near.length>0", 10, 'первый зомби'); A.wait_for_timeout(7000); A.evaluate('__a += 60'); A.wait_for_timeout(300); shot(A, '20-zombie-arrow')
+    A.evaluate('__aim = true'); A.wait_for_timeout(700); shot(A, '21-zombie-far'); wait(A, 'duel.info.horde.near.some(z=>z.d<2.6)||duel.info.horde.hp<100', 60, 'зомби рядом'); shot(A, '22-zombie-near')
+    A.evaluate('__b = 82'); wait(A, 'duel.info.locked', 10, 'прицел на зомби'); A.mouse.move(*fire); A.mouse.down(); A.wait_for_timeout(350); shot(A, '23-zombie-fire')
+    for n in range(900):
+        h = A.evaluate('duel.info.horde')
+        if h['wave'] == 1 and h['state'] == 'break' or h['state'] == 'over': break
+        A.wait_for_timeout(100)
+    A.mouse.up(); print('зомби', h); assert h['kills'] == 5 and h['state'] == 'break', h; A.wait_for_timeout(300); shot(A, '24-zombie-break')
+    A.mouse.click(393 / 2, 695 / 2 + 62 * u); A.evaluate('__aim = false'); wait(A, "duel.info.horde.state==='over'", 240, 'поражение'); A.wait_for_timeout(300); shot(A, '25-zombie-over'); A.get_by_role('button', name='Ещё раз').click(); wait(A, 'duel.info.horde.wave===0&&duel.info.horde.hp===100')
     print('ошибки страницы:', [e for e in errs if 'favicon' not in e]); print('ВСЁ ПРОШЛО')
