@@ -44,8 +44,10 @@ test('бомбочка: взрывается рядом, ранит игрока
   const r = new Run(4, 3); r.foes = [r.bossFoe]; const b = r.spawn('bomb', r.x + 1, r.y), z = r.spawn('zombie', r.x + 1.6, r.y); b.awake = true; for (let k = 0; k < 90 && !b.dead; k++) r.tick(16.7); assert.ok(b.dead && r.hp < 100 && z.hp < z.max);
   const q = new Run(4, 3); q.foes = [q.bossFoe]; const c = q.spawn('bomb', q.x + 2.6, q.y); q.strike(c, 99); assert.ok(c.dead); assert.equal(q.hp, 100);
 });
-test('новые боссы: краб стреляет ядрами, клоун прыгает и в воздухе неуязвим, оба остаются на полу', () => {
-  for (const no of [4, 5, 9, 10]) for (let s = 1; s < 9; s++) { const r = new Run(no, s * 71), b = r.map.boss, f = r.bossFoe, seen = new Set(); r.hurt = () => {}; r.foes = [f]; r.x = b.x + 3.5; r.y = b.y + 6.4; r.flowAt = -1;
-    for (let k = 0; k < 1500; k++) { r.tick(16.7, Math.sin(k / 50), Math.cos(k / 70)); if (f.air) { const h = f.hp; r.strike(f, 50); assert.equal(f.hp, h); } else assert.equal(r.map.at(f.x, f.y), FLOOR, 'босс в стене'); for (const p of r.shots) seen.add(p.kind); seen.add(f.mode); }
-    for (const k of f.kind === 'crab' ? ['ball', 'shard', 'rush'] : ['juggle', 'leap', 'open']) assert.ok(seen.has(k), `${f.kind}: нет ${k}`); }
+test('десять сцен, десять разных боссов, каждый дерётся по-своему и не вылезает из пола', () => {
+  assert.equal(new Set(LEVELS.map(l => l.boss)).size, LEVELS.length); const moves = { crab: ['ball', 'shard', 'rush'], jack: ['juggle', 'leap', 'open'], star: ['spin', 'fan', 'starlet'], slime: ['leap', 'goo'], robot: ['rocket', 'gun', 'slug'], syringe: ['rush', 'pill'], ufo: ['pull', 'plasma'], duck: ['rush'], toaster: ['toast'], spider: ['beam'] };
+  for (let no = 1; no <= LEVELS.length; no++) { const seen = new Set(); let puddle = 0, minis = 0;
+    for (let s = 1; s < 6; s++) { const r = new Run(no, s * 71), b = r.map.boss, f = r.bossFoe; r.hurt = () => {}; r.foes = [f]; r.x = b.x + 3.5; r.y = b.y + 6.4; r.flowAt = -1;
+      for (let k = 0; k < 1600; k++) { r.tick(16.7, Math.sin(k / 50), Math.cos(k / 70)); if (k === 800) f.hp = f.max * .3; if (f.air) { const h = f.hp; r.strike(f, 5); assert.equal(f.hp, h); } else assert.equal(r.map.at(f.x, f.y), FLOOR, `${f.kind} в стене`); assert.equal(r.map.at(r.x, r.y), FLOOR, 'игрок в стене'); for (const p of r.shots) seen.add(p.kind); seen.add(f.mode); puddle += r.puddles.length; } minis += r.foes.filter(f => f.kind === 'slime' && !f.boss).length; }
+    const kind = LEVELS[no - 1].boss; for (const k of moves[kind]) assert.ok(seen.has(k), `${kind}: нет ${k}`); if (kind === 'slime') assert.ok(puddle && minis); }
 });

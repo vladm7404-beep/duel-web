@@ -1,29 +1,27 @@
 // Режим «Лабиринт»: залы, обитатели, боссы. Здесь только правила, без экрана. Единица длины: клетка.
-export const PLACES = [
-  { name: 'Склад реквизита', boss: 'duck', title: 'Мама-утка' },
-  { name: 'Больница ужасов', boss: 'toaster', title: 'Шеф-тостер' },
-  { name: 'Космическая станция', boss: 'spider', title: 'Камера-паук' },
-  { name: 'Пиратский корабль', boss: 'crab', title: 'Капитан Краб' },
-  { name: 'Безумный цирк', boss: 'jack', title: 'Клоун из коробки' },
-];
+export const PLACES = ['Склад реквизита', 'Больница ужасов', 'Космическая станция', 'Пиратский корабль', 'Безумный цирк'].map(name => ({ name }));
+// У каждой сцены свой босс, без повторов.
+export const BOSSES = { duck: 'Мама-утка', toaster: 'Шеф-тостер', spider: 'Камера-паук', star: 'Морская звезда', slime: 'Радужный слизень', robot: 'Робот-громила', syringe: 'Доктор Шприц', ufo: 'Летающая тарелка', crab: 'Капитан Краб', jack: 'Клоун из коробки' };
 export const LEVELS = [
-  { place: 0, cols: 3, rows: 3, crowd: 3, kinds: ['zombie', 'zombie', 'duck'] },
-  { place: 1, cols: 3, rows: 3, crowd: 3.2, kinds: ['zombie', 'ghost', 'toaster'] },
-  { place: 2, cols: 3, rows: 4, crowd: 3, kinds: ['ghost', 'cactus', 'toaster', 'zombie'] },
-  { place: 3, cols: 3, rows: 4, crowd: 3.2, kinds: ['crab', 'crab', 'bomb', 'zombie'] },
-  { place: 4, cols: 4, rows: 3, crowd: 3.3, kinds: ['bomb', 'duck', 'toaster', 'zombie'] },
-  { place: 0, cols: 4, rows: 3, crowd: 3.7, kinds: ['duck', 'zombie', 'cactus', 'toaster'] },
-  { place: 1, cols: 4, rows: 4, crowd: 3.5, kinds: ['ghost', 'zombie', 'toaster', 'duck', 'cactus'] },
-  { place: 2, cols: 4, rows: 4, crowd: 3.2, kinds: ['ghost', 'cactus', 'toaster', 'duck', 'zombie'] },
-  { place: 3, cols: 4, rows: 4, crowd: 3.7, kinds: ['crab', 'bomb', 'ghost', 'crab', 'cactus'] },
-  { place: 4, cols: 4, rows: 4, crowd: 3.8, kinds: ['bomb', 'crab', 'toaster', 'duck', 'ghost', 'cactus'] },
+  { boss: 'duck', place: 0, cols: 3, rows: 3, crowd: 3, kinds: ['zombie', 'zombie', 'duck'] },
+  { boss: 'toaster', place: 1, cols: 3, rows: 3, crowd: 3.2, kinds: ['zombie', 'ghost', 'toaster'] },
+  { boss: 'spider', place: 2, cols: 3, rows: 4, crowd: 3, kinds: ['ghost', 'cactus', 'toaster', 'zombie'] },
+  { boss: 'star', place: 3, cols: 3, rows: 4, crowd: 3.2, kinds: ['crab', 'crab', 'bomb', 'zombie'] },
+  { boss: 'slime', place: 4, cols: 4, rows: 3, crowd: 3.3, kinds: ['bomb', 'duck', 'toaster', 'zombie'] },
+  { boss: 'robot', place: 0, cols: 4, rows: 3, crowd: 3.7, kinds: ['duck', 'zombie', 'cactus', 'toaster'] },
+  { boss: 'syringe', place: 1, cols: 4, rows: 4, crowd: 3.5, kinds: ['ghost', 'zombie', 'toaster', 'duck', 'cactus'] },
+  { boss: 'ufo', place: 2, cols: 4, rows: 4, crowd: 3.2, kinds: ['ghost', 'cactus', 'toaster', 'duck', 'zombie'] },
+  { boss: 'crab', place: 3, cols: 4, rows: 4, crowd: 3.7, kinds: ['crab', 'bomb', 'ghost', 'crab', 'cactus'] },
+  { boss: 'jack', place: 4, cols: 4, rows: 4, crowd: 3.8, kinds: ['bomb', 'crab', 'toaster', 'duck', 'ghost', 'cactus'] },
 ];
 export const FOES = {
   zombie: { hp: 70, speed: 1.75, r: .3, bite: 9 }, ghost: { hp: 55, speed: 1.3, r: .32, bite: 7 }, toaster: { hp: 65, speed: 1.4, r: .32, bite: 6 },
   duck: { hp: 95, speed: 1.3, r: .32, bite: 14 }, cactus: { hp: 100, speed: 1, r: .32, bite: 10 }, spider: { hp: 150, speed: 1.6, r: .4, bite: 12 },
   crab: { hp: 80, speed: 2.1, r: .33, bite: 9 }, bomb: { hp: 40, speed: 2.35, r: .28, bite: 0 }, jack: { hp: 200, speed: 0, r: .4, bite: 10 },
+  star: { hp: 200, speed: 1, r: .4, bite: 12 }, slime: { hp: 130, speed: 1.55, r: .42, bite: 8 }, robot: { hp: 200, speed: 1, r: .4, bite: 12 }, syringe: { hp: 200, speed: 1, r: .4, bite: 13 }, ufo: { hp: 200, speed: 1, r: .4, bite: 9 },
 };
-const BOSS = { duck: { hp: 800, r: .85, speed: 1.5, size: 2.6 }, toaster: { hp: 1000, r: .85, speed: 1, size: 2.6 }, spider: { hp: 1050, r: .8, speed: 1.15, size: 1.55 }, crab: { hp: 1100, r: .85, speed: 1.5, size: 1.55 }, jack: { hp: 1150, r: .8, speed: 0, size: 1.5 } };
+const BOSS = { duck: { hp: 800, r: .85, speed: 1.5, size: 2.6 }, toaster: { hp: 1000, r: .85, speed: 1, size: 2.6 }, spider: { hp: 1050, r: .8, speed: 1.15, size: 1.55 }, crab: { hp: 1100, r: .85, speed: 1.5, size: 1.55 }, jack: { hp: 1150, r: .8, speed: 0, size: 1.5 },
+  star: { hp: 1050, r: .8, speed: 1.2, size: 1.55 }, slime: { hp: 950, r: .85, speed: 0, size: 1.65 }, robot: { hp: 1200, r: .8, speed: .95, size: 1.6 }, syringe: { hp: 1100, r: .7, speed: 1.6, size: 1.6 }, ufo: { hp: 1150, r: .85, speed: 1.9, size: 1.65 } };
 export const BLAST = 1.5; // радиус взрыва бомбочки
 export const FLOOR = 0, WALL = 1, PROP = 2, DOOR = 3, PITCH = 8, REELS = 3, HERO_R = .29, SPEED = 3.3, FULL = 100, CRATE_HP = 40, POWER_MS = 7000;
 export const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -95,13 +93,13 @@ export class Map2 {
 
 export class Run {
   constructor(no, seed = Math.random() * 1e9) {
-    this.no = no; this.level = LEVELS[no - 1]; this.place = PLACES[this.level.place]; const rnd = this.rnd = dice(seed); this.map = new Map2(this.level, rnd);
+    this.no = no; this.level = LEVELS[no - 1]; this.place = PLACES[this.level.place]; this.bossName = BOSSES[this.level.boss]; this.puddles = []; const rnd = this.rnd = dice(seed); this.map = new Map2(this.level, rnd);
     this.t = 0; this.state = 'play'; this.hp = FULL; this.kills = 0; this.got = 0; this.foes = []; this.shots = []; this.items = []; this.ev = []; this.id = 0; this.flow = new Int16Array(this.map.g.length); this.flowAt = -1; this.hurtAt = -1e6; this.progressAt = 0;
     const s = this.map.start; this.x = s.x + 3.5; this.y = s.y + 3.5; this.a = -Math.PI / 2; this.vx = this.vy = 0; this.walk = 0; this.seen = new Set([s.i]);
     for (const q of this.map.reelRooms) { const [x, y] = this.#spot(q, true); this.items.push({ kind: 'reel', x, y }); }
     const hall = this.map.halls; hall.forEach((q, i) => { const n = Math.max(1, Math.round(this.level.crowd * (.75 + rnd() * .5))); for (let k = 0; k < n; k++) { const [x, y] = this.#spot(q); this.spawn(this.level.kinds[rnd() * this.level.kinds.length | 0], x, y); } if (i % 2 === 0 || rnd() < .5) { const [x, y] = this.#spot(q); this.items.push({ kind: 'kit', x, y }); } });
     this.#stash(rnd); const b = this.map.boss; for (const x of [.5, 6.5]) this.items.push({ kind: 'kit', x: b.x + x, y: b.y + 3.5 });
-    this.bossFoe = this.spawn(this.place.boss, b.x + 3.5, b.y + 3.5, true);
+    this.bossFoe = this.spawn(this.level.boss, b.x + 3.5, b.y + 3.5, true);
   }
   /** Ящики, которые можно разбить: по одному примерно в каждом втором зале. В больнице это шкафчики с крестом, и других таких там нет. */
   #stash(rnd) {
@@ -152,7 +150,7 @@ export class Run {
   hurt(n, x, y) { if (this.state !== 'play' || n <= 0 || this.t - this.hurtAt < 420) return; this.hp = Math.max(0, this.hp - n); this.hurtAt = this.t; this.ev.push({ e: 'hurt', x, y }); if (!this.hp) { this.state = 'lost'; this.ev.push({ e: 'lost' }); } }
   tick(dt, mx = 0, my = 0, aim = null) {
     dt = Math.min(dt, 60); const ev = this.ev = []; if (this.state !== 'play') { this.t += dt; return ev; } this.t += dt; const s = dt / 1000, m = this.map, t = this.t;
-    const l = Math.hypot(mx, my); if (l > 1) { mx /= l; my /= l; } const k = 1 - Math.exp(-dt / 55); this.vx += (mx * SPEED - this.vx) * k; this.vy += (my * SPEED - this.vy) * k; m.slide(this, this.vx * s, this.vy * s, HERO_R); this.walk += Math.hypot(this.vx, this.vy) * s;
+    const l = Math.hypot(mx, my); if (l > 1) { mx /= l; my /= l; } const k = 1 - Math.exp(-dt / 55); this.puddles = this.puddles.filter(p => t - p.t < 6000); const wet = this.puddles.some(p => t - p.t > 200 && Math.hypot(p.x - this.x, p.y - this.y) < p.r), run = SPEED * (wet ? .55 : 1); if (wet && t >= (this.stingAt || 0)) { this.stingAt = t + 700; this.hurt(4, this.x, this.y); } this.vx += (mx * run - this.vx) * k; this.vy += (my * run - this.vy) * k; m.slide(this, this.vx * s, this.vy * s, HERO_R); this.walk += Math.hypot(this.vx, this.vy) * s;
     const want = aim ?? (l > .15 ? Math.atan2(my, mx) : this.a); this.a = wrap(this.a + wrap(want - this.a) * (1 - Math.exp(-dt / (aim === null ? 90 : 35))));
     const cell = Math.floor(this.y) * m.w + Math.floor(this.x); if (cell !== this.flowAt) { this.flowAt = cell; this.#flood(); this.seen.add(this.room(this.x, this.y).i); }
     for (const o of [...this.items]) if (Math.hypot(o.x - this.x, o.y - this.y) < .7) {
@@ -166,7 +164,9 @@ export class Run {
     for (let i = 0; i < this.foes.length; i++) for (let j = i + 1; j < this.foes.length; j++) { const a = this.foes[i], b = this.foes[j]; if (a.dead || b.dead || a.air || b.air) continue; const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || .01, o = a.r + b.r - d; if (o > 0) { const wa = b.boss ? 1 : a.boss ? 0 : .5; m.slide(a, -dx / d * o * wa, -dy / d * o * wa, a.r, a.kind === 'ghost'); m.slide(b, dx / d * o * (1 - wa), dy / d * o * (1 - wa), b.r, b.kind === 'ghost'); } }
     // Сквозь врагов не пройти: босс отодвигает игрока, мелкие отлетают сами.
     for (const f of this.foes) { if (f.dead || f.air || f.kind === 'ghost') continue; const dx = this.x - f.x, dy = this.y - f.y, d = Math.hypot(dx, dy) || .01, o = f.r * .95 + HERO_R * .9 - d; if (o > 0) f.boss ? m.slide(this, dx / d * o, dy / d * o, HERO_R) : m.slide(f, -dx / d * o, -dy / d * o, f.r); }
-    const more = []; this.shots = this.shots.filter(p => { p.x += p.vx * s; p.y += p.vy * s; if (Math.hypot(p.x - this.x, p.y - this.y) < p.r + HERO_R * .85) { this.hurt(p.dmg, p.x, p.y); ev.push({ e: 'splat', x: p.x, y: p.y, kind: p.kind }); return false; } if (m.at(p.x, p.y) !== FLOOR) { ev.push({ e: 'splat', x: p.x, y: p.y, kind: p.kind }); if (p.kind === 'ball') { const back = Math.atan2(-p.vy, -p.vx); for (let i = -1; i < 2; i++) more.push({ x: p.x - p.vx * s * 1.5, y: p.y - p.vy * s * 1.5, r: 0, a: back + i * .7 }); } return false; } return t - p.t < 6000; }); for (const q of more) this.shoot(q, q.a, 3.6, 5, 'shard', .09);
+    const more = []; this.shots = this.shots.filter(p => { if (p.kind === 'rocket') { // Ракета доворачивает за игроком, но медленно: её можно увести в стену.
+        p.a = wrap(p.a + Math.max(-1.7 * s, Math.min(1.7 * s, wrap(Math.atan2(this.y - p.y, this.x - p.x) - p.a)))); p.vx = Math.cos(p.a) * 3.2; p.vy = Math.sin(p.a) * 3.2; if (t - p.t > 3300 || m.at(p.x + p.vx * s, p.y + p.vy * s) !== FLOOR || Math.hypot(p.x - this.x, p.y - this.y) < .42) { more.push({ boom: true, x: p.x, y: p.y }); return false; } }
+      p.x += p.vx * s; p.y += p.vy * s; if (Math.hypot(p.x - this.x, p.y - this.y) < p.r + HERO_R * .85) { this.hurt(p.dmg, p.x, p.y); ev.push({ e: 'splat', x: p.x, y: p.y, kind: p.kind }); return false; } if (m.at(p.x, p.y) !== FLOOR) { ev.push({ e: 'splat', x: p.x, y: p.y, kind: p.kind }); if (p.kind === 'ball') { const back = Math.atan2(-p.vy, -p.vx); for (let i = -1; i < 2; i++) more.push({ x: p.x - p.vx * s * 1.5, y: p.y - p.vy * s * 1.5, r: 0, a: back + i * .7 }); } return false; } return t - p.t < 6000; }); for (const q of more) if (q.boom) this.blast(q.x, q.y, 17, 1.05); else this.shoot(q, q.a, 3.6, 5, 'shard', .09);
     return ev;
   }
   #think(f, dt, s, t) {
@@ -177,25 +177,39 @@ export class Run {
     if (f.mode === 'fuse') { turn(a, 160); go(a, 1.1); if (t >= f.until) this.strike(f, 9999); return; }
     if (f.mode === 'leap') { // Коробка прыгает туда, где стоял игрок: круг на полу показывает место.
       const k = 1 - Math.max(0, f.until - t) / f.span; f.x = f.fx + (f.tx - f.fx) * k; f.y = f.fy + (f.ty - f.fy) * k; f.air = Math.sin(Math.min(1, k) * Math.PI);
-      if (t >= f.until) { f.x = f.tx; f.y = f.ty; f.air = 0; ev.push({ e: 'slam', f }); if (d < f.r + 1) this.hurt(18, f.x, f.y); f.mode = 'open'; f.until = t + 2700; f.tickAt = t + 480; f.n++; f.spin = a; ev.push({ e: 'honk', f }); if (f.n % 3 === 0 && this.foes.filter(o => !o.dead).length < 12) for (const q of [-1, 1]) { const c = this.spawn('bomb', f.x + q * 1.2, f.y); if (m.at(c.x, c.y) !== FLOOR) { c.x = f.x; c.y = f.y; } c.awake = true; } } return; }
+      if (t >= f.until) { f.x = f.tx; f.y = f.ty; f.air = 0; ev.push({ e: 'slam', f }); if (Math.hypot(this.x - f.x, this.y - f.y) < f.r + (f.kind === 'jack' ? 1 : .6)) this.hurt(f.kind === 'jack' ? 18 : 12, f.x, f.y);
+        if (f.kind === 'slime') { f.n++; f.mode = ''; f.cd = 800; this.puddles.push({ x: f.x, y: f.y, r: 1.05, t, c: f.n % 5 }); ev.push({ e: 'splash', f }); if (f.n % 3 === 0) for (let i = 0; i < 9; i++) this.shoot(f, a + i * 2 * Math.PI / 9, 3.2, 7, 'goo', .15); return; }
+        f.mode = 'open'; f.until = t + 2700; f.tickAt = t + 480; f.n++; f.spin = a; ev.push({ e: 'honk', f }); if (f.n % 3 === 0 && this.foes.filter(o => !o.dead).length < 12) for (const q of [-1, 1]) { const c = this.spawn('bomb', f.x + q * 1.2, f.y); if (m.at(c.x, c.y) !== FLOOR) { c.x = f.x; c.y = f.y; } c.awake = true; } } return; }
     const reach = f.r + HERO_R + .12;
     if (d < reach && t >= f.biteAt) { f.biteAt = t + 750; this.hurt(f.bite, f.x, f.y); ev.push({ e: 'bite', f }); }
     if (f.mode === 'open') { // Клоун жонглирует: мячи летят спиралью.
       turn(a, 200); if (t >= f.tickAt) { f.tickAt = t + 175; f.spin += .5; for (const q of [0, Math.PI]) this.shoot(f, f.spin + q, 3.3, 8, 'juggle', .15); } if (t >= f.until) { f.mode = ''; f.cd = 750; } return; }
-    if (f.mode === 'wind') { turn(a, f.boss ? 160 : 120); if (t >= f.until) { f.mode = 'rush'; f.until = t + (f.boss ? 900 : 620); f.to = f.a; ev.push({ e: 'rush', f }); } return; }
-    if (f.mode === 'rush') { if (go(f.to, f.boss ? 7.6 : 6.6) || t >= f.until) { f.mode = 'rest'; f.until = t + (f.boss ? 650 : 750); f.n++; if (f.boss) { ev.push({ e: 'slam', f }); if (f.kind === 'duck' && f.n % 3 === 0 && this.foes.filter(o => !o.dead).length < 14) for (let i = 0; i < 2 + (this.no > 3); i++) { const c = this.spawn('duck', f.x, f.y, false, true); c.awake = true; } } } return; }
-    if (f.mode === 'rest') { if (t >= f.until) { f.mode = ''; f.cd = f.boss ? 500 : 1100 + this.rnd() * 900; } return; }
+    if (f.mode === 'spin') { // Звезда крутится сюрикеном и отскакивает от стен.
+      const x = f.x, y = f.y, vx = Math.cos(f.to), vy = Math.sin(f.to); go(f.to, 5.4); const ex = vx * 5.4 * s, ey = vy * 5.4 * s, bx = Math.abs(f.x - x) < Math.abs(ex) * .5, by = Math.abs(f.y - y) < Math.abs(ey) * .5;
+      if (bx || by) { f.to = Math.atan2(by ? -vy : vy, bx ? -vx : vx) + (this.rnd() - .5) * .5; f.x = x; f.y = y; ev.push({ e: 'clang', f }); } if (t >= f.until) { f.mode = 'rest'; f.until = t + 1500; } return; }
+    if (f.mode === 'fan') { turn(a, 300); if (t >= f.tickAt) { f.tickAt = t + 380; f.spin += .31; for (let i = 0; i < 10; i++) this.shoot(f, f.spin + i * Math.PI / 5, 3.5, 8, 'starlet', .13); ev.push({ e: 'pew', f }); } if (t >= f.until) { f.mode = ''; f.cd = 900; } return; }
+    if (f.mode === 'gun') { turn(a, 430); if (t >= f.tickAt) { f.tickAt = t + 105; this.shoot(f, f.a + (this.rnd() - .5) * .16, 6.4, 5, 'slug', .08); ev.push({ e: 'gun', f }); } if (t >= f.until) { f.mode = ''; f.cd = 1000; } return; }
+    if (f.mode === 'pull') { // Луч тарелки тянет к себе: бегите прочь.
+      turn(a, 200); f.on = d < 7.5 && open; if (f.on) { m.slide(this, -Math.cos(a) * 2.35 * s, -Math.sin(a) * 2.35 * s, HERO_R); } if (t >= f.until) { f.mode = ''; f.cd = 900; for (let i = 0; i < 12; i++) this.shoot(f, a + i * Math.PI / 6, 3.3, 8, 'plasma', .15); ev.push({ e: 'pew', f }); } return; }
+    if (f.mode === 'wind') { turn(a, f.boss ? 160 : 120); if (t >= f.until && f.kind === 'star') { f.mode = 'spin'; f.to = f.a; f.until = t + 3000; ev.push({ e: 'rush', f }); return; } if (t >= f.until) { f.mode = 'rush'; f.until = t + (f.boss ? 900 : 620); f.to = f.a; ev.push({ e: 'rush', f }); } return; }
+    if (f.mode === 'rush') { if (go(f.to, f.boss ? 7.6 : 6.6) || t >= f.until) { f.mode = 'rest'; f.until = t + (f.kind === 'syringe' ? 260 : f.boss ? 650 : 750); f.n++; if (f.boss) { ev.push({ e: 'slam', f }); if (f.kind === 'duck' && f.n % 3 === 0 && this.foes.filter(o => !o.dead).length < 14) for (let i = 0; i < 2 + (this.no > 3); i++) { const c = this.spawn('duck', f.x, f.y, false, true); c.awake = true; } } } return; }
+    if (f.mode === 'rest') { if (t >= f.until && f.kind === 'syringe' && f.n % 4 !== 3) { f.mode = 'wind'; f.until = t + 400; ev.push({ e: 'aim', f }); return; } if (t >= f.until) { f.mode = ''; f.cd = f.boss ? 500 : 1100 + this.rnd() * 900; } return; }
     if (f.mode === 'aim') { turn(a, 240); if (t >= f.until) { f.mode = 'beam'; f.until = t + 1500; f.tickAt = 0; ev.push({ e: 'beam', f }); } return; }
     if (f.mode === 'beam') { // Луч медленно догоняет игрока: от него можно убежать.
       const v = Math.sign(wrap(a - f.a)) * Math.min(Math.abs(wrap(a - f.a)), .5 * s); f.a = wrap(f.a + v); f.len = m.ray(f.x, f.y, f.a, 14); const along = dx * Math.cos(f.a) + dy * Math.sin(f.a), off = Math.abs(dx * Math.sin(f.a) - dy * Math.cos(f.a));
       if (along > 0 && along < f.len + .3 && off < .42 && t >= f.tickAt) { f.tickAt = t + 260; this.hurt(8, f.x, f.y); } if (t >= f.until) { f.mode = ''; f.cd = 1700; } return; }
-    if (f.kind === 'jack') { // Ждёт в коробке, потом прыгает. Из своего зала не уходит.
-      turn(a, 260); if (f.cd > 0) return; const b = m.boss, home = this.room(this.x, this.y) === b && m.at(this.x, this.y) === FLOOR; f.fx = f.x; f.fy = f.y; f.tx = home ? Math.floor(this.x) + .5 : b.x + 3.5; f.ty = home ? Math.floor(this.y) + .5 : b.y + 3.5; f.mode = 'leap'; f.span = 950; f.until = t + f.span; ev.push({ e: 'leap', f }); return; }
+    if (f.kind === 'slime' && f.boss && f.hp < f.max * (f.split ? .33 : .66) && (f.split || 0) < 2) { f.split = (f.split || 0) + 1; for (const q of [-1, 1]) { const c = this.spawn('slime', f.x + q * .9, f.y, false, true); if (m.at(c.x, c.y) !== FLOOR) c.x = f.x; c.awake = true; } ev.push({ e: 'splash', f }); }
+    if (f.boss && (f.kind === 'jack' || f.kind === 'slime')) { // Ждёт, потом прыгает. Из своего зала не уходит.
+      turn(a, 260); if (f.cd > 0) return; const b = m.boss, home = this.room(this.x, this.y) === b && m.at(this.x, this.y) === FLOOR; f.fx = f.x; f.fy = f.y; f.tx = home ? Math.floor(this.x) + .5 : b.x + 3.5; f.ty = home ? Math.floor(this.y) + .5 : b.y + 3.5; if (f.kind === 'slime') { const l = Math.hypot(f.tx - f.x, f.ty - f.y), q = Math.min(1, 2.4 / (l || 1)), x = f.x + (f.tx - f.x) * q, y = f.y + (f.ty - f.y) * q; if (m.at(x, y) === FLOOR) { f.tx = x; f.ty = y; } } f.mode = 'leap'; f.span = f.kind === 'slime' ? 820 : 950; f.until = t + f.span; ev.push({ e: 'leap', f }); return; }
     if (f.kind === 'bomb' && open && d < 1.15) { f.mode = 'fuse'; f.until = t + 620; ev.push({ e: 'fuse', f }); return; }
-    const shy = f.kind === 'toaster' && !f.boss, to = this.#toward(f); let v = f.speed;
+    const shy = (f.kind === 'toaster' && !f.boss) || f.kind === 'ufo', to = this.#toward(f); let v = f.speed;
     if (shy && open) { turn(a, 110); if (d < 3.2) go(a + Math.PI, v); else if (d > 5) go(to, v); else go(a + Math.PI / 2 * (f.id % 2 ? 1 : -1), v * .6); }
     else if (d > reach * .85) { turn(open ? a : to, 130); if (f.kind === 'zombie') v *= 1 + .25 * Math.sin(t / 300 + f.id); const side = f.kind === 'crab' && open && d > 1.5 ? (Math.sin(t / 520 + f.id * 2) > 0 ? 1 : -1) * (f.boss ? .9 : 1.05) : 0; go(to + side, v); } else turn(a, 100); // краб подбирается боком
     if (f.cd > 0) return;
+    if (f.boss && open && f.kind === 'star') { if (f.n++ % 2) { f.mode = 'fan'; f.until = t + 1250; f.tickAt = t + 250; f.spin = a; } else { f.mode = 'wind'; f.until = t + 560; ev.push({ e: 'aim', f }); } return; }
+    if (f.boss && open && f.kind === 'robot') { if (f.n++ % 2) { f.mode = 'gun'; f.until = t + 1700; f.tickAt = t + 420; ev.push({ e: 'aim', f }); } else { for (const q of [-1, 1]) this.shoot(f, a + q * .55, 3.2, 0, 'rocket', .12); f.cd = 2300; ev.push({ e: 'rocket', f }); } return; }
+    if (f.boss && open && f.kind === 'syringe') { if (f.n++ % 4 === 3) { for (let i = -3; i < 4; i++) this.shoot(f, a + i * .19, 4.2, 8, 'pill', .14); f.cd = 1500; ev.push({ e: 'pop', f }); } else { f.mode = 'wind'; f.until = t + 520; ev.push({ e: 'aim', f }); } return; }
+    if (f.boss && open && f.kind === 'ufo') { if (++f.n % 3 === 0) { f.mode = 'pull'; f.until = t + 1900; ev.push({ e: 'beam', f }); } else { const lead = d / 5; for (let i = -1; i < 2; i++) this.shoot(f, Math.atan2(dy + this.vy * lead * .7, dx + this.vx * lead * .7) + i * .2, 4.8, 9, 'plasma', .15); f.cd = 1250; ev.push({ e: 'pew', f }); } return; }
     if (f.kind === 'toaster' && open && d < 8) {
       if (f.boss) { f.n++; const ring = f.n % 3 === 0, n = ring ? 14 : 5; for (let i = 0; i < n; i++) this.shoot(f, ring ? i * 2 * Math.PI / n + f.n : a + (i - 2) * .2, ring ? 3.4 : 4.4, 9, 'toast', .17); f.cd = ring ? 1900 : 1350; }
       else { this.shoot(f, a + (this.rnd() - .5) * .14, 4.2, 7, 'toast'); f.cd = 1700 + this.rnd() * 800; } f.popAt = t; ev.push({ e: 'pop', f });
