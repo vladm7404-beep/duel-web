@@ -3,7 +3,7 @@
 const mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }), dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const sheets = {};
 // Персонажи: своя шея и своя ширина плеч. sit: на сколько сантиметров голова ниже, чем в шлеме.
-const HEROES = { kon: { wide: 1, sit: 2.5 }, lulu: { wide: .86, sit: 5 }, vik: { wide: 1, sit: 2.5 }, zuza: { wide: .86, sit: 5 } };
+const HEROES = { kon: { wide: 1, sit: 2.5 }, lulu: { wide: .86, sit: 5 }, vik: { wide: 1, sit: 2.5 }, zuza: { wide: .86, sit: 5 }, vados: { wide: 1, sit: 2.5 }, sancho: { wide: .86, sit: 5 } };
 export function loadSuit(kind, then) {
   if (!kind) return; let s = sheets[kind];
   if (!s) { s = sheets[kind] = new Image(); s.src = `art/s_${kind}.webp`; }

@@ -1,5 +1,5 @@
 // Экран режима «Лабиринт»: вид сверху, свет фонаря, два джойстика.
-import { Run, LEVELS, PLACES, BOSSES, REELS, WALL, PROP, DOOR, FLOOR, PITCH, FULL, POWER_MS, wrap } from './maze.js';
+import { Run, LEVELS, PLACES, BOSSES, REELS, WALL, PROP, DOOR, FLOOR, PITCH, FULL, POWER_MS, GIFT, wrap } from './maze.js';
 import { limb, loadSuit, drawFighter } from './suits.js';
 import { Gun, WEAPONS } from './core.js';
 import { tr, trf } from './lang.js';
@@ -28,14 +28,17 @@ let kit = [], slot = 0, shotAt = -1e6, swingAt = -1e6, swapAt = 0, swings = 0, c
 const FINGERS = navigator.maxTouchPoints > 0 || 'ontouchstart' in window || matchMedia('(pointer:coarse)').matches;
 const pad = { move: null, aim: null, keys: new Set(), mouse: null }, gun = () => kit[slot].gun, held = () => kit[slot].w, blade = () => held().cls === 'melee';
 
+const pct = k => Math.round(Math.abs(k - 1) * 100), gift = () => GIFT[star()] || {};
+const SKILL = { '': () => tr('Ваш костюм'), kon: () => trf('Здоровье {0}', FULL * GIFT.kon.hp), lulu: () => trf('Бег +{0}%', pct(GIFT.lulu.speed)), vik: () => trf('Мачете +{0}%', pct(GIFT.vik.blade)), zuza: () => trf('Перезарядка −{0}%', pct(GIFT.zuza.reload)), vados: () => trf('Патроны +{0}%', pct(GIFT.vados.mag)), sancho: () => trf('Разброс −{0}%', pct(GIFT.sancho.spread)) };
 // Кем играть: свой боец в костюме или персонаж с характером.
-const CAST = [['', 'Боец'], ['kon', 'Константиныч'], ['lulu', 'Люлю'], ['vik', 'ВикинГар'], ['zuza', 'Зуза']], VOX = { lulu: 1.45, zuza: 1.32, vik: .84 }; // высота голоса
+const CAST = [['', 'Боец'], ['kon', 'Константиныч'], ['lulu', 'Люлю'], ['vik', 'ВикинГар'], ['zuza', 'Зуза'], ['vados', 'ВАдос'], ['sancho', 'Эль Санчо']], VOX = { lulu: 1.45, zuza: 1.32, sancho: 1.38, vik: .84, vados: .94 }; // высота голоса
 const star = () => { const h = api.store.get('hero') || ''; return CAST.some(c => c[0] === h) ? h : ''; }, who = () => star() || api.suit() || 'none';
 function cast() {
   const box = api.el('div', { className: 'cast' }), gunner = api.kit()[0]; for (const [k, name] of CAST) {
-    const pic = k ? api.el('img', { src: `art/h_${k}.webp`, alt: '' }) : api.el('canvas', { width: 300, height: 330 }), b = api.el('button', { type: 'button', onclick: () => { api.store.set('hero', k); for (const x of box.children) x.setAttribute('aria-pressed', x === b); api.play('mag_in', .6); preload(1); } }, pic, api.el('b', { textContent: name }));
+    const pic = k ? api.el('img', { src: `art/h_${k}.webp`, alt: '' }) : api.el('canvas', { width: 300, height: 330 }), b = api.el('button', { type: 'button', onclick: () => { api.store.set('hero', k); for (const x of box.children) x.setAttribute('aria-pressed', x === b); api.play('mag_in', .6); preload(1); } }, pic, api.el('b', { textContent: name }), api.el('small', { textContent: SKILL[k]() }));
     if (!k) { const im = new Image(); im.onload = () => loadSuit(api.suit() || 'none', () => drawFighter(pic.getContext('2d'), api.suit(), gunner.id, im, 146, 150, 3.55)); im.src = api.art('icon', gunner, api.skin()); } b.setAttribute('aria-pressed', k === star()); box.append(b);
   }
+  requestAnimationFrame(() => { const on = box.querySelector('[aria-pressed=true]'); if (on) box.scrollLeft = on.offsetLeft - (box.clientWidth - on.offsetWidth) / 2; });
   return box;
 }
 export function mazeMenu(a) {
@@ -47,8 +50,8 @@ export function mazeMenu(a) {
 function preload(n) { for (const f of ['t_foes', 't_spider', 't_props', 't_bosses', 't_guns', 't_zombie', 's_zombie', 't_' + who(), 's_' + who(), 'floor' + LEVELS[n - 1].place, 'icon_k1' + (api.skin() ? '_' + api.skin() : '')]) pic(f); }
 
 function start(n) {
-  preload(n); api.closeSheet(); run = new Run(n); look = LOOK[run.level.place]; floor = null;
-  kit = api.kit().map(w => ({ w, gun: new Gun({ ...w, auto: true }), ic: pic(`icon_${w.id}${api.skin() ? '_' + api.skin() : ''}`) })); slot = 0; shotAt = swingAt = -1e6; swapAt = 0; shake = 0; bits = []; marks = []; trails = []; nums = []; says = []; rings = []; blasts = []; shots = hits = 0; pad.move = pad.aim = null; pad.keys.clear();
+  preload(n); api.closeSheet(); run = new Run(n, undefined, gift()); look = LOOK[run.level.place]; floor = null;
+  kit = api.kit().map(w => ({ w, gun: new Gun({ ...w, auto: true, reload: w.reload * run.gift.reload, mag: Math.round(w.mag * run.gift.mag) }), ic: pic(`icon_${w.id}${api.skin() ? '_' + api.skin() : ''}`) })); slot = 0; shotAt = swingAt = -1e6; swapAt = 0; shake = 0; bits = []; marks = []; trails = []; nums = []; says = []; rings = []; blasts = []; shots = hits = 0; pad.move = pad.aim = null; pad.keys.clear();
   box = api.$('maze'); cv = api.$('mazecv'); g = cv.getContext('2d'); shade ||= document.createElement('canvas'); sg = shade.getContext('2d'); api.$('mazeover').hidden = true; box.hidden = false; api.$('menu').inert = true; size(); cam.x = run.x; cam.y = run.y;
   tell(trf('Сцена {0}: {1}', n, tr(run.place.name)), 'Найдите три плёнки', 3600); api.play('clap', .8); api.awake(true); paused = false;
   started = last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
@@ -111,10 +114,10 @@ function loop(now) {
 function shoot(now) {
   const w = held(); shotAt = now; shots++;
   if (blade()) { swings++; swingAt = now; api.play('swing', .8, .95 + Math.random() * .1); if (swings % 2) api.play('hak' + (1 + Math.random() * 4 | 0), .7, VOX[star()] || 1);
- const n = w.cal.damage * run.power, q = run.slash(n); if (q?.box) hits++; else if (q) { hits++; const big = q.kill; num(q.f, n); spray(q.f, big ? 0 : 8); setTimeout(() => run && api.play('chop', .8), 60); if (big && run.hp < FULL) { run.hp = Math.min(FULL, run.hp + w.heal); api.play('heal', .4); } } return; }
+ const n = w.cal.damage * run.power * run.gift.blade, q = run.slash(n); if (q?.box) hits++; else if (q) { hits++; const big = q.kill; num(q.f, n); spray(q.f, big ? 0 : 8); setTimeout(() => run && api.play('chop', .8), 60); if (big && run.hp < run.full) { run.hp = Math.min(run.full, run.hp + w.heal); api.play('heal', .4); } } return; }
   api.feel(api.recoil(w)); api.play(w.cal.sound, .75, .97 + Math.random() * .06); if (w.rack) setTimeout(() => run && held() === w && api.play(w.rack, .6), 280); shake = Math.min(1, shake + .12 + w.cal.damage * w.pellets / 160);
   let any = false; const dmg = w.cal.damage * run.power, sum = new Map(), [mxp, myp] = muzzle();
-  for (let i = 0; i < w.pellets; i++) { const a = run.a + (Math.random() - .5) * 2 * (w.pellets > 1 ? .17 : gun().spread * 1.3), b = run.bullet(a, dmg, w.cls === 'sniper'); for (const f of b.hits) { any = true; sum.set(f, (sum.get(f) || 0) + dmg); } const ex = run.x + Math.cos(a) * b.len, ey = run.y + Math.sin(a) * b.len; trails.push({ x: mxp, y: myp, ex, ey, t: now, w: w.pellets > 1 ? 1 : 1 + w.cal.damage / 45 }); if (b.box) any = true; if (!b.hits.length) puff(ex, ey, now); }
+  for (let i = 0; i < w.pellets; i++) { const a = run.a + (Math.random() - .5) * 2 * (w.pellets > 1 ? .17 : gun().spread * 1.3) * run.gift.spread, b = run.bullet(a, dmg, w.cls === 'sniper'); for (const f of b.hits) { any = true; sum.set(f, (sum.get(f) || 0) + dmg); } const ex = run.x + Math.cos(a) * b.len, ey = run.y + Math.sin(a) * b.len; trails.push({ x: mxp, y: myp, ex, ey, t: now, w: w.pellets > 1 ? 1 : 1 + w.cal.damage / 45 }); if (b.box) any = true; if (!b.hits.length) puff(ex, ey, now); }
   for (const [f, n] of sum) { num(f, n); spray(f, 5); } if (any) { hits++; api.play('hit', .35); }
 }
 function num(f, n) { const o = nums.find(o => o.f === f && performance.now() - o.t < 260 && o.hits < 6); if (o) { o.n += n; o.hits++; o.t = performance.now(); return; } nums.push({ f, hits: 1, x: f.x + (Math.random() - .5) * .3, y: f.y - f.r - .15, n, t: performance.now() }); }
@@ -270,7 +273,7 @@ function hud(now) {
   const [sT, sR, sB, sL] = safe, L = sL + 12 * u, Rr = W - sR - 12 * u, Tp = sT + 12 * u, Bt = H - Math.max(sB, 10 * u), hurt = run.t - run.hurtAt; let q = g.createLinearGradient(0, 0, 0, sT + 84 * u); q.addColorStop(0, 'rgba(0,0,0,.6)'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(0, 0, W, sT + 84 * u);
   if ((run.hurtAt > 0 && hurt < 420) || run.hp <= 25) { const a = run.hurtAt > 0 && hurt < 420 ? .75 * (1 - hurt / 420) : 0, b = Math.max(a, run.hp <= 25 ? .28 + .12 * Math.sin(now / 220) : 0); q = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .32, W / 2, H / 2, Math.hypot(W, H) * .56); q.addColorStop(0, 'rgba(224,48,30,0)'); q.addColorStop(1, `rgba(224,48,30,${b})`); g.fillStyle = q; g.fillRect(0, 0, W, H); }
   // Здоровье и плёнки
-  const bw = 112 * u, bh = 15 * u; chip(L, Tp, bw, bh, 'rgba(0,0,0,.6)'); g.save(); g.beginPath(); g.rect(L, Tp, bw * run.hp / FULL, bh); g.clip(); chip(L, Tp, bw, bh, run.hp <= 25 ? RED : ACID); g.restore(); txt(String(run.hp), L + bw + 7 * u, Tp + 13 * u, 15, WHITE, { w: 900, face: HEAD });
+  const bw = 112 * u, bh = 15 * u; chip(L, Tp, bw, bh, 'rgba(0,0,0,.6)'); g.save(); g.beginPath(); g.rect(L, Tp, bw * run.hp / run.full, bh); g.clip(); chip(L, Tp, bw, bh, run.hp <= 25 ? RED : ACID); g.restore(); txt(String(run.hp), L + bw + 7 * u, Tp + 13 * u, 15, WHITE, { w: 900, face: HEAD });
   const im = pic('t_props'); for (let i = 0; i < REELS; i++) { const x = L + 11 * u + i * 26 * u, y = Tp + 32 * u, r = 11 * u; g.globalAlpha = i < run.got ? 1 : .28; if (ready(im)) g.drawImage(im, 1440, 0, 160, 160, x - r, y - r, r * 2, r * 2); g.globalAlpha = 1; }
   if (run.power > 1) { const x = L + 92 * u, y = Tp + 32 * u, k = (run.boost - run.t) / POWER_MS; bolt(x, y, 10 * u, '#ffc23a'); chip(x + 12 * u, y - 4 * u, 44 * u, 8 * u, 'rgba(0,0,0,.6)'); g.save(); g.beginPath(); g.rect(x + 12 * u, y - 4 * u, 44 * u * k, 8 * u); g.clip(); chip(x + 12 * u, y - 4 * u, 44 * u, 8 * u, '#ffc23a'); g.restore(); }
   map(Rr, Tp + 34 * u, now); const ex = Rr - 13 * u, ey = Tp + 9 * u; dot(ex, ey, 14 * u, 'rgba(0,0,0,.45)'); g.strokeStyle = WHITE; g.lineWidth = 2 * u; g.beginPath(); g.lineWidth = 3 * u; for (const d of [-1, 1]) { g.moveTo(ex + 3.2 * u * d, ey - 5.5 * u); g.lineTo(ex + 3.2 * u * d, ey + 5.5 * u); } g.stroke(); zones.push({ x: ex, y: ey, w: 24 * u, h: 22 * u, act: pause });
@@ -298,5 +301,5 @@ function map(right, top, now) {
   for (const q of m.rooms) { const s = run.seen.has(q.i), boss = q === m.boss; if (!s && !(boss && run.got >= REELS)) continue; g.fillStyle = boss ? RED : q.i === run.room(run.x, run.y).i ? '#8b877e' : '#56534e'; g.fillRect(x + q.x * k, y + q.y * k, 7 * k, 7 * k); if (s) for (const j of q.links) { const o = m.rooms[j]; g.fillStyle = '#56534e'; const cx = x + (q.x + 3.5) * k, cy = y + (q.y + 3.5) * k; g.fillRect(cx + (o.c - q.c) * p * .5 - 1.4 * u, cy + (o.r - q.r) * p * .5 - 1.4 * u, 2.8 * u, 2.8 * u); } }
   for (const o of run.items) if (o.kind === 'reel' && run.seen.has(run.room(o.x, o.y).i)) dot(x + o.x * k, y + o.y * k, 2.6 * u, ACID); const a = run.a, px = x + run.x * k, py = y + run.y * k; g.fillStyle = '#fff'; g.beginPath(); g.moveTo(px + Math.cos(a) * 5 * u, py + Math.sin(a) * 5 * u); g.lineTo(px + Math.cos(a + 2.5) * 4 * u, py + Math.sin(a + 2.5) * 4 * u); g.lineTo(px + Math.cos(a - 2.5) * 4 * u, py + Math.sin(a - 2.5) * 4 * u); g.fill();
 }
-export const mazeInfo = () => run && { no: run.no, state: run.state, paused, hp: run.hp, hero: who(), got: run.got, kills: run.kills, x: run.x, y: run.y, foes: run.foes.length, held: held().id, shots, hits, boss: run.bossFoe.awake };
+export const mazeInfo = () => run && { no: run.no, state: run.state, paused, hp: run.hp, hero: who(), full: run.full, reload: Math.round(kit[0].gun.w.reload), mag: kit[0].gun.w.mag, got: run.got, kills: run.kills, x: run.x, y: run.y, foes: run.foes.length, held: held().id, shots, hits, boss: run.bossFoe.awake };
 export const mazeRun = () => run;

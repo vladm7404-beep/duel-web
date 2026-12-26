@@ -91,10 +91,13 @@ export class Map2 {
   }
 }
 
+/** Способности персонажей: одна на каждого, множители к обычному бойцу. */
+export const GIFT = { kon: { hp: 1.25 }, lulu: { speed: 1.15 }, vik: { blade: 1.5 }, zuza: { reload: .7 }, vados: { mag: 1.3 }, sancho: { spread: .5 } };
 export class Run {
-  constructor(no, seed = Math.random() * 1e9) {
+  constructor(no, seed = Math.random() * 1e9, gift = {}) {
+    this.gift = { hp: 1, speed: 1, blade: 1, reload: 1, mag: 1, spread: 1, ...gift }; this.full = Math.round(FULL * this.gift.hp);
     this.no = no; this.level = LEVELS[no - 1]; this.place = PLACES[this.level.place]; this.bossName = BOSSES[this.level.boss]; this.puddles = []; const rnd = this.rnd = dice(seed); this.map = new Map2(this.level, rnd);
-    this.t = 0; this.state = 'play'; this.hp = FULL; this.kills = 0; this.got = 0; this.foes = []; this.shots = []; this.items = []; this.ev = []; this.id = 0; this.flow = new Int16Array(this.map.g.length); this.flowAt = -1; this.hurtAt = -1e6; this.progressAt = 0;
+    this.t = 0; this.state = 'play'; this.hp = this.full; this.kills = 0; this.got = 0; this.foes = []; this.shots = []; this.items = []; this.ev = []; this.id = 0; this.flow = new Int16Array(this.map.g.length); this.flowAt = -1; this.hurtAt = -1e6; this.progressAt = 0;
     const s = this.map.start; this.x = s.x + 3.5; this.y = s.y + 3.5; this.a = -Math.PI / 2; this.vx = this.vy = 0; this.walk = 0; this.seen = new Set([s.i]);
     for (const q of this.map.reelRooms) { const [x, y] = this.#spot(q, true); this.items.push({ kind: 'reel', x, y }); }
     const hall = this.map.halls; hall.forEach((q, i) => { const n = Math.max(1, Math.round(this.level.crowd * (.75 + rnd() * .5))); for (let k = 0; k < n; k++) { const [x, y] = this.#spot(q); this.spawn(this.level.kinds[rnd() * this.level.kinds.length | 0], x, y); } if (i % 2 === 0 || rnd() < .5) { const [x, y] = this.#spot(q); this.items.push({ kind: 'kit', x, y }); } });
@@ -150,14 +153,14 @@ export class Run {
   hurt(n, x, y) { if (this.state !== 'play' || n <= 0 || this.t - this.hurtAt < 420) return; this.hp = Math.max(0, this.hp - n); this.hurtAt = this.t; this.ev.push({ e: 'hurt', x, y }); if (!this.hp) { this.state = 'lost'; this.ev.push({ e: 'lost' }); } }
   tick(dt, mx = 0, my = 0, aim = null) {
     dt = Math.min(dt, 60); const ev = this.ev = []; if (this.state !== 'play') { this.t += dt; return ev; } this.t += dt; const s = dt / 1000, m = this.map, t = this.t;
-    const l = Math.hypot(mx, my); if (l > 1) { mx /= l; my /= l; } const k = 1 - Math.exp(-dt / 55); this.puddles = this.puddles.filter(p => t - p.t < 6000); const wet = this.puddles.some(p => t - p.t > 200 && Math.hypot(p.x - this.x, p.y - this.y) < p.r), run = SPEED * (wet ? .55 : 1); if (wet && t >= (this.stingAt || 0)) { this.stingAt = t + 700; this.hurt(4, this.x, this.y); } this.vx += (mx * run - this.vx) * k; this.vy += (my * run - this.vy) * k; m.slide(this, this.vx * s, this.vy * s, HERO_R); this.walk += Math.hypot(this.vx, this.vy) * s;
+    const l = Math.hypot(mx, my); if (l > 1) { mx /= l; my /= l; } const k = 1 - Math.exp(-dt / 55); this.puddles = this.puddles.filter(p => t - p.t < 6000); const wet = this.puddles.some(p => t - p.t > 200 && Math.hypot(p.x - this.x, p.y - this.y) < p.r), run = SPEED * this.gift.speed * (wet ? .55 : 1); if (wet && t >= (this.stingAt || 0)) { this.stingAt = t + 700; this.hurt(4, this.x, this.y); } this.vx += (mx * run - this.vx) * k; this.vy += (my * run - this.vy) * k; m.slide(this, this.vx * s, this.vy * s, HERO_R); this.walk += Math.hypot(this.vx, this.vy) * s;
     const want = aim ?? (l > .15 ? Math.atan2(my, mx) : this.a); this.a = wrap(this.a + wrap(want - this.a) * (1 - Math.exp(-dt / (aim === null ? 90 : 35))));
     const cell = Math.floor(this.y) * m.w + Math.floor(this.x); if (cell !== this.flowAt) { this.flowAt = cell; this.#flood(); this.seen.add(this.room(this.x, this.y).i); }
     for (const o of [...this.items]) if (Math.hypot(o.x - this.x, o.y - this.y) < .7) {
       if (o.born && t - o.born < 260) continue;
       if (o.kind === 'power') { this.boost = t + POWER_MS; ev.push({ e: 'power', x: o.x, y: o.y }); }
-      else if (o.kind === 'kit') { if (this.hp >= FULL) continue; this.hp = Math.min(FULL, this.hp + 35); ev.push({ e: 'kit', x: o.x, y: o.y }); }
-      else { this.got++; this.hp = Math.min(FULL, this.hp + 30); this.progressAt = t; ev.push({ e: 'reel', x: o.x, y: o.y, n: this.got }); if (this.got >= REELS) { for (const [x, y] of m.doors) m.set(x, y, FLOOR); this.flowAt = -1; ev.push({ e: 'door' }); } }
+      else if (o.kind === 'kit') { if (this.hp >= this.full) continue; this.hp = Math.min(this.full, this.hp + 35); ev.push({ e: 'kit', x: o.x, y: o.y }); }
+      else { this.got++; this.hp = Math.min(this.full, this.hp + 30); this.progressAt = t; ev.push({ e: 'reel', x: o.x, y: o.y, n: this.got }); if (this.got >= REELS) { for (const [x, y] of m.doors) m.set(x, y, FLOOR); this.flowAt = -1; ev.push({ e: 'door' }); } }
       this.items.splice(this.items.indexOf(o), 1);
     }
     for (const f of [...this.foes]) if (!f.dead) this.#think(f, dt, s, t); this.foes = this.foes.filter(f => !f.dead || t - f.dead < 700);

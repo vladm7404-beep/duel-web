@@ -51,3 +51,10 @@ test('десять сцен, десять разных боссов, кажды�
       for (let k = 0; k < 1600; k++) { r.tick(16.7, Math.sin(k / 50), Math.cos(k / 70)); if (k === 800) f.hp = f.max * .3; if (f.air) { const h = f.hp; r.strike(f, 5); assert.equal(f.hp, h); } else assert.equal(r.map.at(f.x, f.y), FLOOR, `${f.kind} в стене`); assert.equal(r.map.at(r.x, r.y), FLOOR, 'игрок в стене'); for (const p of r.shots) seen.add(p.kind); seen.add(f.mode); puddle += r.puddles.length; } minis += r.foes.filter(f => f.kind === 'slime' && !f.boss).length; }
     const kind = LEVELS[no - 1].boss; for (const k of moves[kind]) assert.ok(seen.has(k), `${kind}: нет ${k}`); if (kind === 'slime') assert.ok(puddle && minis); }
 });
+
+test('у каждого персонажа одна способность, и она работает', async () => {
+  const { GIFT } = await import('../maze.js'); for (const g of Object.values(GIFT)) assert.equal(Object.keys(g).length, 1);
+  const far = g => { const r = new Run(1, 5, g); r.foes = [r.bossFoe]; const y = r.y; for (let i = 0; i < 20; i++) r.tick(16, 0, -1); return y - r.y; };
+  const k = far(GIFT.lulu) / far(); assert.ok(k > 1.1 && k < 1.2, String(k));
+  const r = new Run(1, 5, GIFT.kon); assert.equal(r.hp, 125); r.hurt(40, r.x, r.y); r.items = [{ kind: 'kit', x: r.x, y: r.y }]; r.foes = [r.bossFoe]; r.hp = 110; r.tick(16); assert.equal(r.hp, 125); assert.equal(new Run(1, 5).hp, 100);
+});
