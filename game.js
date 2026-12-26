@@ -1,4 +1,4 @@
-import { WEAPONS, CLASSES, SKINS, SUITS, HP, ROUND_MS, weaponById, Gun, Body, Match } from './core.js';
+import { WEAPONS, CLASSES, SKINS, SUITS, HP, ROUND_MS, weaponById, Gun, Body, Match, damageOf, damageTo } from './core.js';
 import { drawFighter, drawSuit, loadSuit, mannequin } from './suits.js';
 import { Haunt, GHOSTS, REACH, touches, axes, axesDrag, heading, local, project, wrap } from './ghosts.js';
 
@@ -11,7 +11,7 @@ const known = (list, v) => list.some(([k]) => k === v) ? v : '';
 const KNIFE = weaponById('k1'), old = weaponById(store.get('weapon'));
 const pickOr = (id, ok, alt) => { const w = weaponById(id); return w && ok(w) ? w : alt; }, isMain = w => w.cls !== 'pistol' && w.cls !== 'melee', isSide = w => w.cls === 'pistol';
 let main = pickOr(store.get('main') || old?.id, isMain, weaponById('s1')), side = pickOr(store.get('side') || old?.id, isSide, WEAPONS[0]);
-let weapon = main, shown = main, kit = [], slot = 0, drawnAt = -1e6, swings = 0, dealt = 0;
+let weapon = main, shown = main, kit = [], slot = 0, drawnAt = -1e6, swings = 0, dealt = 0, where = '';
 let skin = known(SKINS, store.get('skin') || ''), suit = known(SUITS, store.get('suit') || '');
 let panel = 'gun', tab = main.cls, note = '', warn = false;
 let haunt = null, match = null, enemy = { suit: '' };
@@ -194,7 +194,7 @@ function hauntFire(now, shot) {
   if (ok || sum.size) hits++;
 }
 function strike(now, v, damage, head) {
-  if (head) heads++; const r = haunt.hit(v.z, damage); hitAt = now; dealt = damage; play(r === 'kill' ? 'gdie' : 'hit', r === 'kill' ? .9 : .6); burst(now, r === 'kill' ? 34 : 7, `rgb(${v.k.glow})`); return r;
+  if (head) heads++; const r = haunt.hit(v.z, damage); hitAt = now; dealt = damage; where = ''; play(r === 'kill' ? 'gdie' : 'hit', r === 'kill' ? .9 : .6); burst(now, r === 'kill' ? 34 : 7, `rgb(${v.k.glow})`); return r;
 }
 let lastHek = 0;
 /** Выдох «хэк» на замахе: голос автора игры, четыре варианта, один и тот же два раза подряд не звучит. */
@@ -264,7 +264,7 @@ function drawMenu() {
   const w0 = shown, blade = w0 === KNIFE;
   $('gname').textContent = w0.name; $('gcal').textContent = w0.cal.label;
   $('stats').replaceChildren(...(blade ? [['Урон', w0.cal.damage], ['Дальность', '2 м'], ['Патроны', 'не нужны'], ['За призрака', `+${w0.heal} здоровья`]]
-    : [['Урон', w0.pellets > 1 ? `${w0.cal.damage} × ${w0.pellets}` : w0.cal.damage], ['Магазин', w0.mag], w0.cls === 'sniper' ? ['Прицел', w0.zoom + '×'] : ['Темп', w0.auto ? w0.rpm + ' в мин' : 'одиночный'], ['Перезарядка', (w0.reload / 1000).toFixed(1).replace('.', ',') + ' с']])
+    : [['Голова/грудь/нога', ['head', 'body', 'leg'].map(z => Math.min(HP, damageTo(w0, z) * w0.pellets)).join('/')], ['Магазин', w0.mag], w0.cls === 'sniper' ? ['Прицел', w0.zoom + '×'] : ['Темп', w0.auto ? w0.rpm + ' в мин' : 'одиночный'], ['Перезарядка', (w0.reload / 1000).toFixed(1).replace('.', ',') + ' с']])
     .map(([k, v]) => el('div', {}, el('dt', { textContent: k }), el('dd', { textContent: v }))));
   for (const k of ['gun', 'skin', 'suit']) $('p-' + k).hidden = k !== panel;
   $('seg').replaceChildren(...[['gun', 'Оружие'], ['skin', 'Раскраска'], ['suit', 'Костюм']].map(([k, t]) => { const b = el('button', { type: 'button', textContent: t, onclick: () => { panel = k; drawMenu(); } }); b.setAttribute('aria-pressed', k === panel); return b; }));
@@ -400,8 +400,10 @@ function fire(now, b) {
   shotAt = now; shots++; play(weapon.cal.sound, .9, .97 + Math.random() * .06); if (weapon.rack) { const w = weapon; setTimeout(() => { if (weapon === w && playing()) play(w.rack, .7); }, 280); }
   const cone = weapon.hip && !aim ? weapon.hip : gun.spread / mult(), shot = Array.from({ length: weapon.pellets }, () => { const a = Math.random() * 6.283, r = Math.sqrt(Math.random()) * cone; return [Math.cos(a) * r, Math.sin(a) * r]; });
   if (haunt) { const k = pxPerUnit(); return hauntFire(now, shot.map(([x, y]) => [x * k, y * k])); }
-  const n = b ? shot.filter(([x, y]) => b.hit(x, y)).length : 0; if (!n) return;
-  dealt = weapon.cal.damage * n; if (match) match.hitEnemy(weapon, n); else { hits++; hitAt = now; play('hit', .8); burst(now, 10); }
+  const parts = {}; if (b) for (const [x, y] of shot) { const z = b.hit(x, y); if (z) parts[z] = (parts[z] || 0) + 1; }
+  if (!Object.keys(parts).length) return;
+  dealt = Math.min(HP, damageOf(weapon, parts)); where = parts.head ? 'В голову' : parts.body ? '' : parts.leg ? 'В ногу' : 'В руку';
+  if (match) match.hitEnemy(weapon, parts); else { hits++; hitAt = now; play('hit', .8); burst(now, parts.head ? 22 : 10); }
 }
 function doReload(now) { if (canShoot() && gun.reload(now)) play('mag_out'); }
 
@@ -523,7 +525,7 @@ function crosshair(now, cx, cy, k) {
   for (const [c, w] of [['rgba(0,0,0,.5)', 3.8], [locked ? RED : WHITE, 2]]) { g.strokeStyle = c; g.lineWidth = w * u; g.beginPath(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { g.moveTo(cx + dx * gap, cy + dy * gap); g.lineTo(cx + dx * (gap + arm), cy + dy * (gap + arm)); } g.stroke(); }
   if (locked) for (const [c, w] of [['rgba(0,0,0,.5)', 3.4], [RED, 1.8]]) corners(cx - 34 * u, cy - 34 * u, cx + 34 * u, cy + 34 * u, 9 * u, c, w * u);
   if (gun.reloading) { g.beginPath(); g.arc(cx, cy, 44 * u, -Math.PI / 2, -Math.PI / 2 + 6.283 * gun.progress(now)); g.strokeStyle = WHITE; g.lineWidth = 3 * u; g.stroke(); }
-  const t = now - hitAt; if (t < 350) { g.globalAlpha = 1 - t / 350; g.strokeStyle = '#fff'; g.lineWidth = 2.6 * u; g.beginPath(); for (const a of [-1, 1]) for (const b of [-1, 1]) { g.moveTo(cx + 10 * u * a, cy + 10 * u * b); g.lineTo(cx + 20 * u * a, cy + 20 * u * b); } g.stroke(); text('−' + dealt, cx + 30 * u, cy - (24 + 14 * t / 350) * u, 18, '#fff', { w: 700, face: COND }); g.globalAlpha = 1; }
+  const t = now - hitAt; if (t < 600) { g.globalAlpha = 1 - (t / 600) ** 2; g.strokeStyle = '#fff'; g.lineWidth = 2.6 * u; g.beginPath(); for (const a of [-1, 1]) for (const b of [-1, 1]) { g.moveTo(cx + 10 * u * a, cy + 10 * u * b); g.lineTo(cx + 20 * u * a, cy + 20 * u * b); } g.stroke(); text('−' + dealt, cx + 30 * u, cy - (24 + 14 * t / 350) * u, 18, '#fff', { w: 700, face: COND }); if (where) text(where, cx + 30 * u, cy - (8 + 14 * t / 350) * u, 12, '#fff', { w: 700 }); g.globalAlpha = 1; }
 }
 
 hud.addEventListener('pointerdown', e => {

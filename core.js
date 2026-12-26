@@ -1,4 +1,4 @@
-// Правила боя. Перенесены из Android-версии без изменений: урон задаёт ТОЛЬКО калибр.
+// Правила боя. Перенесены из Android-версии без изменений: урон зависит от калибра и места попадания.
 export const CALIBERS = {
   c57: { label: '5,7×28', damage: 9, sound: 'shot_57' },
   c9: { label: '9×19', damage: 10, sound: 'shot_9' },
@@ -9,10 +9,15 @@ export const CALIBERS = {
   c762n: { label: '7,62×51', damage: 20, sound: 'shot_762n' },
   c20: { label: '20 калибр', damage: 7, sound: 'shot_20' },
   c12: { label: '12 калибр', damage: 9, sound: 'shot_12' },
-  c86: { label: '8,6×70', damage: 60, sound: 'shot_338' },
-  c127: { label: '12,7×99', damage: 95, sound: 'shot_127' },
+  c86: { label: '8,6×70', damage: 70, sound: 'shot_338' },
+  c127: { label: '12,7×99', damage: 85, sound: 'shot_127' },
   c50: { label: '.50 AE', damage: 40, sound: 'shot_50' },
 };
+// Урон калибра указан для груди. Остальные места одинаково меняют его у всех стволов.
+export const ZONES = { head: 2, body: 1, arm: .55, leg: .65 };
+export const damageTo = (w, zone) => Math.round(w.cal.damage * (ZONES[zone] ?? 1));
+/** Урон выстрела: parts = сколько пуль или дробин попало в каждое место. */
+export const damageOf = (w, parts) => Object.keys(ZONES).reduce((sum, z) => sum + damageTo(w, z) * (parts[z] || 0), 0);
 export const CLASSES = [['pistol', 'Пистолеты'], ['smg', 'Пистолеты-пулемёты'], ['rifle', 'Штурмовые винтовки'], ['shotgun', 'Дробовики'], ['sniper', 'Снайперские'], ['melee', 'Мачете']];
 
 // Спрайт: x, y, ширина, высота, дуло x, дуло y. Доли высоты кадра от центра.
@@ -77,7 +82,7 @@ export class Gun {
 }
 
 const NOSE = 0, LE = 7, RE = 8, LS = 11, RS = 12, LH = 23, RH = 24;
-const LIMBS = [[11, 13], [13, 15], [12, 14], [14, 16], [23, 25], [25, 27], [24, 26], [26, 28]];
+const ARMS = [[11, 13], [13, 15], [12, 14], [14, 16]], LEGS = [[23, 25], [25, 27], [24, 26], [26, 28]];
 const MIN = .5;
 /** Силуэт из 33 точек {x,y,c}: доли высоты кадра от его центра. Прицел в точке (0,0). */
 export class Body {
@@ -100,24 +105,26 @@ export class Body {
     const t = l ? Math.min(1, Math.max(0, ((px - p.x) * dx + (py - p.y) * dy) / l)) : 0;
     return Math.hypot(px - p.x - dx * t, py - p.y - dy * t) <= r;
   }
+  /** Куда смотрит точка: 'head', 'body', 'arm' (плечо и рука), 'leg' или '' мимо. */
   hit(px, py) {
-    const { head, j, scale } = this;
-    if (Math.hypot(px - head.x, py - head.y) <= head.r) return true;
+    const { head, j, scale } = this, t = scale * .22, limb = scale * .16, on = r => ([a, b]) => this.near(px, py, a, b, r);
+    if (Math.hypot(px - head.x, py - head.y) <= head.r) return 'head';
     const q = [LS, RS, RH, LH]; let inside = false;
     for (let i = 0, k = 3; i < 4; k = i++) {
       const a = j[q[i]], b = j[q[k]];
       if ((a.y > py) !== (b.y > py) && px < (b.x - a.x) * (py - a.y) / (b.y - a.y) + a.x) inside = !inside;
     }
-    if (inside) return true;
-    const t = scale * .22;
-    if ([[LS, RS], [LH, RH], [LS, LH], [RS, RH]].some(([a, b]) => this.near(px, py, a, b, t))) return true;
-    return LIMBS.some(([a, b]) => this.near(px, py, a, b, scale * .16));
+    if (inside) return 'body';
+    if (ARMS.some(on(limb))) return 'arm';
+    if ([[LS, RS], [LH, RH]].some(on(t))) return 'body';
+    if (LEGS.some(on(limb))) return 'leg';
+    return [[LS, LH], [RS, RH]].some(on(t)) ? 'body' : '';
   }
 }
 
 export const HP = 100, WINS = 3, ROUND_MS = 120000;
 /**
- * Матч 1 на 1. Стрелок решает, попал ли он; здоровье каждый считает себе сам по калибру;
+ * Матч 1 на 1. Стрелок решает, попал ли он; здоровье каждый считает себе сам по калибру и месту;
  * раундами командует тот, кто создал бой, поэтому счёт не расходится.
  */
 export class Match {
@@ -133,7 +140,7 @@ export class Match {
     if (this.state !== 'pick' || this.meReady) return;
     this.meReady = true; this.send('R'); this.#maybe(now);
   }
-  hitEnemy(w, n = 1) { if (this.state === 'fight' && this.hp > 0) this.send(`T|${this.round}|${w.id}|${n}`); }
+  hitEnemy(w, parts = { body: 1 }) { if (this.state === 'fight' && this.hp > 0) this.send(['T', this.round, w.id, ...Object.keys(ZONES).map(z => parts[z] || 0)].join('|')); }
   tick(now) {
     if (this.state === 'count' && now >= this.ends) { this.state = 'fight'; this.ends = now + ROUND_MS; this.on('fight'); }
     else if (this.host && this.state === 'fight' && now >= this.ends) this.#finish(this.hp > this.enemyHp ? 1 : this.hp < this.enemyHp ? 2 : 0, now);
@@ -146,7 +153,10 @@ export class Match {
     else if (p[0] === 'T') {
       const w = weaponById(p[2]);
       if (!w || w.cls === 'melee' || this.state !== 'fight' || n(1) !== this.round || this.hp <= 0) return;
-      this.hp = Math.max(0, this.hp - w.cal.damage * Math.min(w.pellets, Math.max(1, n(3))));
+      // Попаданий за выстрел не больше, чем пуль в нём.
+      const parts = {}; let room = w.pellets; Object.keys(ZONES).forEach((z, i) => { parts[z] = Math.min(room, Math.max(0, n(3 + i))); room -= parts[z]; });
+      if (room === w.pellets) return;
+      this.hp = Math.max(0, this.hp - damageOf(w, parts));
       this.send(`P|${this.round}|${this.hp}`); this.on('hurt');
       if (!this.hp && this.host) this.#finish(2, now);
     } else if (p[0] === 'P') {
