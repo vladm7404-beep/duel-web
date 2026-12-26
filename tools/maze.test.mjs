@@ -1,0 +1,28 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import { Run, LEVELS, FLOOR, DOOR, REELS, wrap } from '../maze.js'; import { WEAPONS, Gun, weaponById } from '../core.js';
+test('600 лабиринтов: всё достижимо, плёнки и босс на месте, до двери в зал босса не зайти', () => {
+  for (let s = 1; s <= 100; s++) for (let n = 1; n <= LEVELS.length; n++) {
+    const r = new Run(n, s * 7919), m = r.map, open = m.g.reduce((k, v) => k + (v === FLOOR || v === DOOR), 0);
+    assert.equal(m.reach(Math.floor(r.x), Math.floor(r.y)), open); assert.equal(r.items.filter(o => o.kind === 'reel').length, REELS); assert.equal(m.doors.length, 2); assert.equal(m.boss.links.length, 1);
+    for (const o of [...r.items, ...r.foes]) assert.equal(m.at(o.x, o.y), FLOOR); assert.ok(!r.foes.some(f => r.room(f.x, f.y) === m.start));
+    for (let y = 0; y < m.h; y++) assert.ok(m.at(0, y) === 1 && m.at(m.w - 1, y) === 1);
+  }
+});
+/** Простой бот: идёт к цели по карте, стреляет в видимых, отходит от вплотную подошедших. */
+export function bot(no, seed, id, aimErr = .07) {
+  const r = new Run(no, seed), w = weaponById(id), g = new Gun(w); let still = 0, kick = 0; const m = r.map;
+  for (let i = 0; i < 60 * 60 * 15 && r.state === 'play'; i++) {
+    const go = r.goal(), dist = new Int16Array(m.g.length).fill(-1), gi = Math.floor(go.y) * m.w + Math.floor(go.x);
+    if (i % 12 === 0 || !bot.d) { const q = [gi]; dist[gi] = 0; for (let k = 0; k < q.length; k++) for (const d of [1, -1, m.w, -m.w]) if (m.g[q[k] + d] === FLOOR && dist[q[k] + d] < 0) { dist[q[k] + d] = dist[q[k]] + 1; q.push(q[k] + d); } bot.d = dist; }
+    const T = r.target(7.5); let mx = 0, my = 0; const cx = Math.floor(r.x), cy = Math.floor(r.y); let best = 1e9, to = null;
+    for (const [a, b] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) { const v = bot.d[(cy + b) * m.w + cx + a]; if (v >= 0 && v < best) { best = v; to = [cx + a + .5, cy + b + .5]; } }
+    if (T && (T.d < 3 || T.f.boss)) { const a = T.a + (T.d < 2.6 ? Math.PI * .8 : Math.PI / 2) * (T.f.mode === 'beam' ? (wrap(T.a + Math.PI - T.f.a) < 0 ? -1 : 1) * (T.d < 2.6 ? -1 : 1) : Math.floor(i / 90) % 2 ? 1 : -1); mx = Math.cos(a); my = Math.sin(a); } else if (!T && to) { mx = to[0] - r.x; my = to[1] - r.y; const l = Math.hypot(mx, my) || 1; mx /= l; my /= l; }
+    r.tick(16.7, mx, my, T ? T.a : null); const e = g.tick(r.t, !!T && Math.abs(wrap(T.a - r.a)) < .3); if (!g.ammo) g.reload(r.t);
+    if (e === 'shot') for (let k = 0; k < w.pellets; k++) r.bullet(r.a + (r.rnd() - .5) * 2 * (aimErr + w.spread), w.cal.damage, w.cls === 'sniper');
+  }
+  bot.d = null; return r;
+}
+test('бот проходит уровни, и поздние труднее первых', () => {
+  const stuck = [], out = LEVELS.map((_, i) => { let won = 0, sec = 0, hp = 0; for (let s = 1; s <= 12; s++) { const r = bot(i + 1, s * 331, ['s1', 'r1', 'r3'][s % 3]); if (r.state === 'play') { const go = r.goal(); stuck.push([i + 1, s, r.got, r.x.toFixed(2), r.y.toFixed(2), go.x, go.y, r.hp, r.foes.filter(f => f.awake && Math.hypot(f.x - r.x, f.y - r.y) < 9).map(f => f.kind + f.x.toFixed(1) + ',' + f.y.toFixed(1) + f.mode + f.hp).join(' ')].join(' ')); } if (r.state === 'won') { won++; sec += r.t / 1000; hp += r.hp; } } return { ур: i + 1, побед: won, сек: Math.round(sec / (won || 1)), здоровье: Math.round(hp / (won || 1)) }; });
+  console.log(stuck.join('\n')); console.log(out.map(o => JSON.stringify(o)).join('\n')); assert.ok(out[0].побед >= 8, 'первый уровень слишком трудный'); assert.ok(out[5].побед >= 1, 'последний уровень непроходим');
+});

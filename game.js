@@ -1,5 +1,6 @@
 import { WEAPONS, CLASSES, SKINS, SUITS, HP, ROUND_MS, weaponById, Gun, Body, Match, damageOf, damageTo } from './core.js';
 import { drawFighter, drawSuit, loadSuit, mannequin } from './suits.js';
+import { mazeMenu, wireMaze, mazeInfo, mazeRun } from './mazeview.js';
 import { Haunt, GHOSTS, REACH, touches, axes, axesDrag, heading, local, project, wrap } from './ghosts.js';
 
 const $ = id => document.getElementById(id);
@@ -19,7 +20,7 @@ const art = (kind, w, s) => `art/${kind}_${w.id}${s ? '_' + s : ''}.webp`;
 
 // ---------- звук ----------
 const audio = { ctx: null, buf: {} };
-const SOUNDS = [...new Set(WEAPONS.map(w => w.cal.sound)), 'mag_out', 'mag_in', 'empty', 'hit', 'hurt', 'beep', 'go', 'win', 'lose', 'g1', 'g2', 'g3', 'bite', 'gdie', 'heal', 'pump', 'bolt', 'swap', 'swing', 'clap', 'chop', 'hak1', 'hak2', 'hak3', 'hak4'];
+const SOUNDS = [...new Set(WEAPONS.map(w => w.cal.sound)), 'mag_out', 'mag_in', 'empty', 'hit', 'hurt', 'beep', 'go', 'win', 'lose', 'g1', 'g2', 'g3', 'bite', 'gdie', 'heal', 'pump', 'bolt', 'swap', 'swing', 'clap', 'chop', 'hak1', 'hak2', 'hak3', 'hak4', 'quack', 'pop', 'splat', 'reel', 'gate', 'beam', 'boss', 'groan'];
 function wakeAudio() {
   if (!audio.ctx) {
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
@@ -305,7 +306,7 @@ function drawBar() {
     p.textContent = match.enemyReady ? 'Соперник готов и ждёт вас.' : r ? 'Ждём, пока соперник нажмёт «Готов».' : note || 'Соперник выбирает оружие.'; p.className = '';
     $('bar').replaceChildren(p, btn(r ? 'Ждём' : 'Готов', () => { match.ready(performance.now()); drawBar(); }, 'main', { disabled: r }), btn('Выйти', () => leave('')));
   } else {
-    $('bar').replaceChildren(...(note ? [p] : []), btn('Создать бой', () => begin(host), 'main'), btn('Войти по коду', () => begin(() => askCode())), btn('Тренировка', () => begin(train)), btn('Призраки', () => { const ask = askMotion(); loadGhosts(); begin(survive, false, ask); }));
+    $('bar').replaceChildren(...(note ? [p] : []), btn('Создать бой', () => begin(host), 'main'), btn('Войти по коду', () => begin(() => askCode())), btn('Тренировка', () => begin(train), 'third'), btn('Призраки', () => { const ask = askMotion(); loadGhosts(); begin(survive, false, ask); }, 'third'), btn('Лабиринт', () => { wakeAudio(); mazeMenu(mazeApi); }, 'third'));
   }
 }
 /** Камеру и модель готовим заранее, чтобы запрос не всплыл посреди боя. */
@@ -545,4 +546,6 @@ const first = () => { if (invite) { history.replaceState(null, '', location.path
 if (store.get('safe')) first(); else safety(first);
 loadModel().catch(e => console.warn('model', e));
 // Для автотестов: только чтение.
-window.duel = { get info() { return { note, sounds: Object.keys(audio.buf).length, playing: playing(), locked, slot, held: weapon.id, ammo: gun?.ammo, aim, shots, hits, step: eye.step, ms: eye.ms, scale: eye.body?.scale, model: !!eye.model, code: net.code, enemySuit: enemy.suit, haunt: haunt && { wave: haunt.wave, state: haunt.state, hp: haunt.hp, kills: haunt.kills, heads, acc: accuracy(), left: haunt.left, tilt: tilt.on, near: haunt.list.filter(z => !z.dead).map(z => ({ id: z.id, d: z.d, el: z.el, off: wrap(z.az - heading(sight())) })) }, match: match && { state: match.state, hp: match.hp, enemyHp: match.enemyHp, my: match.my, enemy: match.enemy, round: match.round } }; } };
+const mazeApi = { $, el, btn, play, store, art, sheet, closeSheet, wake: wakeAudio, leave: t => leave(t), kit: () => [main, side, KNIFE], skin: () => skin, suit: () => suit };
+wireMaze($('mazecv'));
+window.duel = { get maze() { return mazeInfo(); }, get run() { return mazeRun(); }, get info() { return { note, sounds: Object.keys(audio.buf).length, playing: playing(), locked, slot, held: weapon.id, ammo: gun?.ammo, aim, shots, hits, step: eye.step, ms: eye.ms, scale: eye.body?.scale, model: !!eye.model, code: net.code, enemySuit: enemy.suit, haunt: haunt && { wave: haunt.wave, state: haunt.state, hp: haunt.hp, kills: haunt.kills, heads, acc: accuracy(), left: haunt.left, tilt: tilt.on, near: haunt.list.filter(z => !z.dead).map(z => ({ id: z.id, d: z.d, el: z.el, off: wrap(z.az - heading(sight())) })) }, match: match && { state: match.state, hp: match.hp, enemyHp: match.enemyHp, my: match.my, enemy: match.enemy, round: match.round } }; } };

@@ -15,7 +15,7 @@ const frame = a => a < 15 ? 0 : a < 45 ? 1 : a < 90 ? 2 : a < 135 ? 3 : a < 165 
 
 function part(g, im, c, i, k) { const h = 2 * c.half * k, w = h * c.w / c.h; g.drawImage(im, c.x + i * c.w, c.y, c.w, c.h, -w / 2, -(c.cy + c.half) * k, w, h); }
 /** Конечность от сустава a к суставу b. */
-function limb(g, im, n, back, a, b, k, flip) {
+export function limb(g, im, n, back, a, b, k, flip) {
   const c = LIMB[n], d = Math.max(dist(a, b), c.len * k * .5), sy = d / c.len, h = 2 * c.half * sy, w = 2 * c.half * 200 / 300 * k;
   g.save(); g.translate(a.x, a.y); g.rotate(Math.atan2(b.y - a.y, b.x - a.x) - Math.PI / 2); if (flip) g.scale(-1, 1);
   g.drawImage(im, (n * 2 + back) * 200, 580, 200, 300, -w / 2, -(c.cy + c.half) * sy, w, h); g.restore();
