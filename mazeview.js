@@ -30,13 +30,17 @@ const pad = { move: null, aim: null, keys: new Set(), mouse: null }, gun = () =>
 
 const pct = k => Math.round(Math.abs(k - 1) * 100), gift = () => GIFT[star()] || {};
 const SKILL = { '': () => tr('Ваш костюм'), kon: () => trf('Здоровье {0}', FULL * GIFT.kon.hp), lulu: () => trf('Бег +{0}%', pct(GIFT.lulu.speed)), vik: () => trf('Мачете +{0}%', pct(GIFT.vik.blade)), zuza: () => trf('Перезарядка −{0}%', pct(GIFT.zuza.reload)), vados: () => trf('Патроны +{0}%', pct(GIFT.vados.mag)), sancho: () => trf('Урон до +{0}%', GIFT.sancho.rage * 100) };
+export const voice = h => VOX[h] || 1;
 // Кем играть: свой боец в костюме или персонаж с характером.
 const CAST = [['', 'Боец'], ['kon', 'Константиныч'], ['lulu', 'Люлю'], ['vik', 'ВикинГар'], ['zuza', 'Зуза'], ['vados', 'ВАдос'], ['sancho', 'Эль Санчо']], VOX = { lulu: 1.45, zuza: 1.32, sancho: 1.38, vik: .84, vados: .94 }; // высота голоса
 const star = () => { const h = api.store.get('hero') || ''; return CAST.some(c => c[0] === h) ? h : ''; }, who = () => star() || api.suit() || 'none';
-function cast() {
+/** Карточки персонажей. bare: без обычного бойца, для командного боя. */
+export function cast(a = api, bare = false) {
+  api = a; const now = star() || (bare ? 'kon' : '');
   const box = api.el('div', { className: 'cast' }), gunner = api.kit()[0]; for (const [k, name] of CAST) {
+    if (bare && !k) continue;
     const pic = k ? api.el('img', { src: `art/h_${k}.webp`, alt: '' }) : api.el('canvas', { width: 300, height: 330 }), b = api.el('button', { type: 'button', onclick: () => { api.store.set('hero', k); for (const x of box.children) x.setAttribute('aria-pressed', x === b); api.play('mag_in', .6); preload(1); } }, pic, api.el('b', { textContent: name }), api.el('small', { textContent: SKILL[k]() }));
-    if (!k) { const im = new Image(); im.onload = () => loadSuit(api.suit() || 'none', () => drawFighter(pic.getContext('2d'), api.suit(), gunner.id, im, 146, 150, 3.55)); im.src = api.art('icon', gunner, api.skin()); } b.setAttribute('aria-pressed', k === star()); box.append(b);
+    if (!k) { const im = new Image(); im.onload = () => loadSuit(api.suit() || 'none', () => drawFighter(pic.getContext('2d'), api.suit(), gunner.id, im, 146, 150, 3.55)); im.src = api.art('icon', gunner, api.skin()); } b.setAttribute('aria-pressed', k === now); box.append(b);
   }
   requestAnimationFrame(() => { const on = box.querySelector('[aria-pressed=true]'); if (on) box.scrollLeft = on.offsetLeft - (box.clientWidth - on.offsetWidth) / 2; });
   return box;
