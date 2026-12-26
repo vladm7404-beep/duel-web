@@ -57,7 +57,7 @@ async function openCamera() {
 function closeCamera() { eye.stream?.getTracks().forEach(t => t.stop()); eye.stream = null; cam.srcObject = null; eye.body = null; }
 
 function look(now) {
-  if (!eye.model || cam.readyState < 2 || !cam.videoWidth || now - eye.last < 45 || cam.currentTime === eye.frame) return;
+  if (!eye.model || cam.readyState < 2 || !cam.videoWidth || now - eye.last < Math.max(45, eye.ms * 1.6) || cam.currentTime === eye.frame) return;
   eye.last = now; eye.frame = cam.currentTime;
   // Если на полном кадре никого нет, рассматриваем увеличенный центр: мелкие фигуры модель не видит.
   const vw = cam.videoWidth, vh = cam.videoHeight, s = SCALES[eye.step], w = vw * s, h = vh * s, k = Math.min(1, 640 / Math.max(w, h)), c = eye.crop;
@@ -74,7 +74,7 @@ function look(now) {
 }
 
 // ---------- связь ----------
-const net = { peer: null, conn: null, host: false, heard: 0, code: '' };
+const net = { peer: null, conn: null, host: false, heard: 0, beat: 0, code: '' };
 const PREFIX = 'duelcam1-';
 function hangUp() { const { peer, conn } = net; net.peer = net.conn = null; try { conn?.close(); } catch { /* уже закрыто */ } peer?.destroy(); }
 const send = m => { if (net.conn?.open) net.conn.send(m); };
@@ -82,7 +82,7 @@ function wire(conn) {
   net.conn = conn;
   conn.on('open', () => {
     if (net.conn !== conn) return;
-    net.heard = performance.now(); send('H|' + suit);
+    net.heard = net.beat = performance.now(); send('H|' + suit);
     match = new Match(net.host, send, onMatch); closeSheet(); say('Соперник на связи. Выберите оружие и нажмите «Готов».'); play('go');
   });
   conn.on('data', m => {
@@ -127,7 +127,10 @@ function leave(text) {
 }
 setInterval(() => {
   if (!match) return;
-  send('.'); if (performance.now() - net.heard > 9000) leave('Связь с соперником пропала.');
+  const now = performance.now(), stall = now - net.beat; net.beat = now;
+  // Если подвис сам телефон, соперник не виноват: сдвигаем отсчёт тишины на время паузы.
+  if (stall > 2500) net.heard += stall - 1000;
+  send('.'); if (now - net.heard > 12000) leave('Связь с соперником пропала.');
 }, 1000);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { trigger = null; if (playing() && match) leave('Вы свернули игру, поэтому бой прерван.'); } else if (playing()) cam.play().catch(() => {}); else if (net.peer?.disconnected && !net.peer.destroyed && !match) net.peer.reconnect();
@@ -352,7 +355,7 @@ function loop(now0) {
   const now = performance.now(); match?.tick(now); if (!playing()) return;
   if (horde) hordeTick(now); else look(now);
   if (match?.state === 'count') { const s = Math.ceil(match.left(now) / 1000); if (s !== lastBeep) { lastBeep = s; if (s > 0 && s < 4) play('beep'); } }
-  const b = eye.body && now - eye.body.at < Body.STALE ? eye.body : null; if (!horde) locked = !!b?.hit(0, 0);
+  const b = eye.body && now - eye.body.at < Body.STALE + eye.ms * 2 ? eye.body : null; if (!horde) locked = !!b?.hit(0, 0);
   const t = gun.tick(now, trigger !== null && canShoot());
   if (!gun.ammo && !gun.reloading && now - shotAt > 250) doReload(now); // пустой магазин меняется сам
   if (t === 'shot') fire(now, b); else if (t === 'dry') { play('empty'); doReload(now); } else if (t === 'loaded') play('mag_in');
@@ -456,4 +459,4 @@ const first = () => { if (invite) { history.replaceState(null, '', location.path
 if (store.get('safe')) first(); else safety(first);
 loadModel().catch(e => console.warn('model', e));
 // Для автотестов: только чтение.
-window.duel = { get info() { return { playing: playing(), locked, shots, hits, step: eye.step, ms: eye.ms, scale: eye.body?.scale, model: !!eye.model, code: net.code, enemySuit: enemy.suit, horde: horde && { wave: horde.wave, state: horde.state, hp: horde.hp, kills: horde.kills, left: horde.left, tilt: tilt.on, near: horde.list.filter(z => !z.dead).map(z => ({ id: z.id, d: z.d, off: wrap(z.az - heading(sight())) })) }, match: match && { state: match.state, hp: match.hp, enemyHp: match.enemyHp, my: match.my, enemy: match.enemy, round: match.round } }; } };
+window.duel = { get info() { return { note, playing: playing(), locked, shots, hits, step: eye.step, ms: eye.ms, scale: eye.body?.scale, model: !!eye.model, code: net.code, enemySuit: enemy.suit, horde: horde && { wave: horde.wave, state: horde.state, hp: horde.hp, kills: horde.kills, left: horde.left, tilt: tilt.on, near: horde.list.filter(z => !z.dead).map(z => ({ id: z.id, d: z.d, off: wrap(z.az - heading(sight())) })) }, match: match && { state: match.state, hp: match.hp, enemyHp: match.enemyHp, my: match.my, enemy: match.enemy, round: match.round } }; } };

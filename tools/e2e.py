@@ -42,12 +42,14 @@ with sync_playwright() as pw:
     assert A.evaluate('duel.info.enemySuit') == 'demon' and B.evaluate('duel.info.enemySuit') == 'robot'
     B.get_by_role('button', name='Готов').click(); A.wait_for_timeout(300); A.get_by_role('button', name='Готов').click()
     wait(A, "duel.info.match?.state==='count'"); wait(B, "duel.info.match?.state==='count'"); A.wait_for_timeout(7500); shot(A, '10-countdown')
-    wait(A, "duel.info.match.state==='fight'", 20); wait(B, "duel.info.match.state==='fight'", 20); wait(A, 'duel.info.locked', 20, 'прицел в бою')
+    wait(A, "duel.info.match?.state==='fight'", 30); wait(B, "duel.info.match?.state==='fight'", 30); wait(A, 'duel.info.locked', 20, 'прицел в бою')
     B.mouse.move(*fire); B.mouse.down(); B.wait_for_timeout(700); shot(B, '11-fight-B'); B.mouse.up()
     A.mouse.move(*fire); A.mouse.down(); A.wait_for_timeout(500); shot(A, '12-fight-A'); print('бой', A.evaluate('duel.info.match'), B.evaluate('duel.info.match')); assert A.evaluate('duel.info.match.hp') < 100 or A.evaluate('duel.info.match.enemy') > 0
     seen = False
     for n in range(2500):
-        s = A.evaluate('duel.info.match.state')
+        i = A.evaluate('duel.info')
+        if not i['match']: raise SystemExit(f"матч прервался: {i['note']} / {B.evaluate('duel.info.note')} {errs[-5:]}")
+        s = i['match']['state']
         if s == 'pause' and not seen: seen = True; A.wait_for_timeout(300); shot(A, '13-round'); shot(B, '13-round-B')
         if s == 'over': break
         if s == 'fight' and n % 8 == 0: A.mouse.up(); A.mouse.down()
