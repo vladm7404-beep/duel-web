@@ -1,9 +1,9 @@
 // Режим «Призраки»: волны с передышками, тренировка прицела. Урон, как и везде, только от калибра.
 // art: ширина и высота кадра, верх над центром, ширина и высота в ростах.
 export const GHOSTS = {
-  wraith: { hp: 100, speed: .55, bite: 9, tall: 1.35, sway: .13, art: [274, 483, .5269, .6302, 1.1109], cry: 'g1', glow: '120,220,255' },
-  imp: { hp: 50, speed: .85, bite: 6, tall: .9, sway: .08, art: [274, 497, .5591, .6302, 1.1431], cry: 'g2', glow: '150,255,90' },
-  lord: { hp: 260, speed: .38, bite: 20, tall: 2, sway: .09, art: [274, 555, .6925, .6302, 1.2765], cry: 'g3', glow: '255,120,50' },
+  wraith: { hp: 100, speed: .605, bite: 9, tall: 1.35, sway: .143, art: [274, 483, .5269, .6302, 1.1109], cry: 'g1', glow: '120,220,255' },
+  imp: { hp: 50, speed: .935, bite: 6, tall: .9, sway: .088, art: [274, 497, .5591, .6302, 1.1431], cry: 'g2', glow: '150,255,90' },
+  lord: { hp: 260, speed: .418, bite: 20, tall: 2, sway: .099, art: [274, 555, .6925, .6302, 1.2765], cry: 'g3', glow: '255,120,50' },
 };
 export const BREAK_MS = 12000, FIRST_MS = 6000, REACH = 1.5, MAXHP = 100;
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -40,8 +40,8 @@ export class Haunt {
       this.#corner(z, view, alive); this.list.push(z); this.next = t + gap(this.wave); ev.push({ e: 'spawn', z });
     }
     for (const z of alive) {
-      const k = GHOSTS[z.kind], near = Math.max(0, Math.min(1, (z.d - REACH) / 4)), w = t / 1000 * (z.kind === 'imp' ? 2.1 : 1.25) + z.phase;
-      if (z.kind === 'imp' && t >= z.dash) { z.dash = t + 1900 + this.rnd() * 900; z.az0 += (this.rnd() < .5 ? -1 : 1) * (.22 + this.rnd() * .2); } // рывок в сторону
+      const k = GHOSTS[z.kind], near = Math.max(0, Math.min(1, (z.d - REACH) / 4)), w = t / 1000 * (z.kind === 'imp' ? 2.31 : 1.375) + z.phase;
+      if (z.kind === 'imp' && t >= z.dash) { z.dash = t + 1720 + this.rnd() * 820; z.az0 += (this.rnd() < .5 ? -1 : 1) * (.24 + this.rnd() * .22); } // рывок в сторону
       // Летит змейкой; чем ближе, тем ровнее и тем ближе к высоте глаз.
       const az = z.az0 + k.sway * near * Math.sin(w), el = z.el0 * near + .035 * Math.sin(w * 1.7), f = 1 - Math.exp(-dt / 130);
       z.az = wrap(z.az + wrap(az - z.az) * f); z.el += (el - z.el) * f;
