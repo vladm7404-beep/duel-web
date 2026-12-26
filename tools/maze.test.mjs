@@ -1,6 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { Run, LEVELS, FLOOR, DOOR, REELS, wrap } from '../maze.js'; import { WEAPONS, Gun, weaponById } from '../core.js';
-test('600 лабиринтов: всё достижимо, плёнки и босс на месте, до двери в зал босса не зайти', () => {
+test('1000 лабиринтов: всё достижимо, плёнки и босс на месте, до двери в зал босса не зайти', () => {
   for (let s = 1; s <= 100; s++) for (let n = 1; n <= LEVELS.length; n++) {
     const r = new Run(n, s * 7919), m = r.map, open = m.g.reduce((k, v) => k + (v === FLOOR || v === DOOR), 0);
     assert.equal(m.reach(Math.floor(r.x), Math.floor(r.y)), open); assert.equal(r.items.filter(o => o.kind === 'reel').length, REELS); assert.equal(m.doors.length, 2); assert.equal(m.boss.links.length, 1);
@@ -24,7 +24,7 @@ export function bot(no, seed, id, aimErr = .07) {
 }
 test('бот проходит уровни, и поздние труднее первых', () => {
   const stuck = [], out = LEVELS.map((_, i) => { let won = 0, sec = 0, hp = 0; for (let s = 1; s <= 12; s++) { const r = bot(i + 1, s * 331, ['s1', 'r1', 'r3'][s % 3]); if (r.state === 'play') { const go = r.goal(); stuck.push([i + 1, s, r.got, r.x.toFixed(2), r.y.toFixed(2), go.x, go.y, r.hp, r.foes.filter(f => f.awake && Math.hypot(f.x - r.x, f.y - r.y) < 9).map(f => f.kind + f.x.toFixed(1) + ',' + f.y.toFixed(1) + f.mode + f.hp).join(' ')].join(' ')); } if (r.state === 'won') { won++; sec += r.t / 1000; hp += r.hp; } } return { ур: i + 1, побед: won, сек: Math.round(sec / (won || 1)), здоровье: Math.round(hp / (won || 1)) }; });
-  console.log(stuck.join('\n')); console.log(out.map(o => JSON.stringify(o)).join('\n')); assert.ok(out[0].побед >= 8, 'первый уровень слишком трудный'); assert.ok(out[5].побед >= 1, 'последний уровень непроходим');
+  console.log(stuck.join('\n')); console.log(out.map(o => JSON.stringify(o)).join('\n')); assert.ok(out[0].побед >= 8, 'первый уровень слишком трудный'); for (const o of out) assert.ok(o.побед >= 1, `сцена ${o.ур} непроходима`);
 });
 
 test('ящики: примерно в каждом втором зале, бьются пулей и мачете, проход открывается, внутри всегда что-то есть', () => {
@@ -38,4 +38,14 @@ test('ящики: примерно в каждом втором зале, бью
   r.foes = []; const cx = i % m.w + .5, cy = Math.floor(i / m.w) + .5; r.x = cx + d * 1.6; r.y = cy; const b = r.box(); assert.ok(b && b.x === cx && b.y === cy); r.bullet(b.a, 10); assert.equal(r.crates.get(i).hp, 30);
   r.a = b.a; assert.ok(r.slash(40).box); assert.equal(m.g[i], FLOOR); const o = r.items.find(o => o.x === cx && o.y === cy); assert.ok(['kit', 'power'].includes(o.kind)); o.kind = 'power';
   for (let k = 0; k < 90; k++) r.tick(16.7, -d, 0); assert.equal(r.power, 2); for (let k = 0; k < 500; k++) r.tick(16.7); assert.equal(r.power, 1);
+});
+
+test('бомбочка: взрывается рядом, ранит игрока и соседей, издалека безопасна', () => {
+  const r = new Run(4, 3); r.foes = [r.bossFoe]; const b = r.spawn('bomb', r.x + 1, r.y), z = r.spawn('zombie', r.x + 1.6, r.y); b.awake = true; for (let k = 0; k < 90 && !b.dead; k++) r.tick(16.7); assert.ok(b.dead && r.hp < 100 && z.hp < z.max);
+  const q = new Run(4, 3); q.foes = [q.bossFoe]; const c = q.spawn('bomb', q.x + 2.6, q.y); q.strike(c, 99); assert.ok(c.dead); assert.equal(q.hp, 100);
+});
+test('новые боссы: краб стреляет ядрами, клоун прыгает и в воздухе неуязвим, оба остаются на полу', () => {
+  for (const no of [4, 5, 9, 10]) for (let s = 1; s < 9; s++) { const r = new Run(no, s * 71), b = r.map.boss, f = r.bossFoe, seen = new Set(); r.hurt = () => {}; r.foes = [f]; r.x = b.x + 3.5; r.y = b.y + 6.4; r.flowAt = -1;
+    for (let k = 0; k < 1500; k++) { r.tick(16.7, Math.sin(k / 50), Math.cos(k / 70)); if (f.air) { const h = f.hp; r.strike(f, 50); assert.equal(f.hp, h); } else assert.equal(r.map.at(f.x, f.y), FLOOR, 'босс в стене'); for (const p of r.shots) seen.add(p.kind); seen.add(f.mode); }
+    for (const k of f.kind === 'crab' ? ['ball', 'shard', 'rush'] : ['juggle', 'leap', 'open']) assert.ok(seen.has(k), `${f.kind}: нет ${k}`); }
 });
