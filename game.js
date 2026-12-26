@@ -19,7 +19,7 @@ const art = (kind, w, s) => `art/${kind}_${w.id}${s ? '_' + s : ''}.webp`;
 
 // ---------- звук ----------
 const audio = { ctx: null, buf: {} };
-const SOUNDS = [...new Set(WEAPONS.map(w => w.cal.sound)), 'mag_out', 'mag_in', 'empty', 'hit', 'hurt', 'beep', 'go', 'win', 'lose', 'g1', 'g2', 'g3', 'bite', 'gdie', 'heal', 'pump', 'bolt', 'swap', 'swing', 'clap'];
+const SOUNDS = [...new Set(WEAPONS.map(w => w.cal.sound)), 'mag_out', 'mag_in', 'empty', 'hit', 'hurt', 'beep', 'go', 'win', 'lose', 'g1', 'g2', 'g3', 'bite', 'gdie', 'heal', 'pump', 'bolt', 'swap', 'swing', 'clap', 'chop', 'hek1', 'hek2', 'hek3', 'hek4'];
 function wakeAudio() {
   if (!audio.ctx) {
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
@@ -196,14 +196,17 @@ function hauntFire(now, shot) {
 function strike(now, v, damage, head) {
   if (head) heads++; const r = haunt.hit(v.z, damage); hitAt = now; dealt = damage; play(r === 'kill' ? 'gdie' : 'hit', r === 'kill' ? .9 : .6); burst(now, r === 'kill' ? 34 : 7, `rgb(${v.k.glow})`); return r;
 }
+let lastHek = 0;
+/** Выдох «хэк» на замахе: четыре варианта, один и тот же два раза подряд не звучит. */
+function grunt() { let i; do i = 1 + Math.floor(Math.random() * 4); while (i === lastHek); lastHek = i; play('hek' + i, .7, .95 + Math.random() * .1); }
 /** Взмах «Дублем»: бьёт одного, ближайшего призрака рядом с прицелом. */
 function slash(now) {
-  shotAt = now; swings++; play('swing', .8, .95 + Math.random() * .1); let any = false;
+  shotAt = now; swings++; play('swing', .75, .93 + Math.random() * .14); grunt(); let any = false;
   // Только один, ближайший: seen отсортирован от дальних к ближним.
   const v = seen.filter(v => !v.z.dead && v.z.d <= KNIFE.reach && Math.hypot(v.x - CW / 2, v.y - CH / 2) < v.s * .5 + 40 * u).pop();
   if (v) { any = true; if (strike(now, v, KNIFE.cal.damage, false) === 'kill') { haunt.hp = Math.min(HP, haunt.hp + KNIFE.heal); play('heal', .5); } }
   for (const c of [...haunt.kits]) { const p = kitAt(c); if (p && c.d < 4 && Math.hypot(p.x - CW / 2, p.y - CH / 2) < p.r + 60 * u) { haunt.take(c); play('heal'); } }
-  if (any) play('clap');
+  if (any) setTimeout(() => { if (playing()) { play('chop', .9, .94 + Math.random() * .12); play('clap', .45); } }, 90);
 }
 function hauntOver() {
   trigger = null; play('lose'); const was = +store.get('ghosts') || 0, record = haunt.wave > was; if (record) store.set('ghosts', haunt.wave);
@@ -526,4 +529,4 @@ const first = () => { if (invite) { history.replaceState(null, '', location.path
 if (store.get('safe')) first(); else safety(first);
 loadModel().catch(e => console.warn('model', e));
 // Для автотестов: только чтение.
-window.duel = { get info() { return { note, playing: playing(), locked, slot, held: weapon.id, ammo: gun?.ammo, aim, shots, hits, step: eye.step, ms: eye.ms, scale: eye.body?.scale, model: !!eye.model, code: net.code, enemySuit: enemy.suit, haunt: haunt && { wave: haunt.wave, state: haunt.state, hp: haunt.hp, kills: haunt.kills, heads, acc: accuracy(), left: haunt.left, tilt: tilt.on, near: haunt.list.filter(z => !z.dead).map(z => ({ id: z.id, d: z.d, el: z.el, off: wrap(z.az - heading(sight())) })) }, match: match && { state: match.state, hp: match.hp, enemyHp: match.enemyHp, my: match.my, enemy: match.enemy, round: match.round } }; } };
+window.duel = { get info() { return { note, sounds: Object.keys(audio.buf).length, playing: playing(), locked, slot, held: weapon.id, ammo: gun?.ammo, aim, shots, hits, step: eye.step, ms: eye.ms, scale: eye.body?.scale, model: !!eye.model, code: net.code, enemySuit: enemy.suit, haunt: haunt && { wave: haunt.wave, state: haunt.state, hp: haunt.hp, kills: haunt.kills, heads, acc: accuracy(), left: haunt.left, tilt: tilt.on, near: haunt.list.filter(z => !z.dead).map(z => ({ id: z.id, d: z.d, el: z.el, off: wrap(z.az - heading(sight())) })) }, match: match && { state: match.state, hp: match.hp, enemyHp: match.enemyHp, my: match.my, enemy: match.enemy, round: match.round } }; } };
