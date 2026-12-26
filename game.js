@@ -333,7 +333,7 @@ async function begin(then, needModel = true, extra = null) {
 }
 let token = 0;
 function showCode() {
-  const url = location.origin + location.pathname + '?c=' + net.code;
+  const url = (location.protocol === 'https:' ? location.origin + location.pathname : 'https://vladm7404-beep.github.io/duel-web/') + '?c=' + net.code; // из приложения зовём на сайт
   const share = btn('Отправить ссылку', async () => {
     try { if (navigator.share) await navigator.share({ title: tr('Дуэль в кадре'), text: trf('Заходи в бой, код {0}', net.code), url }); else { await navigator.clipboard.writeText(url); share.textContent = tr('Ссылка скопирована'); } } catch { /* передумал */ }
   }, 'main');
