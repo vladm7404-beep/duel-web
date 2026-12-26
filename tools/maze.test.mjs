@@ -26,3 +26,16 @@ test('бот проходит уровни, и поздние труднее п�
   const stuck = [], out = LEVELS.map((_, i) => { let won = 0, sec = 0, hp = 0; for (let s = 1; s <= 12; s++) { const r = bot(i + 1, s * 331, ['s1', 'r1', 'r3'][s % 3]); if (r.state === 'play') { const go = r.goal(); stuck.push([i + 1, s, r.got, r.x.toFixed(2), r.y.toFixed(2), go.x, go.y, r.hp, r.foes.filter(f => f.awake && Math.hypot(f.x - r.x, f.y - r.y) < 9).map(f => f.kind + f.x.toFixed(1) + ',' + f.y.toFixed(1) + f.mode + f.hp).join(' ')].join(' ')); } if (r.state === 'won') { won++; sec += r.t / 1000; hp += r.hp; } } return { ур: i + 1, побед: won, сек: Math.round(sec / (won || 1)), здоровье: Math.round(hp / (won || 1)) }; });
   console.log(stuck.join('\n')); console.log(out.map(o => JSON.stringify(o)).join('\n')); assert.ok(out[0].побед >= 8, 'первый уровень слишком трудный'); assert.ok(out[5].побед >= 1, 'последний уровень непроходим');
 });
+
+test('ящики: примерно в каждом втором зале, бьются пулей и мачете, проход открывается, внутри всегда что-то есть', () => {
+  let sum = 0, halls = 0;
+  for (let s = 1; s <= 40; s++) for (let n = 1; n <= LEVELS.length; n++) {
+    const r = new Run(n, s * 977), m = r.map; sum += r.crates.size; halls += m.halls.length; assert.ok(r.crates.size >= 2, `${n} ${s} ${r.crates.size}`); for (const i of r.crates.keys()) assert.equal(m.g[i], 2);
+    if (r.level.place === 1) m.g.forEach((v, i) => { if (v === 2) assert.equal(m.look[i] % 3 === 0, r.crates.has(i), 'крест только на том, что бьётся'); });
+  }
+  assert.ok(sum / halls > .35 && sum / halls < .55, sum / halls);
+  let r, m, i, d; for (let s = 1; d === undefined; s++) { r = new Run(1, s); m = r.map; for (i of r.crates.keys()) { d = [1, -1].find(d => m.g[i + d] === FLOOR && m.g[i + 2 * d] === FLOOR); if (d) break; } }
+  r.foes = []; const cx = i % m.w + .5, cy = Math.floor(i / m.w) + .5; r.x = cx + d * 1.6; r.y = cy; const b = r.box(); assert.ok(b && b.x === cx && b.y === cy); r.bullet(b.a, 10); assert.equal(r.crates.get(i).hp, 30);
+  r.a = b.a; assert.ok(r.slash(40).box); assert.equal(m.g[i], FLOOR); const o = r.items.find(o => o.x === cx && o.y === cy); assert.ok(['kit', 'power'].includes(o.kind)); o.kind = 'power';
+  for (let k = 0; k < 90; k++) r.tick(16.7, -d, 0); assert.equal(r.power, 2); for (let k = 0; k < 500; k++) r.tick(16.7); assert.equal(r.power, 1);
+});

@@ -21,7 +21,7 @@ const art = (kind, w, s) => `art/${kind}_${w.id}${s ? '_' + s : ''}.webp`;
 
 // ---------- звук ----------
 const audio = { ctx: null, buf: {} };
-const SOUNDS = [...new Set(WEAPONS.map(w => w.cal.sound)), 'mag_out', 'mag_in', 'empty', 'hit', 'hurt', 'beep', 'go', 'win', 'lose', 'g1', 'g2', 'g3', 'bite', 'gdie', 'heal', 'pump', 'bolt', 'swap', 'swing', 'clap', 'chop', 'hak1', 'hak2', 'hak3', 'hak4', 'quack', 'pop', 'splat', 'reel', 'gate', 'beam', 'boss', 'groan'];
+const SOUNDS = [...new Set(WEAPONS.map(w => w.cal.sound)), 'mag_out', 'mag_in', 'empty', 'hit', 'hurt', 'beep', 'go', 'win', 'lose', 'g1', 'g2', 'g3', 'bite', 'gdie', 'heal', 'pump', 'bolt', 'swap', 'swing', 'clap', 'chop', 'hak1', 'hak2', 'hak3', 'hak4', 'quack', 'pop', 'splat', 'reel', 'gate', 'beam', 'boss', 'groan', 'smash', 'power'];
 function wakeAudio() {
   if (!audio.ctx) {
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return;

@@ -1,5 +1,5 @@
 // Экран режима «Лабиринт»: вид сверху, свет фонаря, два джойстика.
-import { Run, LEVELS, PLACES, REELS, WALL, PROP, DOOR, FLOOR, PITCH, FULL, wrap } from './maze.js';
+import { Run, LEVELS, PLACES, REELS, WALL, PROP, DOOR, FLOOR, PITCH, FULL, POWER_MS, wrap } from './maze.js';
 import { limb } from './suits.js';
 import { Gun, WEAPONS } from './core.js';
 import { tr, trf } from './lang.js';
@@ -80,7 +80,7 @@ function loop(now) {
   const near = blade() ? 2.4 : 9;
   if (pad.aim) {
     fire = true; const s = pad.aim; if (s.far) { const a = Math.atan2(s.y - s.y0, s.x - s.x0), t = run.target(near + 2, a, .17); aim = t ? t.a : a; if (Math.hypot(s.x - s.x0, s.y - s.y0) < 9 * u) aim = run.a; }
-    else { const t = run.target(near); aim = t ? t.a : null; }
+    else { const t = run.target(near) || run.box(blade() ? 2.1 : 3.6); aim = t ? t.a : null; }
   } else if (pad.mouse && (pad.mouse.on || !FINGERS)) { const [px, py] = at(run.x, run.y); aim = Math.atan2(pad.mouse.y - py, pad.mouse.x - px); fire = pad.mouse.on; }
   react(run.ev.splice(0), now); const ev = run.tick(dt, mx, my, aim); react(ev.splice(0), now);
   if (run.state === 'play') {
@@ -92,10 +92,10 @@ function loop(now) {
 }
 function shoot(now) {
   const w = held(); shotAt = now; shots++;
-  if (blade()) { swings++; swingAt = now; api.play('swing', .8, .95 + Math.random() * .1); if (swings % 2) api.play('hak' + (1 + Math.random() * 4 | 0), .7); const q = run.slash(w.cal.damage); if (q) { hits++; const big = q.kill; num(q.f, w.cal.damage); spray(q.f, big ? 0 : 8); setTimeout(() => run && api.play('chop', .8), 60); if (big && run.hp < FULL) { run.hp = Math.min(FULL, run.hp + w.heal); api.play('heal', .4); } } return; }
+  if (blade()) { swings++; swingAt = now; api.play('swing', .8, .95 + Math.random() * .1); if (swings % 2) api.play('hak' + (1 + Math.random() * 4 | 0), .7); const n = w.cal.damage * run.power, q = run.slash(n); if (q?.box) hits++; else if (q) { hits++; const big = q.kill; num(q.f, n); spray(q.f, big ? 0 : 8); setTimeout(() => run && api.play('chop', .8), 60); if (big && run.hp < FULL) { run.hp = Math.min(FULL, run.hp + w.heal); api.play('heal', .4); } } return; }
   api.play(w.cal.sound, .75, .97 + Math.random() * .06); if (w.rack) setTimeout(() => run && held() === w && api.play(w.rack, .6), 280); shake = Math.min(1, shake + .12 + w.cal.damage * w.pellets / 160);
-  let any = false; const sum = new Map(), [mxp, myp] = muzzle();
-  for (let i = 0; i < w.pellets; i++) { const a = run.a + (Math.random() - .5) * 2 * (w.pellets > 1 ? .17 : gun().spread * 1.3), b = run.bullet(a, w.cal.damage, w.cls === 'sniper'); for (const f of b.hits) { any = true; sum.set(f, (sum.get(f) || 0) + w.cal.damage); } const ex = run.x + Math.cos(a) * b.len, ey = run.y + Math.sin(a) * b.len; trails.push({ x: mxp, y: myp, ex, ey, t: now, w: w.pellets > 1 ? 1 : 1 + w.cal.damage / 45 }); if (!b.hits.length) puff(ex, ey, now); }
+  let any = false; const dmg = w.cal.damage * run.power, sum = new Map(), [mxp, myp] = muzzle();
+  for (let i = 0; i < w.pellets; i++) { const a = run.a + (Math.random() - .5) * 2 * (w.pellets > 1 ? .17 : gun().spread * 1.3), b = run.bullet(a, dmg, w.cls === 'sniper'); for (const f of b.hits) { any = true; sum.set(f, (sum.get(f) || 0) + dmg); } const ex = run.x + Math.cos(a) * b.len, ey = run.y + Math.sin(a) * b.len; trails.push({ x: mxp, y: myp, ex, ey, t: now, w: w.pellets > 1 ? 1 : 1 + w.cal.damage / 45 }); if (b.box) any = true; if (!b.hits.length) puff(ex, ey, now); }
   for (const [f, n] of sum) { num(f, n); spray(f, 5); } if (any) { hits++; api.play('hit', .35); }
 }
 function num(f, n) { const o = nums.find(o => o.f === f && performance.now() - o.t < 260 && o.hits < 6); if (o) { o.n += n; o.hits++; o.t = performance.now(); return; } nums.push({ f, hits: 1, x: f.x + (Math.random() - .5) * .3, y: f.y - f.r - .15, n, t: performance.now() }); }
@@ -109,6 +109,8 @@ function react(ev, now) {
     if (e === 'wake') { if (Math.random() < .6) near(VOICE[f.kind][0], f, .45, VOICE[f.kind][1]); } else if (e === 'quack') near('quack', f, .9, f.boss ? .5 : f.size < 1 ? 1.5 : 1); else if (e === 'pop') near('pop', f, .6, f.boss ? .7 : 1); else if (e === 'spike') near('splat', f, .7, 1.6); else if (e === 'bite') near('bite', f, .6);
     else if (e === 'splat') { near('splat', { x, y }, .4); const c = kind === 'toast' ? ['#d9a35a', '#8a5226'] : ['#d8c890']; for (let i = 0; i < 6; i++) { const a = Math.random() * TAU, v = 1 + Math.random() * 2; bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: .03 + Math.random() * .04, c: c[i % c.length], t: now, l: 260 + Math.random() * 200, s: 2 }); } }
     else if (e === 'hurt') { api.play('hurt', .8); shake = Math.min(1, shake + .5); navigator.vibrate?.(30); } else if (e === 'kit') { api.play('heal', .8); nums.push({ x, y, n: '+35', t: now, good: true }); }
+    else if (e === 'crack' || e === 'smash') { const big = e === 'smash', c = run.level.place === 1 ? ['#e9ece9', '#bfc9c5', '#2f9e4f'] : ['#d9d6cf', '#8f8c86', ACID]; near(big ? 'smash' : 'splat', { x, y }, big ? .95 : .4, big ? 1 : .7); for (let i = 0; i < (big ? 26 : 4); i++) { const a = Math.random() * TAU, v = 1 + Math.random() * (big ? 4.6 : 2); bits.push({ x: x + Math.cos(a) * .25, y: y + Math.sin(a) * .25, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: .035 + Math.random() * (big ? .09 : .03), c: c[i % c.length], t: now, l: 340 + Math.random() * 420, s: Math.random() * 6 }); } if (big) shake = Math.min(1, shake + .25); }
+    else if (e === 'power') { api.play('power', .9); rings.push({ x, y, t: now, c: ACID }); tell('Двойной урон', trf('{0} секунд', POWER_MS / 1000), 1700); }
     else if (e === 'reel') { api.play('reel', .9); rings.push({ x, y, t: now, c: ACID }); tell(trf('Плёнка {0} из {1}', n, REELS), n < REELS ? 'Здоровье +30' : 'Зал босса открыт. Идите по стрелке', n < REELS ? 1700 : 3200); }
     else if (e === 'door') setTimeout(() => run && api.play('gate', .9), 350); else if (e === 'boss') { api.play('boss', 1); shake = 1; tell(run.place.title, 'Босс', 2000); } else if (e === 'slam') { shake = Math.min(1, shake + .7); near('chop', f, .8, .6); rings.push({ x: f.x, y: f.y, t: now, c: '#fff' }); }
     else if (e === 'aim') near('beep', f, .8, .7); else if (e === 'beam') near('beam', f, .8); else if (e === 'flash') { near('shot_57', f, .5, .5); rings.push({ x: f.x, y: f.y, t: now, c: '#fff', big: true }); }
@@ -156,11 +158,15 @@ function draw(now, dt) {
 function item(o, now) {
   const [x, y] = at(o.x, o.y), b = Math.sin(now / 300 + o.x) * .04;
   if (o.kind === 'reel') { const im = pic('t_props'), r = T * (.42 + b); const c = g.createRadialGradient(x, y, 0, x, y, T); c.addColorStop(0, 'rgba(214,255,46,.5)'); c.addColorStop(1, 'rgba(214,255,46,0)'); g.fillStyle = c; g.fillRect(x - T, y - T, T * 2, T * 2); if (ready(im)) { g.save(); g.translate(x, y); g.rotate(now / 900); g.drawImage(im, 1440, 0, 160, 160, -r, -r, r * 2, r * 2); g.restore(); } return; }
+  if (o.kind === 'power') { const r = T * (.3 + b), q = g.createRadialGradient(x, y, 0, x, y, T * .8); q.addColorStop(0, 'rgba(255,190,60,.6)'); q.addColorStop(1, 'rgba(255,190,60,0)'); g.fillStyle = q; g.fillRect(x - T, y - T, T * 2, T * 2); dot(x, y, r, '#171518', '#ffc23a', T * .045); bolt(x, y, r * .72, '#ffc23a'); return; }
   const r = T * (.24 + b * .5); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x - r + 3, y - r * .8 + 4, r * 2, r * 1.6); g.fillStyle = '#f0eee8'; g.fillRect(x - r, y - r * .8, r * 2, r * 1.6); g.fillStyle = '#c9c5bb'; g.fillRect(x - r, y + r * .6, r * 2, r * .2); g.fillStyle = '#2f9e4f'; g.fillRect(x - r * .17, y - r * .55, r * .34, r * 1.05); g.fillRect(x - r * .53, y - r * .2, r * 1.06, r * .34);
 }
+const bolt = (x, y, r, c) => { g.fillStyle = c; g.beginPath(); for (const [a, b] of [[.2, -1], [-.62, .16], [-.06, .16], [-.22, 1], [.62, -.22], [.06, -.22]]) g.lineTo(x + a * r, y + b * r); g.closePath(); g.fill(); };
 function prop(x, y) {
-  const im = pic('t_props'); if (!ready(im)) return; const v = run.map.look[y * run.map.w + x], i = PROPS[run.level.place][v % 3], [cx, cy] = at(x + .5, y + .5), [tx, ty] = rise(x + .5, y + .5, 1.045), r = T * .56; g.fillStyle = 'rgba(0,0,0,.42)'; g.beginPath(); g.ellipse(cx + T * .05, cy + T * .07, T * .5, T * .5, 0, 0, TAU); g.fill();
-  const spin = (v >> 3) % 4 * Math.PI / 2; for (const [k, d] of [[0, 1], [.5, 1], [1, 0]]) { g.save(); g.translate(cx + (tx - cx) * k, cy + (ty - cy) * k); g.rotate(spin); g.drawImage(im, i * 160, 0, 160, 160, -r, -r, r * 2, r * 2); g.restore(); if (d && k) { g.globalAlpha = .0; g.globalAlpha = 1; } }
+  const im = pic('t_props'); if (!ready(im)) return; const v = run.map.look[y * run.map.w + x], box = run.crates.get(y * run.map.w + x), i = box && run.level.place !== 1 ? 11 : PROPS[run.level.place][v % 3], hit = box ? Math.max(0, 1 - (run.t - box.hitAt) / 140) : 0, [cx, cy] = at(x + .5, y + .5), [tx, ty] = rise(x + .5, y + .5, 1.045), r = T * (.56 - hit * .035); if (box) { const q = g.createRadialGradient(cx, cy, T * .3, cx, cy, T * .95); q.addColorStop(0, `rgba(214,255,46,${.42 + .16 * Math.sin(run.t / 260 + x)})`); q.addColorStop(1, 'rgba(214,255,46,0)'); g.fillStyle = q; g.fillRect(cx - T, cy - T, T * 2, T * 2); } g.fillStyle = 'rgba(0,0,0,.42)'; g.beginPath(); g.ellipse(cx + T * .05, cy + T * .07, T * .5, T * .5, 0, 0, TAU); g.fill();
+  const spin = box ? 0 : (v >> 3) % 4 * Math.PI / 2; for (const [k, d] of [[0, 1], [.5, 1], [1, 0]]) { g.save(); g.translate(cx + (tx - cx) * k, cy + (ty - cy) * k); g.rotate(spin); g.drawImage(im, i * 160, 0, 160, 160, -r, -r, r * 2, r * 2); g.restore(); }
+  // Трещины: чем больше повреждён ящик, тем их больше.
+  if (box && box.hp < 40) { g.strokeStyle = 'rgba(15,14,16,.8)'; g.lineWidth = T * .028; g.beginPath(); const n = 2 + Math.floor((1 - box.hp / 40) * 6); for (let j = 0; j < n; j++) { const a = v + j * 2.4; g.moveTo(tx, ty); g.lineTo(tx + Math.cos(a) * r * .4, ty + Math.sin(a) * r * .4); g.lineTo(tx + Math.cos(a + .4) * r * .74, ty + Math.sin(a + .4) * r * .74); } g.stroke(); }
 }
 function walls(x0, x1, y0, y1) {
   const m = run.map, solid = (x, y) => { const v = m.at(x, y); return v === WALL || v === DOOR; }, list = []; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (solid(x, y)) list.push([x, y, Math.max(Math.abs(x + .5 - cam.x), Math.abs(y + .5 - cam.y))]); list.sort((a, b) => b[2] - a[2]);
@@ -233,6 +239,7 @@ function hud(now) {
   // Здоровье и плёнки
   const bw = 112 * u, bh = 15 * u; chip(L, Tp, bw, bh, 'rgba(0,0,0,.6)'); g.save(); g.beginPath(); g.rect(L, Tp, bw * run.hp / FULL, bh); g.clip(); chip(L, Tp, bw, bh, run.hp <= 25 ? RED : ACID); g.restore(); txt(String(run.hp), L + bw + 7 * u, Tp + 13 * u, 15, WHITE, { w: 900, face: HEAD });
   const im = pic('t_props'); for (let i = 0; i < REELS; i++) { const x = L + 11 * u + i * 26 * u, y = Tp + 32 * u, r = 11 * u; g.globalAlpha = i < run.got ? 1 : .28; if (ready(im)) g.drawImage(im, 1440, 0, 160, 160, x - r, y - r, r * 2, r * 2); g.globalAlpha = 1; }
+  if (run.power > 1) { const x = L + 92 * u, y = Tp + 32 * u, k = (run.boost - run.t) / POWER_MS; bolt(x, y, 10 * u, '#ffc23a'); chip(x + 12 * u, y - 4 * u, 44 * u, 8 * u, 'rgba(0,0,0,.6)'); g.save(); g.beginPath(); g.rect(x + 12 * u, y - 4 * u, 44 * u * k, 8 * u); g.clip(); chip(x + 12 * u, y - 4 * u, 44 * u, 8 * u, '#ffc23a'); g.restore(); }
   map(Rr, Tp + 34 * u, now); const ex = Rr - 13 * u, ey = Tp + 9 * u; dot(ex, ey, 14 * u, 'rgba(0,0,0,.45)'); g.strokeStyle = WHITE; g.lineWidth = 2 * u; g.beginPath(); for (const d of [-1, 1]) { g.moveTo(ex - 5 * u, ey - 5 * u * d); g.lineTo(ex + 5 * u, ey + 5 * u * d); } g.stroke(); zones.push({ x: ex, y: ey, w: 24 * u, h: 22 * u, act: quit });
   const b = run.bossFoe; if (b.awake && !b.dead) { const land = W > H, w = land ? Math.min(W * .4, 300 * u) : Rr - L - 84 * u, x = land ? W / 2 - w / 2 : L, y = Tp + (land ? 22 : 70) * u; txt(run.place.title, x + w / 2, y - 5 * u, 13, WHITE, { w: 900, face: HEAD, align: 'center' }); chip(x, y, w, 9 * u, 'rgba(0,0,0,.65)'); g.save(); g.beginPath(); g.rect(x, y, w * Math.max(0, b.hp) / b.max, 9 * u); g.clip(); chip(x, y, w, 9 * u, RED); g.restore(); }
   if (run.state !== 'play') return says.length = 0; const go = run.goal();

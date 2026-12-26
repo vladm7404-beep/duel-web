@@ -17,7 +17,7 @@ export const FOES = {
   duck: { hp: 95, speed: 1.3, r: .32, bite: 14 }, cactus: { hp: 100, speed: 1, r: .32, bite: 10 }, spider: { hp: 150, speed: 1.6, r: .4, bite: 12 },
 };
 const BOSS = { duck: { hp: 800, r: .85, speed: 1.5, size: 2.6 }, toaster: { hp: 1000, r: .85, speed: 1, size: 2.6 }, spider: { hp: 1050, r: .8, speed: 1.15, size: 1.55 } };
-export const FLOOR = 0, WALL = 1, PROP = 2, DOOR = 3, PITCH = 8, REELS = 3, HERO_R = .29, SPEED = 3.3, FULL = 100;
+export const FLOOR = 0, WALL = 1, PROP = 2, DOOR = 3, PITCH = 8, REELS = 3, HERO_R = .29, SPEED = 3.3, FULL = 100, CRATE_HP = 40, POWER_MS = 7000;
 export const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 /** Повторяемая случайность: тот же номер даёт тот же лабиринт. */
 export function dice(seed) { let s = seed >>> 0 || 1; return () => { s = s + 0x6d2b79f5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -91,10 +91,29 @@ export class Run {
     this.t = 0; this.state = 'play'; this.hp = FULL; this.kills = 0; this.got = 0; this.foes = []; this.shots = []; this.items = []; this.ev = []; this.id = 0; this.flow = new Int16Array(this.map.g.length); this.flowAt = -1; this.hurtAt = -1e6; this.progressAt = 0;
     const s = this.map.start; this.x = s.x + 3.5; this.y = s.y + 3.5; this.a = -Math.PI / 2; this.vx = this.vy = 0; this.walk = 0; this.seen = new Set([s.i]);
     for (const q of this.map.reelRooms) { const [x, y] = this.#spot(q, true); this.items.push({ kind: 'reel', x, y }); }
-    const hall = this.map.halls; hall.forEach((q, i) => { const n = Math.max(1, Math.round(this.level.crowd * (.75 + rnd() * .5))); for (let k = 0; k < n; k++) { const [x, y] = this.#spot(q); this.spawn(this.level.kinds[rnd() * this.level.kinds.length | 0], x, y); } { const [x, y] = this.#spot(q); this.items.push({ kind: 'kit', x, y }); } });
-    const b = this.map.boss; for (const x of [.5, 6.5]) this.items.push({ kind: 'kit', x: b.x + x, y: b.y + 3.5 });
+    const hall = this.map.halls; hall.forEach((q, i) => { const n = Math.max(1, Math.round(this.level.crowd * (.75 + rnd() * .5))); for (let k = 0; k < n; k++) { const [x, y] = this.#spot(q); this.spawn(this.level.kinds[rnd() * this.level.kinds.length | 0], x, y); } if (i % 2 === 0 || rnd() < .5) { const [x, y] = this.#spot(q); this.items.push({ kind: 'kit', x, y }); } });
+    this.#stash(rnd); const b = this.map.boss; for (const x of [.5, 6.5]) this.items.push({ kind: 'kit', x: b.x + x, y: b.y + 3.5 });
     this.bossFoe = this.spawn(this.place.boss, b.x + 3.5, b.y + 3.5, true);
   }
+  /** Ящики, которые можно разбить: по одному примерно в каждом втором зале. В больнице это шкафчики с крестом, и других таких там нет. */
+  #stash(rnd) {
+    const m = this.map, sick = this.level.place === 1; this.crates = new Map(); this.boost = 0; let kits = rnd() < .5;
+    m.halls.forEach((q, n) => {
+      const all = []; for (let y = 0; y < 7; y++) for (let x = 0; x < 7; x++) if (m.at(q.x + x, q.y + y) === PROP) all.push((q.y + y) * m.w + q.x + x);
+      const i = n % 2 === 1 && all.length ? all[rnd() * all.length | 0] : -1; if (i >= 0) { this.crates.set(i, { hp: CRATE_HP, hitAt: -1e6, loot: kits ? 'kit' : 'power' }); kits = !kits; }
+    });
+    if (sick) for (let i = 0; i < m.g.length; i++) { const v = m.look[i] - m.look[i] % 3; m.look[i] = this.crates.has(i) ? v : v + 1 + (v >> 2) % 2; if (m.look[i] > 255) m.look[i] -= 3; }
+  }
+  /** Во сколько раз сильнее сейчас оружие. */
+  get power() { return this.t < this.boost ? 2 : 1; }
+  /** Удар по ящику в этой точке. Возвращает true, если там был ящик. */
+  crack(x, y, n) {
+    const m = this.map, i = Math.floor(y) * m.w + Math.floor(x), c = this.crates.get(i); if (!c) return false; const cx = i % m.w + .5, cy = Math.floor(i / m.w) + .5; c.hp -= n; c.hitAt = this.t;
+    if (c.hp > 0) { this.ev.push({ e: 'crack', x: cx, y: cy }); return true; }
+    this.crates.delete(i); m.g[i] = FLOOR; this.flowAt = -1; this.progressAt = this.t; this.items.push({ kind: c.loot, x: cx, y: cy, born: this.t }); this.ev.push({ e: 'smash', x: cx, y: cy }); return true;
+  }
+  /** Ближайший ящик на линии огня: в него целимся, когда рядом нет врагов. */
+  box(max = 3.6) { const m = this.map; let best = null; for (const i of this.crates.keys()) { const x = i % m.w + .5, y = Math.floor(i / m.w) + .5, d = Math.hypot(x - this.x, y - this.y), a = Math.atan2(y - this.y, x - this.x); if (d > max || (best && d >= best.d)) continue; const l = m.ray(this.x, this.y, a, max + 1) + .02; if (Math.floor(this.y + Math.sin(a) * l) * m.w + Math.floor(this.x + Math.cos(a) * l) === i) best = { a, d, x, y }; } return best; }
   get hard() { return 1 + .08 * (this.no - 1); }
   #spot(q, mid = false) { if (mid && this.map.at(q.x + 3, q.y + 3) === FLOOR) return [q.x + 3.5, q.y + 3.5]; for (let i = 0; i < 200; i++) { const x = q.x + (this.rnd() * 7 | 0), y = q.y + (this.rnd() * 7 | 0); if (this.map.at(x, y) === FLOOR && !this.items.some(o => Math.hypot(o.x - x - .5, o.y - y - .5) < 1)) return [x + .5, y + .5]; } return [q.x + 3.5, q.y + 3.5]; }
   spawn(kind, x, y, boss = false, small = false) {
@@ -123,7 +142,9 @@ export class Run {
     const want = aim ?? (l > .15 ? Math.atan2(my, mx) : this.a); this.a = wrap(this.a + wrap(want - this.a) * (1 - Math.exp(-dt / (aim === null ? 90 : 35))));
     const cell = Math.floor(this.y) * m.w + Math.floor(this.x); if (cell !== this.flowAt) { this.flowAt = cell; this.#flood(); this.seen.add(this.room(this.x, this.y).i); }
     for (const o of [...this.items]) if (Math.hypot(o.x - this.x, o.y - this.y) < .7) {
-      if (o.kind === 'kit') { if (this.hp >= FULL) continue; this.hp = Math.min(FULL, this.hp + 35); ev.push({ e: 'kit', x: o.x, y: o.y }); }
+      if (o.born && t - o.born < 260) continue;
+      if (o.kind === 'power') { this.boost = t + POWER_MS; ev.push({ e: 'power', x: o.x, y: o.y }); }
+      else if (o.kind === 'kit') { if (this.hp >= FULL) continue; this.hp = Math.min(FULL, this.hp + 35); ev.push({ e: 'kit', x: o.x, y: o.y }); }
       else { this.got++; this.hp = Math.min(FULL, this.hp + 30); this.progressAt = t; ev.push({ e: 'reel', x: o.x, y: o.y, n: this.got }); if (this.got >= REELS) { for (const [x, y] of m.doors) m.set(x, y, FLOOR); this.flowAt = -1; ev.push({ e: 'door' }); } }
       this.items.splice(this.items.indexOf(o), 1);
     }
@@ -170,11 +191,11 @@ export class Run {
   bullet(a, damage, pierce = false) {
     const wall = this.map.ray(this.x, this.y, a, 16), c = Math.cos(a), n = Math.sin(a), on = [];
     for (const f of this.foes) { if (f.dead) continue; const x = f.x - this.x, y = f.y - this.y, l = x * c + y * n, off = Math.abs(x * n - y * c), r = f.r + .08; if (l > 0 && off < r && l - Math.sqrt(r * r - off * off) < wall) on.push([l, f]); }
-    on.sort((p, q) => p[0] - q[0]); const list = pierce ? on : on.slice(0, 1); for (const [, f] of list) this.strike(f, damage);
-    return { len: pierce || !list.length ? wall : Math.max(0, list[0][0] - list[0][1].r * .5), hits: list.map(([, f]) => f) };
+    on.sort((p, q) => p[0] - q[0]); const list = pierce ? on : on.slice(0, 1); for (const [, f] of list) this.strike(f, damage); const box = (pierce || !list.length) && this.crack(this.x + c * (wall + .02), this.y + n * (wall + .02), damage);
+    return { len: pierce || !list.length ? wall : Math.max(0, list[0][0] - list[0][1].r * .5), hits: list.map(([, f]) => f), box };
   }
   /** Мачете: только один, ближайший, в пределах вытянутой руки. */
-  slash(damage, reach = 1.25) { const f = this.foes.filter(f => !f.dead && Math.hypot(f.x - this.x, f.y - this.y) - f.r < reach && Math.abs(wrap(Math.atan2(f.y - this.y, f.x - this.x) - this.a)) < 1.1 && (f.kind === 'ghost' || this.map.clear(this.x, this.y, f.x, f.y))).sort((a, b) => Math.hypot(a.x - this.x, a.y - this.y) - Math.hypot(b.x - this.x, b.y - this.y))[0]; return f ? { f, kill: this.strike(f, damage) } : null; }
+  slash(damage, reach = 1.25) { const f = this.foes.filter(f => !f.dead && Math.hypot(f.x - this.x, f.y - this.y) - f.r < reach && Math.abs(wrap(Math.atan2(f.y - this.y, f.x - this.x) - this.a)) < 1.1 && (f.kind === 'ghost' || this.map.clear(this.x, this.y, f.x, f.y))).sort((a, b) => Math.hypot(a.x - this.x, a.y - this.y) - Math.hypot(b.x - this.x, b.y - this.y))[0]; if (f) return { f, kill: this.strike(f, damage) }; const b = this.box(reach + .75); if (b && Math.abs(wrap(b.a - this.a)) < 1.1) { this.crack(b.x, b.y, damage); return { box: true }; } return null; }
   /** Кого видно и можно подстрелить: ближе к направлению взгляда и к игроку. */
   target(max = 9, dir = null, cone = Math.PI) { let best = null, score = 1e9; for (const f of this.foes) { if (f.dead) continue; const d = Math.hypot(f.x - this.x, f.y - this.y), a = Math.atan2(f.y - this.y, f.x - this.x), o = dir === null ? 0 : Math.abs(wrap(a - dir)); if (d > max || o > cone || !this.map.clear(this.x, this.y, f.x, f.y)) continue; const q = d + o * 6; if (q < score) { score = q; best = { f, a, d }; } } return best; }
   /** Подсказка: дверь босса, когда плёнки собраны, иначе ближайшая плёнка. */

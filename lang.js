@@ -171,6 +171,8 @@ const ROWS = [
   ['Следующая сцена', 'Next scene', 'Наступна сцена', 'Scène suivante', '下一场', 'Siguiente escena', 'Próxima cena'],
   ['Сыграть снова', 'Play again', 'Зіграти знову', 'Rejouer', '再玩一次', 'Jugar otra vez', 'Jogar de novo'],
   ['Ещё дубль', 'Another take', 'Ще дубль', 'Une autre prise', '再拍一条', 'Otra toma', 'Outra tomada'],
+  ['Двойной урон', 'Double damage', 'Подвійна шкода', 'Dégâts doublés', '双倍伤害', 'Daño doble', 'Dano dobrado'],
+  ['{0} секунд', '{0} seconds', '{0} секунд', '{0} secondes', '{0} 秒', '{0} segundos', '{0} segundos'],
   ['Бежать', 'Move', 'Бігти', 'Courir', '移动', 'Correr', 'Correr'],
   ['Стрелять', 'Shoot', 'Стріляти', 'Tirer', '射击', 'Disparar', 'Atirar'],
 ];
