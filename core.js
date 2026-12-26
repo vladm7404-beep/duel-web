@@ -37,7 +37,7 @@ export const WEAPONS = [
   W('n1', 'Шёпот', 'sniper', 'c86', 5, 48, false, 2800, .001, 0, [-0.0961, -0.0694, 0.8194, 0.5694, 0.0787, -0.0144], { zoom: 4, hip: .07, rack: 'bolt' }),
   W('n2', 'Гора', 'sniper', 'c127', 5, 42, false, 3300, .001, 0, [-0.1042, -0.1042, 0.8657, 0.6042, 0.0732, -0.0176], { zoom: 5, hip: .09, rack: 'bolt' }),
   // Мачете-хлопушка. Патронов нет, поэтому урон свой, не по калибру.
-  { id: 'k1', name: 'Дубль', cls: 'melee', cal: { label: 'мачете-хлопушка', damage: 40, sound: 'swing' }, mag: Infinity, rpm: 95, auto: true, reload: 0, spread: 0, bloom: 0, sprite: [0.0822, -0.4039, 0.4005, 0.9039, 0.1465, -0.2482], pellets: 1, zoom: 2, reach: 2.3, heal: 5 },
+  { id: 'k1', name: 'Дубль', cls: 'melee', cal: { label: 'мачете-хлопушка', damage: 40, sound: 'swing' }, mag: Infinity, rpm: 52, auto: true, reload: 0, spread: 0, bloom: 0, sprite: [0.0822, -0.4039, 0.4005, 0.9039, 0.1465, -0.2482], pellets: 1, zoom: 2, reach: 2.3, heal: 5 },
 ];
 export const weaponById = id => WEAPONS.find(w => w.id === id);
 

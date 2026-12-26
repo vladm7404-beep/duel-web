@@ -196,10 +196,12 @@ function hauntFire(now, shot) {
 function strike(now, v, damage, head) {
   if (head) heads++; const r = haunt.hit(v.z, damage); hitAt = now; dealt = damage; play(r === 'kill' ? 'gdie' : 'hit', r === 'kill' ? .9 : .6); burst(now, r === 'kill' ? 34 : 7, `rgb(${v.k.glow})`); return r;
 }
-/** Взмах «Дублем»: достаёт всех призраков рядом с прицелом на расстоянии вытянутой руки. */
+/** Взмах «Дублем»: бьёт одного, ближайшего призрака рядом с прицелом. */
 function slash(now) {
   shotAt = now; swings++; play('swing', .8, .95 + Math.random() * .1); let any = false;
-  for (const v of seen) if (!v.z.dead && v.z.d <= KNIFE.reach && Math.hypot(v.x - CW / 2, v.y - CH / 2) < v.s * .5 + 60 * u) { any = true; if (strike(now, v, KNIFE.cal.damage, false) === 'kill') { haunt.hp = Math.min(HP, haunt.hp + KNIFE.heal); play('heal', .5); } }
+  // Только один, ближайший: seen отсортирован от дальних к ближним.
+  const v = seen.filter(v => !v.z.dead && v.z.d <= KNIFE.reach && Math.hypot(v.x - CW / 2, v.y - CH / 2) < v.s * .5 + 40 * u).pop();
+  if (v) { any = true; if (strike(now, v, KNIFE.cal.damage, false) === 'kill') { haunt.hp = Math.min(HP, haunt.hp + KNIFE.heal); play('heal', .5); } }
   for (const c of [...haunt.kits]) { const p = kitAt(c); if (p && c.d < 4 && Math.hypot(p.x - CW / 2, p.y - CH / 2) < p.r + 60 * u) { haunt.take(c); play('heal'); } }
   if (any) play('clap');
 }
@@ -489,7 +491,7 @@ function hands(now) {
   g.drawImage(im, ox + x * G, oy + y * G, w * G, h * G); g.restore();
 }
 function blade(im, now, since, dip, G, tall) {
-  const [x, y, w, h] = KNIFE.sprite, K = 1.35, p = since / 430, e = t => t * t * (3 - 2 * t), from = swings % 2 ? 34 : -96, to = swings % 2 ? -96 : 34, rest = -14 + 1.5 * Math.sin(now / 800);
+  const [x, y, w, h] = KNIFE.sprite, K = 1.35, p = since / 640, e = t => t * t * (3 - 2 * t), from = swings % 2 ? 34 : -96, to = swings % 2 ? -96 : 34, rest = -14 + 1.5 * Math.sin(now / 800);
   const a = p >= 1 ? rest : p < .18 ? rest + (from - rest) * e(p / .18) : p < .5 ? from + (to - from) * e((p - .18) / .32) : to + (rest - to) * e((p - .5) / .5);
   const px = CW / 2 + (tall ? .27 : .34) * G, py = CH + (.02 + dip * .45 + .006 * Math.sin(now / 640)) * G, lift = p < 1 ? Math.sin(Math.min(1, p) * Math.PI) * .16 * G : 0;
   if (p > .16 && p < .62) { const k = 1 - Math.abs(p - .36) / .28, R = h * K * G * .8; g.save(); g.translate(px, py - lift); g.globalAlpha = Math.max(0, k) * .5; g.strokeStyle = '#fff'; g.lineCap = 'butt'; for (let i = 0; i < 5; i++) { g.lineWidth = R * .09; g.beginPath(); g.arc(0, 0, R * (.62 + i * .09), (Math.min(from, to) - 80) * Math.PI / 180, (Math.max(from, to) - 95) * Math.PI / 180); g.globalAlpha *= .8; g.stroke(); } g.restore(); }

@@ -50,3 +50,8 @@ test('волна не кончается раньше последнего пр�
   const h = new Haunt(); for (let t = 0; t < 6e5 && h.wave < 9; t += 16) { for (const { e } of h.tick(16, 0)) if (e === 'clear') assert.equal(h.kills, Array.from({ length: h.wave }, (_, i) => plan(i + 1).length).reduce((a, b) => a + b)); for (const z of h.list) if (!z.dead) h.hit(z, 999); }
   assert.equal(h.wave, 9);
 });
+test('мачете не удерживает двоих вплотную', () => {
+  const k = weaponById('k1'), h = new Haunt(() => .5), g = new Gun(k); h.skip(); while (h.wave < 1) h.tick(16, 0); h.queue = []; h.next = 1e9;
+  const two = [0, 1].map(i => ({ id: 90 + i, kind: 'wraith', hp: 1e6, d: 1.5, slow: 0, hurt: -1e6, bite: h.t + 900, phase: i, dead: 0, az: i, az0: i, el: 0, el0: 0, born: h.t, dash: 1e9 })); h.list = two; g.tick(0, false);
+  for (let t = 16, i = 0; t < 12000; t += 16) { h.tick(16, 0); if (g.tick(t, true) === 'shot') h.hit(two[i++ % 2], k.cal.damage); if (h.hp < 100) return; } assert.fail('двое не достали игрока за 12 секунд');
+});
