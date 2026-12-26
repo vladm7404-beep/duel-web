@@ -40,12 +40,18 @@ function start(n) {
   preload(n); api.closeSheet(); run = new Run(n); look = LOOK[run.level.place]; floor = null;
   kit = api.kit().map(w => ({ w, gun: new Gun({ ...w, auto: true }), ic: pic(`icon_${w.id}${api.skin() ? '_' + api.skin() : ''}`) })); slot = 0; shotAt = swingAt = -1e6; swapAt = 0; shake = 0; bits = []; marks = []; trails = []; nums = []; says = []; rings = []; blasts = []; shots = hits = 0; pad.move = pad.aim = null; pad.keys.clear();
   box = api.$('maze'); cv = api.$('mazecv'); g = cv.getContext('2d'); shade ||= document.createElement('canvas'); sg = shade.getContext('2d'); api.$('mazeover').hidden = true; box.hidden = false; api.$('menu').inert = true; size(); cam.x = run.x; cam.y = run.y;
-  tell(trf('Сцена {0}: {1}', n, tr(run.place.name)), 'Найдите три плёнки', 3600); api.play('clap', .8); navigator.wakeLock?.request('screen').then(l => { if (wake) wake.release().catch(() => {}); wake = l; if (box.hidden) { l.release().catch(() => {}); wake = null; } }).catch(() => {});
+  tell(trf('Сцена {0}: {1}', n, tr(run.place.name)), 'Найдите три плёнки', 3600); api.play('clap', .8); api.awake(true); paused = false;
   started = last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
 }
-let wake = null;
-function stop() { cancelAnimationFrame(raf); if (box) box.hidden = true; run = null; wake?.release().catch(() => {}); wake = null; api.$('menu').inert = false; }
+let paused = false;
+function stop() { cancelAnimationFrame(raf); if (box) box.hidden = true; run = null; paused = false; api.awake(false); api.$('menu').inert = false; }
 function quit() { stop(); api.leave(''); }
+/** Звонок или свёрнутая игра: сцена замирает и ждёт, пока игрок сам не продолжит. */
+function pause() {
+  if (run?.state !== 'play' || paused) return; paused = true; pad.move = pad.aim = null; pad.keys.clear(); if (pad.mouse) pad.mouse.on = false; const { el, btn } = api, o = api.$('mazeover');
+  o.replaceChildren(el('h2', { textContent: 'Пауза' }), btn('Продолжить', () => { paused = false; o.hidden = true; last = performance.now(); }, 'main'), btn('Выйти', quit)); o.hidden = false;
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
 function size() {
   D = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * D; cv.height = H * D; T = Math.min(W, H) / (W > H ? 5.4 : 5.6); T = Math.min(T, 96); u = Math.min(W, H) / 360; if (u > 1.7) u = 1.7;
   shade.width = Math.ceil(W / 3); shade.height = Math.ceil(H / 3); const s = getComputedStyle(api.$('safe')); safe = [s.paddingTop, s.paddingRight, s.paddingBottom, s.paddingLeft].map(parseFloat);
@@ -75,7 +81,7 @@ function take(i) { if (!kit[i] || i === slot) return; slot = i; const now = perf
 
 // ---------- ход игры ----------
 function loop(now) {
-  raf = requestAnimationFrame(loop); if (!run) return; now = performance.now(); const dt = Math.min(60, now - last); last = now;
+  raf = requestAnimationFrame(loop); if (!run || paused) return; now = performance.now(); const dt = Math.min(60, now - last); last = now;
   let mx = 0, my = 0, aim = null, fire = false;
   if (pad.move) { mx = (pad.move.x - pad.move.x0) / R(); my = (pad.move.y - pad.move.y0) / R(); if (Math.hypot(mx, my) < .16) mx = my = 0; }
   for (const k of pad.keys) { mx += KEYS[k][0]; my += KEYS[k][1]; }
@@ -95,7 +101,7 @@ function loop(now) {
 function shoot(now) {
   const w = held(); shotAt = now; shots++;
   if (blade()) { swings++; swingAt = now; api.play('swing', .8, .95 + Math.random() * .1); if (swings % 2) api.play('hak' + (1 + Math.random() * 4 | 0), .7); const n = w.cal.damage * run.power, q = run.slash(n); if (q?.box) hits++; else if (q) { hits++; const big = q.kill; num(q.f, n); spray(q.f, big ? 0 : 8); setTimeout(() => run && api.play('chop', .8), 60); if (big && run.hp < FULL) { run.hp = Math.min(FULL, run.hp + w.heal); api.play('heal', .4); } } return; }
-  api.play(w.cal.sound, .75, .97 + Math.random() * .06); if (w.rack) setTimeout(() => run && held() === w && api.play(w.rack, .6), 280); shake = Math.min(1, shake + .12 + w.cal.damage * w.pellets / 160);
+  api.feel(api.recoil(w)); api.play(w.cal.sound, .75, .97 + Math.random() * .06); if (w.rack) setTimeout(() => run && held() === w && api.play(w.rack, .6), 280); shake = Math.min(1, shake + .12 + w.cal.damage * w.pellets / 160);
   let any = false; const dmg = w.cal.damage * run.power, sum = new Map(), [mxp, myp] = muzzle();
   for (let i = 0; i < w.pellets; i++) { const a = run.a + (Math.random() - .5) * 2 * (w.pellets > 1 ? .17 : gun().spread * 1.3), b = run.bullet(a, dmg, w.cls === 'sniper'); for (const f of b.hits) { any = true; sum.set(f, (sum.get(f) || 0) + dmg); } const ex = run.x + Math.cos(a) * b.len, ey = run.y + Math.sin(a) * b.len; trails.push({ x: mxp, y: myp, ex, ey, t: now, w: w.pellets > 1 ? 1 : 1 + w.cal.damage / 45 }); if (b.box) any = true; if (!b.hits.length) puff(ex, ey, now); }
   for (const [f, n] of sum) { num(f, n); spray(f, 5); } if (any) { hits++; api.play('hit', .35); }
@@ -110,13 +116,13 @@ function react(ev, now) {
   for (const { e, f, x, y, n, kind } of ev) {
     if (e === 'wake') { if (Math.random() < .6) near(VOICE[f.kind][0], f, .45, VOICE[f.kind][1]); } else if (e === 'quack') near('quack', f, .9, f.boss ? .5 : f.size < 1 ? 1.5 : 1); else if (e === 'pop') near('pop', f, .6, f.boss ? .7 : 1); else if (e === 'spike') near('splat', f, .7, 1.6); else if (e === 'bite') near('bite', f, .6);
     else if (e === 'splat') { near('splat', { x, y }, .4); const c = { toast: ['#d9a35a', '#8a5226'], ball: ['#55565c', '#c9a24a'], shard: ['#55565c'], juggle: ['#e03a2a', '#ffd23a', '#3a7bd5'], starlet: ['#ffd23a', '#ff9a6a'], goo: GOO, slug: ['#ffd27a'], pill: ['#2fc46a', '#ffffff'], plasma: ['#ff8af0', '#7dffcf'] }[kind] || ['#d8c890']; for (let i = 0; i < 6; i++) { const a = Math.random() * TAU, v = 1 + Math.random() * 2; bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: .03 + Math.random() * .04, c: c[i % c.length], t: now, l: 260 + Math.random() * 200, s: 2 }); } }
-    else if (e === 'hurt') { api.play('hurt', .8); shake = Math.min(1, shake + .5); navigator.vibrate?.(30); } else if (e === 'kit') { api.play('heal', .8); nums.push({ x, y, n: '+35', t: now, good: true }); }
-    else if (e === 'boom') { near('boom', { x, y }, 1); shake = Math.min(1, shake + .7); rings.push({ x, y, t: now, c: '#ffb03a', big: true }); blasts.push({ x, y, t: now }); for (let i = 0; i < 26; i++) { const a = Math.random() * TAU, v = 2 + Math.random() * 5; bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: .04 + Math.random() * .08, c: ['#ffd27a', '#ff7a2e', '#3a3630'][i % 3], t: now, l: 280 + Math.random() * 420, s: Math.random() * 6 }); } marks.push({ x, y, c: '#0d0b0a', r: .75, s: Math.random() * 9 }); if (marks.length > 60) marks.shift(); }
+    else if (e === 'hurt') { api.play('hurt', .8); shake = Math.min(1, shake + .5); } else if (e === 'kit') { api.play('heal', .8); nums.push({ x, y, n: '+35', t: now, good: true }); }
+    else if (e === 'boom') { near('boom', { x, y }, 1); if (Math.hypot(x - run.x, y - run.y) < 6) api.feel('quake'); shake = Math.min(1, shake + .7); rings.push({ x, y, t: now, c: '#ffb03a', big: true }); blasts.push({ x, y, t: now }); for (let i = 0; i < 26; i++) { const a = Math.random() * TAU, v = 2 + Math.random() * 5; bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: .04 + Math.random() * .08, c: ['#ffd27a', '#ff7a2e', '#3a3630'][i % 3], t: now, l: 280 + Math.random() * 420, s: Math.random() * 6 }); } marks.push({ x, y, c: '#0d0b0a', r: .75, s: Math.random() * 9 }); if (marks.length > 60) marks.shift(); }
     else if (e === 'splash') { near('splat', f, 1, .55); spray(f, 14); } else if (e === 'clang') { near('chop', f, .5, 1.4); shake = Math.min(1, shake + .2); } else if (e === 'pew') near('shot_57', f, .4, 1.9); else if (e === 'gun') near('shot_545', f, .35, 1.2); else if (e === 'rocket') near('swing', f, 1, .6); else if (e === 'fuse') near('beep', f, .8, 1.7); else if (e === 'leap') near('pop', f, .9, .6); else if (e === 'honk') near('honk', f, .9); else if (e === 'snap') near('splat', f, .9, 1.5); else if (e === 'cannon') { near('boom', f, .7, 1.5); shake = Math.min(1, shake + .25); }
-    else if (e === 'crack' || e === 'smash') { const big = e === 'smash', c = run.level.place === 1 ? ['#e9ece9', '#bfc9c5', '#2f9e4f'] : ['#d9d6cf', '#8f8c86', ACID]; near(big ? 'smash' : 'splat', { x, y }, big ? .95 : .4, big ? 1 : .7); for (let i = 0; i < (big ? 26 : 4); i++) { const a = Math.random() * TAU, v = 1 + Math.random() * (big ? 4.6 : 2); bits.push({ x: x + Math.cos(a) * .25, y: y + Math.sin(a) * .25, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: .035 + Math.random() * (big ? .09 : .03), c: c[i % c.length], t: now, l: 340 + Math.random() * 420, s: Math.random() * 6 }); } if (big) shake = Math.min(1, shake + .25); }
+    else if (e === 'crack' || e === 'smash') { const big = e === 'smash'; if (big) api.feel('medium'); const c = run.level.place === 1 ? ['#e9ece9', '#bfc9c5', '#2f9e4f'] : ['#d9d6cf', '#8f8c86', ACID]; near(big ? 'smash' : 'splat', { x, y }, big ? .95 : .4, big ? 1 : .7); for (let i = 0; i < (big ? 26 : 4); i++) { const a = Math.random() * TAU, v = 1 + Math.random() * (big ? 4.6 : 2); bits.push({ x: x + Math.cos(a) * .25, y: y + Math.sin(a) * .25, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: .035 + Math.random() * (big ? .09 : .03), c: c[i % c.length], t: now, l: 340 + Math.random() * 420, s: Math.random() * 6 }); } if (big) shake = Math.min(1, shake + .25); }
     else if (e === 'power') { api.play('power', .9); rings.push({ x, y, t: now, c: ACID }); tell('Двойной урон', trf('{0} секунд', POWER_MS / 1000), 1700); }
     else if (e === 'reel') { api.play('reel', .9); rings.push({ x, y, t: now, c: ACID }); tell(trf('Плёнка {0} из {1}', n, REELS), n < REELS ? 'Здоровье +30' : 'Зал босса открыт. Идите по стрелке', n < REELS ? 1700 : 3200); }
-    else if (e === 'door') setTimeout(() => run && api.play('gate', .9), 350); else if (e === 'boss') { api.play('boss', 1); shake = 1; tell(run.bossName, 'Босс', 2000); } else if (e === 'slam') { shake = Math.min(1, shake + .7); near('chop', f, .8, .6); rings.push({ x: f.x, y: f.y, t: now, c: '#fff' }); }
+    else if (e === 'door') setTimeout(() => run && api.play('gate', .9), 350); else if (e === 'boss') { api.play('boss', 1); shake = 1; tell(run.bossName, 'Босс', 2000); } else if (e === 'slam') { api.feel('heavy'); shake = Math.min(1, shake + .7); near('chop', f, .8, .6); rings.push({ x: f.x, y: f.y, t: now, c: '#fff' }); }
     else if (e === 'aim') near('beep', f, .8, .7); else if (e === 'beam') near('beam', f, .8); else if (e === 'flash') { near('shot_57', f, .5, .5); rings.push({ x: f.x, y: f.y, t: now, c: '#fff', big: true }); }
     else if (e === 'die') { spray(f, f.boss ? 90 : 20); rings.push({ x: f.x, y: f.y, t: now, c: BITS[f.kind][0], big: f.boss }); marks.push({ x: f.x, y: f.y, c: BITS[f.kind][0], r: f.r * 1.5, s: Math.random() * 9 }); if (marks.length > 60) marks.shift(); near(f.kind === 'duck' ? 'quack' : f.kind === 'ghost' ? 'gdie' : f.kind === 'jack' ? 'honk' : 'splat', f, .9, f.kind === 'duck' ? .65 : .8); if (f.boss) { shake = 1; api.play('boss', .8, 1.5); } }
     else if (e === 'lost' || e === 'won') { pad.move = pad.aim = null; const r = run; setTimeout(() => { if (run === r) finish(e === 'won'); }, e === 'won' ? 1700 : 900); }
@@ -281,5 +287,5 @@ function map(right, top, now) {
   for (const q of m.rooms) { const s = run.seen.has(q.i), boss = q === m.boss; if (!s && !(boss && run.got >= REELS)) continue; g.fillStyle = boss ? RED : q.i === run.room(run.x, run.y).i ? '#8b877e' : '#56534e'; g.fillRect(x + q.x * k, y + q.y * k, 7 * k, 7 * k); if (s) for (const j of q.links) { const o = m.rooms[j]; g.fillStyle = '#56534e'; const cx = x + (q.x + 3.5) * k, cy = y + (q.y + 3.5) * k; g.fillRect(cx + (o.c - q.c) * p * .5 - 1.4 * u, cy + (o.r - q.r) * p * .5 - 1.4 * u, 2.8 * u, 2.8 * u); } }
   for (const o of run.items) if (o.kind === 'reel' && run.seen.has(run.room(o.x, o.y).i)) dot(x + o.x * k, y + o.y * k, 2.6 * u, ACID); const a = run.a, px = x + run.x * k, py = y + run.y * k; g.fillStyle = '#fff'; g.beginPath(); g.moveTo(px + Math.cos(a) * 5 * u, py + Math.sin(a) * 5 * u); g.lineTo(px + Math.cos(a + 2.5) * 4 * u, py + Math.sin(a + 2.5) * 4 * u); g.lineTo(px + Math.cos(a - 2.5) * 4 * u, py + Math.sin(a - 2.5) * 4 * u); g.fill();
 }
-export const mazeInfo = () => run && { no: run.no, state: run.state, hp: run.hp, got: run.got, kills: run.kills, x: run.x, y: run.y, foes: run.foes.length, held: held().id, shots, hits, boss: run.bossFoe.awake };
+export const mazeInfo = () => run && { no: run.no, state: run.state, paused, hp: run.hp, got: run.got, kills: run.kills, x: run.x, y: run.y, foes: run.foes.length, held: held().id, shots, hits, boss: run.bossFoe.awake };
 export const mazeRun = () => run;

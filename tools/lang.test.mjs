@@ -7,7 +7,7 @@ test('каждая надпись переведена на все языки, �
 });
 test('в коде нет надписей мимо словаря', () => {
   const have = new Set(rows.map(r => r[0]));
-  for (const f of ['core.js', 'game.js', 'ghosts.js', 'suits.js', 'maze.js', 'mazeview.js']) for (const line of fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8').split('\n')) {
+  for (const f of ['core.js', 'game.js', 'ghosts.js', 'suits.js', 'maze.js', 'mazeview.js', 'phone.js']) for (const line of fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8').split('\n')) {
     const code = line.replace(/(^|\s)\/\/ .*$/, '').replace(/^\s*(\/\*\*|\*).*$/, '').replace(/\/\*.*?\*\//g, '');
     for (const m of code.match(/'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`/g) || []) if (CYR.test(m.replace(/\$\{.*?\}/g, ''))) assert.ok(have.has(m.slice(1, -1)), `${f}: ${m}`);
   }

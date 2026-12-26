@@ -2,6 +2,7 @@ import { WEAPONS, CLASSES, SKINS, SUITS, HP, ROUND_MS, weaponById, Gun, Body, Ma
 import { LANGS, guess, setLang, lang, tr, trf, decimal } from './lang.js';
 import { drawFighter, drawSuit, loadSuit, mannequin } from './suits.js';
 import { mazeMenu, wireMaze, mazeInfo, mazeRun } from './mazeview.js';
+import { feel, recoil, awake, share as shareIt, canShare, canFeel, setFeel, inApp } from './phone.js';
 import { Haunt, GHOSTS, REACH, touches, axes, axesDrag, heading, local, project, wrap } from './ghosts.js';
 
 const $ = id => document.getElementById(id);
@@ -31,8 +32,12 @@ function wakeAudio() {
   if (audio.ctx.state !== 'running') audio.ctx.resume().catch(() => {});
 }
 addEventListener('pointerup', wakeAudio);
-function play(n, vol = 1, rate = 1, side = 0) {
-  const b = audio.buf[n]; if (!b || audio.ctx.state !== 'running') return;
+let mute = store.get('mute') === '1'; setFeel(store.get('still') !== '1');
+// Что чувствует рука вместе со звуком. Только для своих событий: у чужих и дальних звуков указана сторона.
+const TOUCH = { hurt: 'hurt', bite: 'hurt', win: 'win', lose: 'lose', heal: 'light', mag_out: 'light', mag_in: 'medium', empty: 'tick', swap: 'light', pump: 'medium', bolt: 'medium', go: 'medium', beep: 'light', gdie: 'medium', chop: 'heavy', reel: 'medium', power: 'heavy', gate: 'medium', boss: 'quake' };
+function play(n, vol = 1, rate = 1, side) {
+  if (side === undefined && TOUCH[n]) feel(TOUCH[n]);
+  const b = audio.buf[n]; if (mute || !b || audio.ctx.state !== 'running') return;
   const s = audio.ctx.createBufferSource(), g = audio.ctx.createGain();
   s.buffer = b; s.playbackRate.value = rate; g.gain.value = vol; s.connect(g); if (side && audio.ctx.createStereoPanner) { const p = audio.ctx.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, side)); g.connect(p).connect(audio.ctx.destination); } else g.connect(audio.ctx.destination); s.start();
 }
@@ -56,7 +61,7 @@ async function openCamera() {
   try {
     eye.stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } } });
   } catch (e) {
-    throw new Error(e.name === 'NotAllowedError' ? 'Камера запрещена. На iPhone нажмите значок слева от адреса, «Настройки веб-сайта», «Камера», «Разрешить», и обновите страницу.' : 'Камера не включилась. Закройте другие приложения с камерой и попробуйте ещё раз.');
+    throw new Error(e.name === 'NotAllowedError' ? inApp() ? 'Камера запрещена. Откройте настройки телефона, найдите там эту игру и включите камеру.' : 'Камера запрещена. На iPhone нажмите значок слева от адреса, «Настройки веб-сайта», «Камера», «Разрешить», и обновите страницу.' : 'Камера не включилась. Закройте другие приложения с камерой и попробуйте ещё раз.');
   }
   cam.srcObject = eye.stream; await cam.play().catch(() => {});
 }
@@ -165,7 +170,8 @@ const accuracy = () => shots ? Math.round(hits / shots * 100) : 0;
 /** Фокус камеры в пикселях экрана: у главной камеры iPhone при видео около 62° по длинной стороне. */
 function focal() { const w = cam.videoWidth || 1280, h = cam.videoHeight || 720; return pxPerUnit() * Math.max(w, h) / Math.min(w, h) / 2 / Math.tan(31 * Math.PI / 180); }
 function hauntTick(now) {
-  view = sight(); const dt = now - lastTick; lastTick = now; const h = heading(view), F = focal(), pan = z => Math.sin(wrap(z.az - h));
+  view = sight(); const dt = Math.min(250, now - lastTick); lastTick = now; // после сворачивания призраки не успевают подлететь
+  const h = heading(view), F = focal(), pan = z => Math.sin(wrap(z.az - h));
   for (const { e, z } of haunt.tick(dt, h)) {
     if (e === 'wave') play('go'); else if (e === 'spawn') play(GHOSTS[z.kind].cry, .55, .92 + Math.random() * .16, pan(z));
     else if (e === 'bite') { hurtAt = now; play('bite'); play(GHOSTS[z.kind].cry, .5, 1.2, pan(z)); }
@@ -302,12 +308,18 @@ new ResizeObserver(() => { if (!$('menu').hidden) drawHero(); }).observe($('hero
 /** Выбор языка: сразу переводит всё, что на экране. */
 function applyLang() {
   document.documentElement.lang = lang() === 'zh' ? 'zh-Hans' : lang(); document.title = tr('Дуэль в кадре'); const h = document.querySelector('h1'); h.textContent = tr('ДУЭЛЬ'); h.setAttribute('aria-label', tr('Дуэль в кадре')); document.querySelector('.tag').textContent = tr('В КАДРЕ');
-  $('lang').lastChild.textContent = LANGS.find(l => l[0] === lang())[2]; $('lang').setAttribute('aria-label', `${tr('Язык')}: ${LANGS.find(l => l[0] === lang())[1]}`); heroKey = ''; $('suits').replaceChildren(); drawMenu(); drawBar();
+  $('lang').lastChild.textContent = LANGS.find(l => l[0] === lang())[2]; $('gear').setAttribute('aria-label', tr('Настройки')); $('lang').setAttribute('aria-label', `${tr('Язык')}: ${LANGS.find(l => l[0] === lang())[1]}`); heroKey = ''; $('suits').replaceChildren(); drawMenu(); drawBar();
 }
 function askLang(back = closeSheet) {
   sheet(el('h2', { textContent: 'Язык' }), el('div', { className: 'langs' }, ...LANGS.map(([k, name]) => { const b = el('button', { type: 'button', className: 'btn' + (k === lang() ? ' main' : ''), textContent: name, lang: k, onclick: () => { store.set('lang', k); setLang(k); applyLang(); back(); } }); b.setAttribute('aria-pressed', k === lang()); return b; })), row(btn('Назад', () => back())));
 }
 $('lang').onclick = () => askLang();
+function settings() {
+  const flip = (k, was, yes, no, fn) => { const b = btn(was ? yes : no, () => { store.set(k, was ? '1' : '0'); fn(!was); settings(); }, was ? 'main' : ''); b.setAttribute('aria-pressed', was); return b; };
+  sheet(el('h2', { textContent: 'Настройки' }), el('div', { className: 'langs' }, flip('mute', !mute, 'Звук включён', 'Звук выключен', v => { mute = !v; play('clap', .6); }),
+    ...(canFeel() ? [flip('still', store.get('still') !== '1', 'Вибрация включена', 'Вибрация выключена', v => { setFeel(v); feel('heavy'); })] : []), btn('Язык', () => askLang(settings))), row(btn('Назад', closeSheet)));
+}
+$('gear').onclick = settings;
 function choose(fn) { if (match?.meReady) return; fn(); drawMenu(); }
 function drawBar() {
   const p = el('p', { textContent: note, className: warn ? 'warn' : '' });
@@ -335,9 +347,9 @@ let token = 0;
 function showCode() {
   const url = (location.protocol === 'https:' ? location.origin + location.pathname : 'https://vladm7404-beep.github.io/duel-web/') + '?c=' + net.code; // из приложения зовём на сайт
   const share = btn('Отправить ссылку', async () => {
-    try { if (navigator.share) await navigator.share({ title: tr('Дуэль в кадре'), text: trf('Заходи в бой, код {0}', net.code), url }); else { await navigator.clipboard.writeText(url); share.textContent = tr('Ссылка скопирована'); } } catch { /* передумал */ }
+    try { if (canShare()) await shareIt({ title: tr('Дуэль в кадре'), text: trf('Заходи в бой, код {0}', net.code), url }); else { await navigator.clipboard.writeText(url); share.textContent = tr('Ссылка скопирована'); } } catch { /* передумал */ }
   }, 'main');
-  sheet(el('h2', { textContent: 'Ждём соперника', className: 'wait' }), el('p', { textContent: 'Второй игрок открывает эту же страницу, нажимает «Войти по коду» и вводит:' }), el('div', { className: 'code', textContent: net.code }), el('p', { textContent: 'Не сворачивайте страницу, пока он не войдёт.' }), row(share, btn('Отмена', () => leave(''))));
+  sheet(el('h2', { textContent: 'Ждём соперника', className: 'wait' }), el('p', { textContent: 'Второй игрок открывает игру, нажимает «Войти по коду» и вводит:' }), el('div', { className: 'code', textContent: net.code }), el('p', { textContent: 'Не сворачивайте игру, пока он не войдёт.' }), row(share, btn('Отмена', () => leave(''))));
 }
 function askCode(v = '') {
   const i = el('input', { inputMode: 'numeric', maxLength: 5, placeholder: '00000', value: v, autocomplete: 'off' }); i.setAttribute('aria-label', tr('Код боя'));
@@ -359,7 +371,7 @@ function safety(then) {
 const hud = $('hud'), g = hud.getContext('2d');
 const RED = '#e0301e', WHITE = '#f7f6f2', DIM = '#d2d0c8', COND = '"Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif', SANS = '-apple-system,system-ui,Roboto,sans-serif';
 let gun = null, run = 0, trigger = null, aim = false, locked = false;
-let shots = 0, hits = 0, shotAt = -1e6, hitAt = -1e6, hurtAt = -1e6, lastBeep = -1, sparks = [], wake = null;
+let shots = 0, hits = 0, shotAt = -1e6, hitAt = -1e6, hurtAt = -1e6, lastBeep = -1, sparks = [];
 let CW = 0, CH = 0, u = 1, safe = [0, 0, 0, 0], zones = [];
 const playing = () => !$('arena').hidden;
 const canShoot = () => playing() && haunt?.state !== 'over' && (!match || (match.state === 'fight' && match.hp > 0));
@@ -370,7 +382,7 @@ function openArena() {
   slot = 0; weapon = main; gun = kit[0].gun; drawnAt = -1e6; trigger = null; aim = false; shotAt = hitAt = hurtAt = -1e6; sparks = []; eye.body = null; eye.step = 0;
   cam.style.transform = '';
   $('over').hidden = true; $('arena').hidden = false; cam.play().catch(() => {}); size();
-  navigator.wakeLock?.request('screen').then(l => wake = l).catch(() => {});
+  awake(true);
   cancelAnimationFrame(run); run = requestAnimationFrame(loop);
 }
 /** Смена оружия в бою. Патроны в каждом стволе свои. */
@@ -381,7 +393,7 @@ function swap(i) {
 function zoom(on) { aim = on; cam.style.transform = on ? `scale(${weapon.zoom})` : ''; }
 const mult = () => aim ? weapon.zoom : 1;
 function refill() { for (const k of kit) k.gun.refill(); }
-function closeArena() { if (!playing()) return; cancelAnimationFrame(run); $('arena').hidden = true; trigger = null; wake?.release().catch(() => {}); wake = null; }
+function closeArena() { if (!playing()) return; cancelAnimationFrame(run); $('arena').hidden = true; trigger = null; awake(false); }
 function size() {
   const d = Math.min(devicePixelRatio || 1, 2); CW = innerWidth; CH = innerHeight; hud.width = CW * d; hud.height = CH * d; g.setTransform(d, 0, 0, d, 0, 0);
   u = Math.min(CW, CH) / 360; const s = getComputedStyle($('safe')); safe = [s.paddingTop, s.paddingRight, s.paddingBottom, s.paddingLeft].map(parseFloat);
@@ -409,7 +421,7 @@ function pxPerUnit() { const vw = cam.videoWidth || 1280, vh = cam.videoHeight |
 
 function fire(now, b) {
   if (weapon === KNIFE) return slash(now);
-  shotAt = now; shots++; play(weapon.cal.sound, .9, .97 + Math.random() * .06); if (weapon.rack) { const w = weapon; setTimeout(() => { if (weapon === w && playing()) play(w.rack, .7); }, 280); }
+  shotAt = now; shots++; feel(recoil(weapon)); play(weapon.cal.sound, .9, .97 + Math.random() * .06); if (weapon.rack) { const w = weapon; setTimeout(() => { if (weapon === w && playing()) play(w.rack, .7); }, 280); }
   const cone = weapon.hip && !aim ? weapon.hip : gun.spread / mult(), shot = Array.from({ length: weapon.pellets }, () => { const a = Math.random() * 6.283, r = Math.sqrt(Math.random()) * cone; return [Math.cos(a) * r, Math.sin(a) * r]; });
   if (haunt) { const k = pxPerUnit(); return hauntFire(now, shot.map(([x, y]) => [x * k, y * k])); }
   const parts = {}; if (b) for (const [x, y] of shot) { const z = b.hit(x, y); if (z) parts[z] = (parts[z] || 0) + 1; }
@@ -558,6 +570,6 @@ const first = () => { if (invite) { history.replaceState(null, '', location.path
 if (store.get('safe')) first(); else safety(first);
 loadModel().catch(e => console.warn('model', e));
 // Для автотестов: только чтение.
-const mazeApi = { $, el, tr, trf, btn, play, store, art, sheet, closeSheet, wake: wakeAudio, leave: t => leave(t), kit: () => [main, side, KNIFE], skin: () => skin, suit: () => suit };
+const mazeApi = { $, el, tr, trf, btn, play, feel, recoil, awake, store, art, sheet, closeSheet, wake: wakeAudio, leave: t => leave(t), kit: () => [main, side, KNIFE], skin: () => skin, suit: () => suit };
 wireMaze($('mazecv'));
 window.duel = { get maze() { return mazeInfo(); }, get run() { return mazeRun(); }, get info() { return { note, sounds: Object.keys(audio.buf).length, playing: playing(), locked, slot, held: weapon.id, ammo: gun?.ammo, aim, shots, hits, step: eye.step, ms: eye.ms, scale: eye.body?.scale, model: !!eye.model, code: net.code, enemySuit: enemy.suit, haunt: haunt && { wave: haunt.wave, state: haunt.state, hp: haunt.hp, kills: haunt.kills, heads, acc: accuracy(), left: haunt.left, tilt: tilt.on, near: haunt.list.filter(z => !z.dead).map(z => ({ id: z.id, d: z.d, el: z.el, off: wrap(z.az - heading(sight())) })) }, match: match && { state: match.state, hp: match.hp, enemyHp: match.enemyHp, my: match.my, enemy: match.enemy, round: match.round } }; } };
