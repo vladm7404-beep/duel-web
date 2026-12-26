@@ -19,7 +19,7 @@ const art = (kind, w, s) => `art/${kind}_${w.id}${s ? '_' + s : ''}.webp`;
 
 // ---------- звук ----------
 const audio = { ctx: null, buf: {} };
-const SOUNDS = [...new Set(WEAPONS.map(w => w.cal.sound)), 'mag_out', 'mag_in', 'empty', 'hit', 'hurt', 'beep', 'go', 'win', 'lose', 'g1', 'g2', 'g3', 'bite', 'gdie', 'heal', 'pump', 'bolt', 'swap', 'swing', 'clap', 'chop', 'hek1', 'hek2', 'hek3', 'hek4'];
+const SOUNDS = [...new Set(WEAPONS.map(w => w.cal.sound)), 'mag_out', 'mag_in', 'empty', 'hit', 'hurt', 'beep', 'go', 'win', 'lose', 'g1', 'g2', 'g3', 'bite', 'gdie', 'heal', 'pump', 'bolt', 'swap', 'swing', 'clap', 'chop', 'hak1', 'hak2', 'hak3', 'hak4'];
 function wakeAudio() {
   if (!audio.ctx) {
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
@@ -197,8 +197,8 @@ function strike(now, v, damage, head) {
   if (head) heads++; const r = haunt.hit(v.z, damage); hitAt = now; dealt = damage; play(r === 'kill' ? 'gdie' : 'hit', r === 'kill' ? .9 : .6); burst(now, r === 'kill' ? 34 : 7, `rgb(${v.k.glow})`); return r;
 }
 let lastHek = 0;
-/** Выдох «хэк» на замахе: четыре варианта, один и тот же два раза подряд не звучит. */
-function grunt() { let i; do i = 1 + Math.floor(Math.random() * 4); while (i === lastHek); lastHek = i; play('hek' + i, .7, .95 + Math.random() * .1); }
+/** Выдох «хэк» на замахе: голос автора игры, четыре варианта, один и тот же два раза подряд не звучит. */
+function grunt() { let i; do i = 1 + Math.floor(Math.random() * 4); while (i === lastHek); lastHek = i; play('hak' + i, .8, .95 + Math.random() * .1); }
 /** Взмах «Дублем»: бьёт одного, ближайшего призрака рядом с прицелом. */
 function slash(now) {
   shotAt = now; swings++; play('swing', .75, .93 + Math.random() * .14); grunt(); let any = false;
