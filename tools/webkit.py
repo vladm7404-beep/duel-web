@@ -1,0 +1,17 @@
+"""Дымовая проверка на движке Safari: страница, меню и модель распознавания загружаются без ошибок."""
+import functools, http.server, os, threading, time
+from playwright.sync_api import sync_playwright
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+class H(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+H.extensions_map = {**H.extensions_map, '.mjs': 'text/javascript', '.wasm': 'application/wasm'}
+s = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=ROOT)); threading.Thread(target=s.serve_forever, daemon=True).start()
+with sync_playwright() as pw:
+    b = pw.webkit.launch(); c = b.new_context(**pw.devices['iPhone 15 Pro']); p = c.new_page(); errs = []
+    p.on('pageerror', lambda e: errs.append(str(e))); p.goto(f'http://127.0.0.1:{s.server_port}/'); p.get_by_text('Понятно, к оружию').click(); p.get_by_role('button', name='Робот').click(); p.wait_for_timeout(500); os.makedirs(ROOT + '/shots', exist_ok=True); p.screenshot(path=ROOT + '/shots/18-webkit.png')
+    t = time.time()
+    while time.time() - t < 90 and not p.evaluate('duel.info.model'): p.wait_for_timeout(500)
+    print('модель в WebKit:', p.evaluate('duel.info.model'), f'{time.time() - t:.1f} с', 'ошибки:', errs)
+    # Прямой вызов модели на кадре с человеком.
+    r = p.evaluate("""async () => { const v = await import('./vendor/vision_bundle.mjs'), f = await v.FilesetResolver.forVisionTasks('./vendor/wasm'); const m = await v.PoseLandmarker.createFromOptions(f, { baseOptions: { modelAssetPath: './vendor/pose.task', delegate: 'CPU' }, runningMode: 'IMAGE' }); const i = new Image(); i.src = 'tools/data/person.jpg'; await i.decode(); return m.detect(i).landmarks.length; }""")
+    print('людей на кадре:', r); assert r == 1 and not errs, errs

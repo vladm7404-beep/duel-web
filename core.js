@@ -1,0 +1,166 @@
+// Правила боя. Перенесены из Android-версии без изменений: урон задаёт ТОЛЬКО калибр.
+export const CALIBERS = {
+  c57: { label: '5,7×28', damage: 9, sound: 'shot_57' },
+  c9: { label: '9×19', damage: 10, sound: 'shot_9' },
+  c545: { label: '5,45×39', damage: 12, sound: 'shot_545' },
+  c556: { label: '5,56×45', damage: 13, sound: 'shot_556' },
+  c45: { label: '.45 ACP', damage: 14, sound: 'shot_45' },
+  c762: { label: '7,62×39', damage: 16, sound: 'shot_762' },
+  c762n: { label: '7,62×51', damage: 20, sound: 'shot_762n' },
+  c50: { label: '.50 AE', damage: 34, sound: 'shot_50' },
+};
+export const CLASSES = [['pistol', 'Пистолеты'], ['smg', 'Пистолеты-пулемёты'], ['rifle', 'Штурмовые винтовки']];
+
+// Спрайт: x, y, ширина, высота, дуло x, дуло y. Доли высоты кадра от центра.
+const W = (id, name, cls, cal, mag, rpm, auto, reload, spread, bloom, sprite) =>
+  ({ id, name, cls, cal: CALIBERS[cal], mag, rpm, auto, reload, spread, bloom, sprite });
+export const WEAPONS = [
+  W('p1', 'Вальд-9', 'pistol', 'c9', 17, 420, false, 1500, .004, .010, [0.0324, 0.044, 0.4873, 0.456, 0.1925, 0.0789]),
+  W('p2', 'Командор', 'pistol', 'c45', 8, 330, false, 1400, .004, .013, [0.0324, 0.0428, 0.4873, 0.4572, 0.1847, 0.0745]),
+  W('p3', 'Игла', 'pistol', 'c57', 20, 460, false, 1600, .003, .008, [0.0324, 0.0255, 0.4838, 0.4745, 0.1741, 0.0623]),
+  W('p4', 'Титан', 'pistol', 'c50', 7, 160, false, 2000, .004, .026, [0.0208, -0.0046, 0.5069, 0.5046, 0.1694, 0.0423]),
+  W('s1', 'Оса', 'smg', 'c9', 30, 800, true, 2100, .008, .0045, [-0.103, -0.0116, 0.8044, 0.5116, 0.1294, 0.0331]),
+  W('s2', 'Кирпич', 'smg', 'c9', 32, 650, true, 1900, .009, .0040, [-0.0556, -0.0081, 0.6678, 0.5081, 0.1557, 0.0617]),
+  W('s3', 'Молот', 'smg', 'c45', 25, 600, true, 2200, .009, .0055, [-0.0602, -0.0208, 0.787, 0.5208, 0.1366, 0.0433]),
+  W('s4', 'Рой', 'smg', 'c57', 50, 900, true, 2900, .010, .0040, [-0.0174, -0.0127, 0.6227, 0.5127, 0.1467, 0.0566]),
+  W('r1', 'Север', 'rifle', 'c545', 30, 650, true, 2300, .005, .0060, [-0.11, -0.0312, 0.7593, 0.5312, 0.0984, 0.0222]),
+  W('r2', 'Рейнджер', 'rifle', 'c556', 30, 750, true, 2400, .005, .0065, [-0.1262, -0.0278, 0.9259, 0.5278, 0.1025, 0.0146]),
+  W('r3', 'Степь', 'rifle', 'c762', 30, 600, true, 2500, .006, .0080, [-0.11, -0.0312, 0.6759, 0.5312, 0.0984, 0.0222]),
+  W('r4', 'Таран', 'rifle', 'c762n', 20, 500, true, 2800, .004, .0110, [-0.0995, -0.0694, 0.8438, 0.5694, 0.0974, 0.0108]),
+];
+export const weaponById = id => WEAPONS.find(w => w.id === id);
+
+// Скины меняют только вид.
+export const SKINS = [['', 'Обычный'], ['gold', 'Золото'], ['tiger', 'Тигр']];
+export const SUITS = [['', 'Без костюма'], ['trooper', 'Штурмовик'], ['robot', 'Робот'], ['demon', 'Демон']];
+
+/** Ствол в руках: патроны, темп, перезарядка, разброс. */
+export class Gun {
+  constructor(w) { this.w = w; this.refill(); this.next = 0; this.last = -1; }
+  refill() { this.ammo = this.w.mag; this.reloadAt = -1; this.bloom = 0; this.was = true; }
+  get reloading() { return this.reloadAt >= 0; }
+  get spread() { return this.w.spread + this.bloom; }
+  progress(now) { return this.reloading ? Math.min(1, (now - this.reloadAt) / this.w.reload) : 0; }
+  reload(now) {
+    if (this.reloading || this.ammo === this.w.mag) return false;
+    this.reloadAt = now; return true;
+  }
+  tick(now, pressed) {
+    const dt = this.last < 0 ? 0 : now - this.last; this.last = now;
+    this.bloom = Math.max(0, this.bloom - .06 * dt / 1000);
+    const fresh = pressed && !this.was; this.was = pressed;
+    if (this.reloading) {
+      if (now - this.reloadAt < this.w.reload) return '';
+      this.reloadAt = -1; this.ammo = this.w.mag; return 'loaded';
+    }
+    if (!(this.w.auto ? pressed : fresh) || now < this.next) return '';
+    if (!this.ammo) return fresh ? 'dry' : '';
+    this.ammo--;
+    this.bloom = Math.min(.055, this.bloom + this.w.bloom);
+    const step = 60000 / this.w.rpm;
+    this.next = (now - this.next < step ? this.next : now) + step;
+    return 'shot';
+  }
+}
+
+const NOSE = 0, LE = 7, RE = 8, LS = 11, RS = 12, LH = 23, RH = 24;
+const LIMBS = [[11, 13], [13, 15], [12, 14], [14, 16], [23, 25], [25, 27], [24, 26], [26, 28]];
+const MIN = .5;
+/** Силуэт из 33 точек {x,y,c}: доли высоты кадра от его центра. Прицел в точке (0,0). */
+export class Body {
+  static STALE = 350;
+  static from(j, at) {
+    if (!j || j.length < 33 || j[LS].c < MIN || j[RS].c < MIN) return null;
+    const b = new Body(j, at); return b.scale < .015 ? null : b;
+  }
+  constructor(j, at) {
+    this.j = j; this.at = at;
+    const sh = Math.hypot(j[LS].x - j[RS].x, j[LS].y - j[RS].y);
+    const torso = Math.hypot(j[LS].x + j[RS].x - j[LH].x - j[RH].x, j[LS].y + j[RS].y - j[LH].y - j[RH].y) / 2;
+    this.scale = Math.max(sh, torso * .7);
+    this.head = { x: (j[NOSE].x + j[LE].x + j[RE].x) / 3, y: (j[NOSE].y + j[LE].y + j[RE].y) / 3, r: this.scale * .36 };
+  }
+  near(px, py, a, b, r) {
+    const p = this.j[a], q = this.j[b];
+    if (p.c < MIN || q.c < MIN) return false;
+    const dx = q.x - p.x, dy = q.y - p.y, l = dx * dx + dy * dy;
+    const t = l ? Math.min(1, Math.max(0, ((px - p.x) * dx + (py - p.y) * dy) / l)) : 0;
+    return Math.hypot(px - p.x - dx * t, py - p.y - dy * t) <= r;
+  }
+  hit(px, py) {
+    const { head, j, scale } = this;
+    if (Math.hypot(px - head.x, py - head.y) <= head.r) return true;
+    const q = [LS, RS, RH, LH]; let inside = false;
+    for (let i = 0, k = 3; i < 4; k = i++) {
+      const a = j[q[i]], b = j[q[k]];
+      if ((a.y > py) !== (b.y > py) && px < (b.x - a.x) * (py - a.y) / (b.y - a.y) + a.x) inside = !inside;
+    }
+    if (inside) return true;
+    const t = scale * .22;
+    if ([[LS, RS], [LH, RH], [LS, LH], [RS, RH]].some(([a, b]) => this.near(px, py, a, b, t))) return true;
+    return LIMBS.some(([a, b]) => this.near(px, py, a, b, scale * .16));
+  }
+}
+
+export const HP = 100, WINS = 3, ROUND_MS = 120000;
+/**
+ * Матч 1 на 1. Стрелок решает, попал ли он; здоровье каждый считает себе сам по калибру;
+ * раундами командует тот, кто создал бой, поэтому счёт не расходится.
+ */
+export class Match {
+  constructor(host, send, on) {
+    this.host = host; this.send = send; this.on = on; this.state = 'pick';
+    this.round = 0; this.hp = this.enemyHp = HP; this.my = this.enemy = 0;
+    this.meReady = this.enemyReady = false; this.ends = 0; this.result = 'draw';
+  }
+  left(now) { return Math.max(0, this.ends - now); }
+  again() { if (this.state === 'over') { this.state = 'pick'; this.round = 0; this.hp = this.enemyHp = HP; } }
+  ready(now) {
+    this.again();
+    if (this.state !== 'pick' || this.meReady) return;
+    this.meReady = true; this.send('R'); this.#maybe(now);
+  }
+  hitEnemy(w) { if (this.state === 'fight' && this.hp > 0) this.send(`T|${this.round}|${w.id}`); }
+  tick(now) {
+    if (this.state === 'count' && now >= this.ends) { this.state = 'fight'; this.ends = now + ROUND_MS; this.on('fight'); }
+    else if (this.host && this.state === 'fight' && now >= this.ends) this.#finish(this.hp > this.enemyHp ? 1 : this.hp < this.enemyHp ? 2 : 0, now);
+    else if (this.host && this.state === 'pause' && now >= this.ends) this.#start(now);
+  }
+  receive(msg, now) {
+    const p = String(msg).slice(0, 64).split('|'), n = i => /^\d{1,4}$/.test(p[i] ?? '') ? +p[i] : -1;
+    if (p[0] === 'R') { this.enemyReady = true; this.#maybe(now); }
+    else if (p[0] === 'S') { if (!this.host && n(1) > 0) this.#count(n(1), now); }
+    else if (p[0] === 'T') {
+      const w = weaponById(p[2]);
+      if (!w || this.state !== 'fight' || n(1) !== this.round || this.hp <= 0) return;
+      this.hp = Math.max(0, this.hp - w.cal.damage);
+      this.send(`P|${this.round}|${this.hp}`); this.on('hurt');
+      if (!this.hp && this.host) this.#finish(2, now);
+    } else if (p[0] === 'P') {
+      if (n(1) !== this.round || this.state !== 'fight' || n(2) < 0) return;
+      this.enemyHp = Math.min(HP, n(2)); this.on('hit');
+      if (this.host && !this.enemyHp) this.#finish(1, now);
+    } else if (p[0] === 'E') {
+      if (!this.host && n(1) === this.round && (this.state === 'fight' || this.state === 'count')) this.#end(n(2), n(3), n(4), now);
+    }
+  }
+  #maybe(now) { if (this.host && this.state === 'pick' && this.meReady && this.enemyReady) { this.round = 0; this.my = this.enemy = 0; this.#start(now); } }
+  #start(now) { this.send(`S|${this.round + 1}`); this.#count(this.round + 1, now); }
+  #count(n, now) {
+    if (n === 1) this.my = this.enemy = 0;
+    this.round = n; this.hp = this.enemyHp = HP; this.state = 'count';
+    this.ends = now + (n === 1 ? 10000 : 7000); this.on('count');
+  }
+  #finish(win, now) {
+    const h = this.my + (win === 1), g = this.enemy + (win === 2);
+    this.send(`E|${this.round}|${win}|${h}|${g}`); this.#end(win, h, g, now);
+  }
+  #end(win, h, g, now) {
+    if (h < 0 || g < 0 || h > WINS || g > WINS) return;
+    [this.my, this.enemy] = this.host ? [h, g] : [g, h];
+    this.result = win === 0 ? 'draw' : (win === 1) === this.host ? 'won' : 'lost';
+    if (this.my >= WINS || this.enemy >= WINS) {
+      this.state = 'over'; this.meReady = this.enemyReady = false; this.on('over');
+    } else { this.state = 'pause'; this.ends = now + 4000; this.on('pause'); }
+  }
+}

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Дуэль в кадре</title>
+<meta name="description" content="Перестрелка вдвоём через камеру телефона">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Дуэль">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#d9d7d0">
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="menu">
+  <h1>Дуэль <b>в кадре</b></h1>
+  <section class="stage" aria-live="polite">
+    <div class="name"><strong id="gname"></strong> <span id="gcal"></span></div>
+    <img id="gimg" alt="">
+    <dl id="stats"></dl>
+  </section>
+  <section class="pick">
+    <div id="tabs" class="tabs"></div>
+    <div id="cards" class="cards"></div>
+    <h2>Скин оружия</h2>
+    <div id="skins" class="chips"></div>
+    <h2>Костюм <small>его увидит соперник</small></h2>
+    <div id="suits" class="suits"></div>
+  </section>
+  <footer id="bar"></footer>
+</main>
+
+<div id="sheet" class="sheet" hidden></div>
+
+<div id="arena" hidden>
+  <video id="cam" playsinline muted autoplay></video>
+  <canvas id="hud"></canvas>
+  <div id="over" hidden></div>
+</div>
+<div id="safe"></div>
+<script src="vendor/peerjs.min.js"></script>
+<script type="module" src="game.js"></script>
+</body>
+</html>
