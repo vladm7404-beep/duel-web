@@ -1,6 +1,6 @@
 import { WEAPONS, CLASSES, SKINS, SUITS, HP, ROUND_MS, weaponById, Gun, Body, Match } from './core.js';
 import { drawSuit, mannequin } from './suits.js';
-import { Horde, ZOMBIES, touches, axes, axesDrag, heading, project, wrap } from './horde.js';
+import { Haunt, GHOSTS, REACH, touches, axes, axesDrag, heading, local, project, wrap } from './ghosts.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
@@ -10,12 +10,12 @@ const known = (list, v) => list.some(([k]) => k === v) ? v : '';
 let weapon = weaponById(store.get('weapon')) || WEAPONS[0];
 let skin = known(SKINS, store.get('skin') || ''), suit = known(SUITS, store.get('suit') || '');
 let tab = weapon.cls, note = '', warn = false;
-let horde = null, match = null, enemy = { suit: '' };
+let haunt = null, match = null, enemy = { suit: '' };
 const art = (kind, w, s) => `art/${kind}_${w.id}${s ? '_' + s : ''}.webp`;
 
 // ---------- звук ----------
 const audio = { ctx: null, buf: {} };
-const SOUNDS = [...new Set(WEAPONS.map(w => w.cal.sound)), 'mag_out', 'mag_in', 'empty', 'hit', 'hurt', 'beep', 'go', 'win', 'lose', 'z1', 'z2', 'z3', 'bite', 'zdie', 'heal'];
+const SOUNDS = [...new Set(WEAPONS.map(w => w.cal.sound)), 'mag_out', 'mag_in', 'empty', 'hit', 'hurt', 'beep', 'go', 'win', 'lose', 'g1', 'g2', 'g3', 'bite', 'gdie', 'heal'];
 function wakeAudio() {
   if (!audio.ctx) {
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
@@ -121,7 +121,7 @@ function join(code) {
 }
 function leave(text) {
   if (match || net.conn) send('B');
-  const c = net.conn; net.conn = null; match = horde = null; enemy.suit = '';
+  const c = net.conn; net.conn = null; match = haunt = null; enemy.suit = '';
   const p = net.peer; net.peer = null; setTimeout(() => { try { c?.close(); } catch { /* уже закрыто */ } p?.destroy(); }, 200);
   closeArena(); closeCamera(); closeSheet(); say(text || '', !!text);
 }
@@ -144,85 +144,87 @@ addEventListener('deviceorientation', e => { if (e.alpha === null || e.beta === 
 function askMotion() { try { return window.DeviceOrientationEvent?.requestPermission?.().catch(() => 'denied'); } catch { return null; } }
 function sight() { return tilt.on ? axes(...tilt.a, screen.orientation?.angle ?? window.orientation ?? 0) : axesDrag(tilt.yaw, tilt.pitch); }
 
-// ---------- зомби ----------
-const zart = {};
-function loadZombies() {
-  for (const [k, z] of Object.entries(ZOMBIES)) if (!zart[k]) {
-    const im = new Image(); zart[k] = { im, red: null }; im.onload = () => {
-      const c = el('canvas', { width: im.width, height: im.height }), x = c.getContext('2d'); x.drawImage(im, 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(255,70,40,.55)'; x.fillRect(0, 0, c.width, c.height); zart[k].red = c;
-    }; im.src = `art/z_${k}.webp`;
+// ---------- призраки ----------
+const gart = {};
+function loadGhosts() {
+  for (const k of Object.keys(GHOSTS)) if (!gart[k]) {
+    const im = new Image(); gart[k] = { im, flash: null }; im.onload = () => {
+      const c = el('canvas', { width: im.width, height: im.height }), x = c.getContext('2d'); x.drawImage(im, 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(255,255,255,.75)'; x.fillRect(0, 0, c.width, c.height); gart[k].flash = c;
+    }; im.src = `art/g_${k}.webp`;
   }
 }
-function survive() { horde = new Horde(); if (!tilt.on) tilt.yaw = tilt.pitch = 0; closeSheet(); openArena(); lastTick = performance.now(); }
-let lastTick = 0, view = null, seen = [];
+function survive() { haunt = new Haunt(); shots = hits = heads = 0; if (!tilt.on) tilt.yaw = tilt.pitch = 0; closeSheet(); openArena(); lastTick = performance.now(); }
+let lastTick = 0, view = null, seen = [], heads = 0;
+const accuracy = () => shots ? Math.round(hits / shots * 100) : 0;
 /** Фокус камеры в пикселях экрана: у главной камеры iPhone при видео около 62° по длинной стороне. */
 function focal() { const w = cam.videoWidth || 1280, h = cam.videoHeight || 720; return pxPerUnit() * Math.max(w, h) / Math.min(w, h) / 2 / Math.tan(31 * Math.PI / 180); }
-function hordeTick(now) {
-  view = sight(); const dt = now - lastTick; lastTick = now; const h = heading(view), F = focal();
-  for (const { e, z } of horde.tick(dt, h)) {
-    if (e === 'wave') play('go'); else if (e === 'spawn') play(ZOMBIES[z.kind].growl, .5, .92 + Math.random() * .16, Math.sin(wrap(z.az - h)));
-    else if (e === 'bite') { hurtAt = now; play('bite', 1, 1, Math.sin(wrap(z.az - h))); }
-    else if (e === 'clear') play('win', .6); else if (e === 'over') hordeOver();
+function hauntTick(now) {
+  view = sight(); const dt = now - lastTick; lastTick = now; const h = heading(view), F = focal(), pan = z => Math.sin(wrap(z.az - h));
+  for (const { e, z } of haunt.tick(dt, h)) {
+    if (e === 'wave') play('go'); else if (e === 'spawn') play(GHOSTS[z.kind].cry, .55, .92 + Math.random() * .16, pan(z));
+    else if (e === 'bite') { hurtAt = now; play('bite'); play(GHOSTS[z.kind].cry, .5, 1.2, pan(z)); }
+    else if (e === 'clear') play('win', .6); else if (e === 'over') hauntOver();
   }
-  // Проекция всех зомби на экран, дальние первыми.
-  seen = horde.list.map(z => {
-    const k = ZOMBIES[z.kind], p = project(view, z.az, z.d, -1.5 + k.tall / 2); if (!p) return null;
-    return { z, k, x: CW / 2 + p.x * F, y: CH / 2 + p.y * F, s: F * k.tall / p.z, roll: p.roll };
-  }).filter(Boolean).sort((a, b) => b.z.d - a.z.d);
-  const o = target(0, 0); locked = !!o; if (Math.random() < dt / 5200) { const q = seen.filter(v => !v.z.dead); if (q.length) { const v = q[Math.floor(Math.random() * q.length)]; play(v.k.growl, .28, .9 + Math.random() * .2, Math.sin(wrap(v.z.az - h))); } }
+  seen = haunt.list.map(z => { const k = GHOSTS[z.kind], p = project(view, z.az, z.el, z.d); return p && { z, k, x: CW / 2 + p.x * F, y: CH / 2 + p.y * F, s: F * k.tall / p.z, roll: p.roll }; }).filter(Boolean).sort((a, b) => b.z.d - a.z.d);
+  locked = !!target(0, 0);
 }
-/** Ближайший зомби или аптечка под точкой экрана (сдвиг от прицела в пикселях). */
+/** Ближайший призрак под точкой экрана (сдвиг от прицела в пикселях). */
 function target(dx, dy) {
   for (let i = seen.length - 1; i >= 0; i--) {
-    const v = seen[i]; if (v.z.dead) continue; const X = CW / 2 + dx - v.x, Y = CH / 2 + dy - v.y, c = Math.cos(v.roll), s = Math.sin(v.roll);
-    if (touches(v.z.kind, (X * c + Y * s) / v.s, .5 - (-X * s + Y * c) / v.s)) return v;
+    const v = seen[i]; if (v.z.dead) continue; const X = CW / 2 + dx - v.x, Y = CH / 2 + dy - v.y, c = Math.cos(v.roll), s = Math.sin(v.roll), part = touches((X * c + Y * s) / v.s, (X * s - Y * c) / v.s);
+    if (part) return { v, part };
   }
   return null;
 }
-const kitAt = k => { const p = project(view, k.az, k.d, -.75 + .06 * Math.sin(horde.t / 300)); return p && { x: CW / 2 + p.x * focal(), y: CH / 2 + p.y * focal(), r: Math.max(16 * u, focal() * .2 / p.z), roll: p.roll }; };
-function hordeFire(now, dx, dy) {
-  for (const k of horde.kits) { const p = kitAt(k); if (p && Math.hypot(CW / 2 + dx - p.x, CH / 2 + dy - p.y) < p.r * 1.3) { horde.take(k); play('heal'); return; } }
-  const v = target(dx, dy); if (!v) return;
-  const r = horde.hit(v.z, weapon.cal.damage); hitAt = now; play(r === 'kill' ? 'zdie' : 'hit', r === 'kill' ? .9 : .6); burst(now, r === 'kill' ? 26 : 7, '#9fce5a');
+const kitAt = k => { const p = project(view, k.az, k.el + .015 * Math.sin(haunt.t / 300), k.d); return p && { x: CW / 2 + p.x * focal(), y: CH / 2 + p.y * focal(), r: Math.max(16 * u, focal() * .2 / p.z), roll: p.roll }; };
+function hauntFire(now, dx, dy) {
+  for (const k of haunt.kits) { const p = kitAt(k); if (p && Math.hypot(CW / 2 + dx - p.x, CH / 2 + dy - p.y) < p.r * 1.3) { haunt.take(k); hits++; play('heal'); return; } }
+  const t = target(dx, dy); if (!t) return;
+  hits++; if (t.part === 'head') heads++; const r = haunt.hit(t.v.z, weapon.cal.damage); hitAt = now; play(r === 'kill' ? 'gdie' : 'hit', r === 'kill' ? .9 : .6); burst(now, r === 'kill' ? 34 : 7, `rgb(${t.v.k.glow})`);
 }
-function hordeOver() {
-  trigger = null; play('lose'); const best = Math.max(+store.get('best') || 0, horde.wave), record = horde.wave > (+store.get('best') || 0); store.set('best', best);
-  $('over').replaceChildren(el('h2', { textContent: `Волна ${horde.wave}` }), el('p', { textContent: `Убито зомби: ${horde.kills}. ${record ? 'Это новый рекорд.' : `Рекорд: волна ${best}.`}` }), btn('Ещё раз', survive, 'main'), btn('Выйти', () => leave('')));
+function hauntOver() {
+  trigger = null; play('lose'); const was = +store.get('ghosts') || 0, record = haunt.wave > was; if (record) store.set('ghosts', haunt.wave);
+  $('over').replaceChildren(el('h2', { textContent: `Волна ${haunt.wave}` }), el('p', { textContent: record ? 'Это новый рекорд.' : `Рекорд: волна ${was}.` }), el('p', { textContent: `Призраков ${haunt.kills}, точность ${accuracy()}%, в голову ${heads}` }), btn('Ещё раз', survive, 'main'), btn('Выйти', () => leave('')));
   $('over').hidden = false;
 }
-function drawZombie(v, now) {
-  const { z, k, x, y, s, roll } = v, a = zart[z.kind], [fw, fh, top, w, h] = k.art; if (!a?.im.complete || !a.im.naturalWidth) return;
-  const t = horde.t, die = z.dead ? Math.min(1, (t - z.dead) / 700) : 0, hurt = !z.dead && t - z.hurt < 110, lunge = z.lunge && t - z.lunge < 300 ? Math.sin((t - z.lunge) / 300 * Math.PI) : 0;
-  g.save(); g.translate(x, y); g.rotate(roll); g.translate(0, s / 2);
-  g.globalAlpha = .38 * (1 - die) * Math.min(1, (t - z.born) / 500); g.fillStyle = '#000'; g.beginPath(); g.ellipse(0, 0, s * .24 * k.wide, s * .045, 0, 0, 7); g.fill();
-  g.globalAlpha = Math.min(1, (t - z.born) / 500) * (1 - die ** 3); if (die) { g.rotate(die * die * 1.35 * (z.id % 2 ? 1 : -1)); g.translate(0, die * s * .1); }
-  const m = 1 + lunge * .22; g.scale(m, m); g.drawImage(hurt && a.red ? a.red : a.im, Math.floor(z.step) % 8 * fw, 0, fw, fh, -w * s / 2, -top * s, w * s, h * s);
-  if (!z.dead && z.hp < k.hp) { const bw = s * .3, by = -top * s - Math.max(8 * u, s * .05), bh = Math.max(3 * u, s * .014); g.globalAlpha = 1; g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(-bw / 2, by, bw, bh); g.fillStyle = RED; g.fillRect(-bw / 2, by, bw * z.hp / k.hp, bh); }
+function drawGhost(v) {
+  const { z, k, x, y, s, roll } = v, a = gart[z.kind], [fw, fh, top, w, h] = k.art; if (!a?.im.complete || !a.im.naturalWidth) return;
+  const t = haunt.t, age = t - z.born, die = z.dead ? Math.min(1, (t - z.dead) / 650) : 0, show = Math.min(1, age / 650), strike = z.d <= REACH && !z.dead ? 1 + .12 * Math.sin(Math.min(1, 1 - (z.bite - t) / 900) * Math.PI / 2) : 1;
+  g.save(); g.translate(x, y); g.rotate(roll);
+  const glow = g.createRadialGradient(0, 0, s * .1, 0, 0, s * .85); glow.addColorStop(0, `rgba(${k.glow},${.34 * (1 - die)})`); glow.addColorStop(1, `rgba(${k.glow},0)`); g.globalAlpha = show; g.fillStyle = glow; g.fillRect(-s, -s, s * 2, s * 2);
+  if (age < 700) { g.globalAlpha = 1 - age / 700; g.strokeStyle = `rgb(${k.glow})`; g.lineWidth = Math.max(1.5 * u, s * .03); g.beginPath(); g.ellipse(0, 0, s * (.15 + .5 * age / 700), s * (.2 + .55 * age / 700), 0, 0, 7); g.stroke(); }
+  // Поражённый тает, вытягиваясь вверх.
+  g.globalAlpha = show * (.93 - .10 * Math.sin(t / 260 + z.phase)) * (1 - die); g.scale(strike * (1 + die * .35) * (.7 + .3 * show), strike * (1 + die * .9) * (.7 + .3 * show)); g.translate(0, -die * s * .18);
+  const f = Math.floor(t / 85 + z.phase * 10) % 10; g.drawImage(!z.dead && t - z.hurt < 80 && a.flash ? a.flash : a.im, f * fw, 0, fw, fh, -w * s / 2, -top * s, w * s, h * s);
+  if (!z.dead && z.hp < k.hp) { const bw = s * .34, by = -top * s - Math.max(8 * u, s * .06), bh = Math.max(3 * u, s * .018); g.globalAlpha = 1; g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(-bw / 2, by, bw, bh); g.fillStyle = RED; g.fillRect(-bw / 2, by, bw * z.hp / k.hp, bh); }
   g.restore();
 }
 function drawKit(k, now) {
-  const p = kitAt(k); if (!p) return; const r = p.r; g.save(); g.translate(p.x, p.y); g.rotate(p.roll); if (k.until - horde.t < 2500 && Math.floor(now / 160) % 2) g.globalAlpha = .35;
+  const p = kitAt(k); if (!p) return; const r = p.r; g.save(); g.translate(p.x, p.y); g.rotate(p.roll); if (k.until - haunt.t < 2500 && Math.floor(now / 160) % 2) g.globalAlpha = .35;
   g.fillStyle = '#f7f6f2'; g.strokeStyle = '#17181a'; g.lineWidth = r * .1; g.beginPath(); g.rect(-r, -r * .7, r * 2, r * 1.5); g.fill(); g.stroke(); g.beginPath(); g.rect(-r * .35, -r * .95, r * .7, r * .25); g.stroke();
   g.fillStyle = '#2f9e4f'; g.fillRect(-r * .16, -r * .48, r * .32, r * 1.05); g.fillRect(-r * .52, -r * .11, r * 1.04, r * .32); g.restore();
 }
-/** Стрелки к зомби за краем экрана: чем ближе, тем крупнее, вплотную красные. */
-function arrows(L, R, cy) {
-  const h = heading(view), side = { '-1': [], 1: [] };
-  for (const z of horde.list) { if (z.dead) continue; const v = seen.find(q => q.z === z); if (v && v.x > 0 && v.x < CW) continue; side[wrap(z.az - h) < 0 ? -1 : 1].push(z.d); }
-  for (const d of [-1, 1]) { const q = side[d]; if (!q.length) continue; const m = Math.min(...q), near = m < 3.5, s = (near ? 17 : 12) * u, x = d < 0 ? L + 8 * u : R - 8 * u, y = cy - 62 * u;
-    g.beginPath(); g.moveTo(x, y); g.lineTo(x - d * s, y - s); g.lineTo(x - d * s, y + s); g.closePath(); g.fillStyle = near && Math.floor(horde.t / 200) % 2 ? WHITE : near ? RED : WHITE; g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 2 * u; g.stroke(); g.fill(); text(`${Math.round(m)} м`, x, y + s + 17 * u, 13, WHITE, { align: d < 0 ? 'left' : 'right', w: 600 }); }
+/** Стрелки вокруг прицела к тем, кого не видно: в любую сторону, вплотную красные. */
+function arrows(cx, cy) {
+  const rx = Math.min(CW * .36, CW / 2 - 96 * u), ry = Math.min(CH * .3, 150 * u);
+  for (const z of haunt.list) {
+    if (z.dead) continue; const v = seen.find(q => q.z === z); if (v && v.x > 0 && v.x < CW && v.y > 0 && v.y < CH) continue;
+    const p = local(view, z.az, z.el, z.d); if (p.z < 0) { p.x = (p.x < 0 ? -1 : 1) * Math.max(Math.abs(p.x), 1); p.y *= .3; }
+    const n = Math.hypot(p.x, p.y) || 1, dx = p.x / n, dy = p.y / n, near = z.d < 2.8, s = (near ? 17 : 12) * u, x = cx + dx * rx, y = cy + dy * ry;
+    g.save(); g.translate(x, y); g.rotate(Math.atan2(dy, dx)); g.beginPath(); g.moveTo(s, 0); g.lineTo(-s * .6, -s * .85); g.lineTo(-s * .25, 0); g.lineTo(-s * .6, s * .85); g.closePath(); g.fillStyle = near ? (Math.floor(haunt.t / 160) % 2 ? WHITE : RED) : `rgb(${GHOSTS[z.kind].glow})`; g.strokeStyle = 'rgba(0,0,0,.65)'; g.lineWidth = 2.5 * u; g.stroke(); g.fill(); g.restore();
+  }
 }
-function hordeHud(now, L, R, y, cx, cy) {
-  const b = horde.state === 'break';
-  text(b && !horde.wave ? 'Зомби' : `Волна ${horde.wave}`, L + 20 * u, y, 15, WHITE); text(b ? `Убито ${horde.kills}` : `Осталось ${horde.left}`, cx, y, 17, WHITE, { w: 600, align: 'center' });
-  const y2 = y + 28 * u; battery(L + 6 * u, y2 - 13 * u, 52 * u, 18 * u, horde.hp, now); text(String(horde.hp), L + 68 * u, y2 + 1 * u, 17, horde.hp <= 25 ? RED : WHITE, { w: 700, face: COND });
-  if (!b) return arrows(L, R, cy);
-  const s = Math.ceil((horde.ends - horde.t) / 1000), first = !horde.wave;
-  text(first ? 'Стойте на месте' : `Волна ${horde.wave} пройдена`, cx, cy - 112 * u, 20, WHITE, { w: 700, align: 'center' });
-  text(first ? (tilt.on ? 'и поворачивайтесь вокруг себя' : 'и водите пальцем, чтобы осмотреться') : 'Здоровье +25. Перезарядитесь.', cx, cy - 90 * u, 15, WHITE, { align: 'center' });
-  text(`Следующая через ${s}`.replace('Следующая', first ? 'Начало' : 'Следующая'), cx, cy - 60 * u, 15, DIM, { align: 'center' });
-  const w = 78 * u, by = cy + 62 * u; g.beginPath(); g.rect(cx - w, by - 20 * u, w * 2, 40 * u); g.fillStyle = 'rgba(0,0,0,.45)'; g.fill(); g.strokeStyle = WHITE; g.lineWidth = 1.6 * u; g.stroke(); text('Начать сейчас', cx, by + 5.5 * u, 15, WHITE, { w: 600, align: 'center' });
-  zones.push({ x: cx, y: by, r: 0, w, h: 24 * u, act: () => horde?.skip() });
+function hauntHud(now, L, R, y, cx, cy) {
+  const b = haunt.state === 'break', first = !haunt.wave;
+  text(b && first ? 'Призраки' : `Волна ${haunt.wave}`, L + 20 * u, y, 15, WHITE); text(b ? first ? '' : `Точность ${accuracy()}%` : `Осталось ${haunt.left}`, cx, y, 17, WHITE, { w: 600, align: 'center' });
+  const y2 = y + 28 * u; battery(L + 6 * u, y2 - 13 * u, 52 * u, 18 * u, haunt.hp, now); text(String(haunt.hp), L + 68 * u, y2 + 1 * u, 17, haunt.hp <= 25 ? RED : WHITE, { w: 700, face: COND });
+  if (!b) return arrows(cx, cy);
+  const s = Math.ceil((haunt.ends - haunt.t) / 1000);
+  text(first ? 'Призраки летят из углов' : `Волна ${haunt.wave} пройдена`, cx, cy - 78 * u, 20, WHITE, { w: 700, align: 'center' });
+  text(first ? (tilt.on ? 'Стойте на месте и поворачивайтесь' : 'Водите пальцем, чтобы осмотреться') : `Здоровье +25, в голову ${heads}`, cx, cy - 55 * u, 15, WHITE, { align: 'center' });
+  text(`${first ? 'Начало' : 'Следующая'} через ${s}`, cx, cy - 30 * u, 15, DIM, { align: 'center' });
+  const w = 78 * u, by = cy + 48 * u; g.beginPath(); g.rect(cx - w, by - 20 * u, w * 2, 40 * u); g.fillStyle = 'rgba(0,0,0,.45)'; g.fill(); g.strokeStyle = WHITE; g.lineWidth = 1.6 * u; g.stroke(); text('Начать сейчас', cx, by + 5.5 * u, 15, WHITE, { w: 600, align: 'center' });
+  zones.push({ x: cx, y: by, r: 0, w, h: 24 * u, act: () => haunt?.skip() });
 }
 
 // ---------- меню ----------
@@ -260,7 +262,7 @@ function drawBar() {
     p.textContent = match.enemyReady ? 'Соперник готов и ждёт вас.' : r ? 'Ждём, пока соперник нажмёт «Готов».' : note || 'Соперник выбирает оружие.'; p.className = '';
     $('bar').replaceChildren(p, btn(r ? 'Ждём' : 'Готов', () => { match.ready(performance.now()); drawBar(); }, 'main', { disabled: r }), btn('Выйти', () => leave('')));
   } else {
-    $('bar').replaceChildren(...(note ? [p] : []), btn('Создать бой', () => begin(host), 'main'), btn('Войти по коду', () => begin(() => askCode())), btn('Тренировка', () => begin(train)), btn('Зомби', () => { const ask = askMotion(); loadZombies(); begin(survive, false, ask); }));
+    $('bar').replaceChildren(...(note ? [p] : []), btn('Создать бой', () => begin(host), 'main'), btn('Войти по коду', () => begin(() => askCode())), btn('Тренировка', () => begin(train)), btn('Призраки', () => { const ask = askMotion(); loadGhosts(); begin(survive, false, ask); }));
   }
 }
 /** Камеру и модель готовим заранее, чтобы запрос не всплыл посреди боя. */
@@ -305,7 +307,7 @@ let gun = null, handsImg = null, run = 0, trigger = null, aim = false, locked = 
 let shots = 0, hits = 0, shotAt = -1e6, hitAt = -1e6, hurtAt = -1e6, lastBeep = -1, sparks = [], wake = null;
 let CW = 0, CH = 0, u = 1, safe = [0, 0, 0, 0], zones = [];
 const playing = () => !$('arena').hidden;
-const canShoot = () => playing() && horde?.state !== 'over' && (!match || (match.state === 'fight' && match.hp > 0));
+const canShoot = () => playing() && haunt?.state !== 'over' && (!match || (match.state === 'fight' && match.hp > 0));
 
 function train() { shots = hits = 0; closeSheet(); openArena(); }
 function openArena() {
@@ -344,7 +346,7 @@ function pxPerUnit() { const vw = cam.videoWidth || 1280, vh = cam.videoHeight |
 function fire(now, b) {
   shotAt = now; shots++; play(weapon.cal.sound, .9, .97 + Math.random() * .06);
   const a = Math.random() * 6.283, r = Math.sqrt(Math.random()) * gun.spread / (aim ? 2 : 1);
-  if (horde) return hordeFire(now, Math.cos(a) * r * pxPerUnit(), Math.sin(a) * r * pxPerUnit());
+  if (haunt) return hauntFire(now, Math.cos(a) * r * pxPerUnit(), Math.sin(a) * r * pxPerUnit());
   if (!b?.hit(Math.cos(a) * r, Math.sin(a) * r)) return;
   if (match) match.hitEnemy(weapon); else { hits++; hitAt = now; play('hit', .8); burst(now, 10); }
 }
@@ -353,9 +355,9 @@ function doReload(now) { if (canShoot() && gun.reload(now)) play('mag_out'); }
 function loop(now0) {
   run = requestAnimationFrame(loop);
   const now = performance.now(); match?.tick(now); if (!playing()) return;
-  if (horde) hordeTick(now); else look(now);
+  if (haunt) hauntTick(now); else look(now);
   if (match?.state === 'count') { const s = Math.ceil(match.left(now) / 1000); if (s !== lastBeep) { lastBeep = s; if (s > 0 && s < 4) play('beep'); } }
-  const b = eye.body && now - eye.body.at < Body.STALE + eye.ms * 2 ? eye.body : null; if (!horde) locked = !!b?.hit(0, 0);
+  const b = eye.body && now - eye.body.at < Body.STALE + eye.ms * 2 ? eye.body : null; if (!haunt) locked = !!b?.hit(0, 0);
   const t = gun.tick(now, trigger !== null && canShoot());
   if (!gun.ammo && !gun.reloading && now - shotAt > 250) doReload(now); // пустой магазин меняется сам
   if (t === 'shot') fire(now, b); else if (t === 'dry') { play('empty'); doReload(now); } else if (t === 'loaded') play('mag_in');
@@ -378,12 +380,12 @@ function battery(x, y, w, h, hp, now) {
 }
 
 function paint(now, b) {
-  const [sT, sR, sB, sL] = safe, L = sL + 12 * u, R = CW - sR - 12 * u, T = sT + 10 * u, B = CH - Math.max(sB, 10 * u), cx = CW / 2, cy = CH / 2, st = match?.state, ended = st === 'pause' || st === 'over' || horde?.state === 'over', alive = !match || match.hp > 0, k = pxPerUnit();
+  const [sT, sR, sB, sL] = safe, L = sL + 12 * u, R = CW - sR - 12 * u, T = sT + 10 * u, B = CH - Math.max(sB, 10 * u), cx = CW / 2, cy = CH / 2, st = match?.state, ended = st === 'pause' || st === 'over' || haunt?.state === 'over', alive = !match || match.hp > 0, k = pxPerUnit();
   g.clearRect(0, 0, CW, CH); zones = [];
   // Костюм: в бою соперника, в тренировке ваш собственный, чтобы его можно было оценить.
   const wear = match ? enemy.suit : suit;
   if (b && wear) drawSuit(g, wear, i => { const p = b.j[i]; return { x: cx + p.x * k, y: cy + p.y * k, c: p.c }; }, b.scale * k, now);
-  if (horde) { for (const v of seen) drawZombie(v, now); for (const c of horde.kits) drawKit(c, now); }
+  if (haunt) { for (const v of seen) drawGhost(v); for (const c of haunt.kits) drawKit(c, now); }
   let q = g.createLinearGradient(0, 0, 0, 92 * u + sT); q.addColorStop(0, 'rgba(0,0,0,.6)'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(0, 0, CW, 92 * u + sT);
   q = g.createLinearGradient(0, CH, 0, CH - 130 * u); q.addColorStop(0, 'rgba(0,0,0,.6)'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(0, CH - 130 * u, CW, 130 * u);
   if (alive && !ended) hands(now);
@@ -399,12 +401,12 @@ function paint(now, b) {
     text(`${match.my} : ${match.enemy}`, cx, y + 2 * u, 24, WHITE, { w: 700, face: COND, align: 'center' });
     const y2 = y + 28 * u; battery(L + 6 * u, y2 - 13 * u, 52 * u, 18 * u, match.hp, now); text(String(match.hp), L + 68 * u, y2 + 1 * u, 17, match.hp <= 25 ? RED : WHITE, { w: 700, face: COND });
     text('враг', R - 48 * u, y2, 13, DIM, { align: 'right' }); battery(R - 42 * u, y2 - 10 * u, 34 * u, 13 * u, match.enemyHp, now);
-  } else if (horde) hordeHud(now, L, R, y, cx, cy);
+  } else if (haunt) hauntHud(now, L, R, y, cx, cy);
   else { text('Тренировка', L + 20 * u, y, 15, WHITE); text(`Попаданий ${hits} из ${shots}`, L + 6 * u, y + 24 * u, 15, WHITE); }
   const ex = R - 14 * u, ey = y - 6 * u; circle(ex, ey, 14 * u, 'rgba(0,0,0,.4)'); g.strokeStyle = WHITE; g.lineWidth = 2 * u; g.beginPath(); for (const d of [-1, 1]) { g.moveTo(ex - 5 * u, ey - 5 * u * d); g.lineTo(ex + 5 * u, ey + 5 * u * d); } g.stroke(); zones.push({ x: ex, y: ey, r: 26 * u, act: () => leave('') });
   if (!alive) return banner('Вы выбыли', '');
 
-  if ((!match || st === 'fight') && !(horde?.state === 'break' && !horde.kits.length)) crosshair(now, cx, cy, k);
+  if ((!match || st === 'fight') && !(haunt?.state === 'break' && !haunt.kits.length)) crosshair(now, cx, cy, k);
   // Низ слева: патроны.
   const low = gun.ammo <= weapon.mag / 5, aw = text(String(gun.ammo), L + 6 * u, B - 28 * u, 38, low ? RED : WHITE, { w: 700, face: COND }); text('/ ' + weapon.mag, L + 12 * u + aw, B - 28 * u, 16, DIM);
   text(gun.reloading ? 'Перезарядка' : gun.ammo ? `${weapon.name}, ${weapon.cal.label}` : 'Пусто', L + 6 * u, B - 10 * u, 12, WHITE);
@@ -444,7 +446,7 @@ function crosshair(now, cx, cy, k) {
 
 hud.addEventListener('pointerdown', e => {
   e.preventDefault(); wakeAudio(); const z = zones.find(z => z.w ? Math.abs(e.clientX - z.x) < z.w && Math.abs(e.clientY - z.y) < z.h : Math.hypot(e.clientX - z.x, e.clientY - z.y) <= z.r);
-  if (!z) { if (horde && !tilt.on) tilt.drag = [e.pointerId, e.clientX, e.clientY]; return; }
+  if (!z) { if (haunt && !tilt.on) tilt.drag = [e.pointerId, e.clientX, e.clientY]; return; }
   if (z.fire) { trigger = e.pointerId; hud.setPointerCapture?.(e.pointerId); } else z.act();
 });
 hud.addEventListener('pointermove', e => { const d = tilt.drag; if (d?.[0] !== e.pointerId) return; const k = 1 / focal(); tilt.yaw -= (e.clientX - d[1]) * k; tilt.pitch = Math.max(-1, Math.min(1, tilt.pitch + (e.clientY - d[2]) * k)); d[1] = e.clientX; d[2] = e.clientY; });
@@ -459,4 +461,4 @@ const first = () => { if (invite) { history.replaceState(null, '', location.path
 if (store.get('safe')) first(); else safety(first);
 loadModel().catch(e => console.warn('model', e));
 // Для автотестов: только чтение.
-window.duel = { get info() { return { note, playing: playing(), locked, shots, hits, step: eye.step, ms: eye.ms, scale: eye.body?.scale, model: !!eye.model, code: net.code, enemySuit: enemy.suit, horde: horde && { wave: horde.wave, state: horde.state, hp: horde.hp, kills: horde.kills, left: horde.left, tilt: tilt.on, near: horde.list.filter(z => !z.dead).map(z => ({ id: z.id, d: z.d, off: wrap(z.az - heading(sight())) })) }, match: match && { state: match.state, hp: match.hp, enemyHp: match.enemyHp, my: match.my, enemy: match.enemy, round: match.round } }; } };
+window.duel = { get info() { return { note, playing: playing(), locked, shots, hits, step: eye.step, ms: eye.ms, scale: eye.body?.scale, model: !!eye.model, code: net.code, enemySuit: enemy.suit, haunt: haunt && { wave: haunt.wave, state: haunt.state, hp: haunt.hp, kills: haunt.kills, heads, acc: accuracy(), left: haunt.left, tilt: tilt.on, near: haunt.list.filter(z => !z.dead).map(z => ({ id: z.id, d: z.d, el: z.el, off: wrap(z.az - heading(sight())) })) }, match: match && { state: match.state, hp: match.hp, enemyHp: match.enemyHp, my: match.my, enemy: match.enemy, round: match.round } }; } };
