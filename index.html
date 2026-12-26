@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Дуэль">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#d9d7d0">
+<meta name="theme-color" content="#121113">
 <meta name="robots" content="noindex">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
@@ -17,21 +17,20 @@
 </head>
 <body>
 <main id="menu">
-  <h1>Дуэль <b>в кадре</b></h1>
-  <section class="stage" aria-live="polite">
-    <div class="name"><strong id="gname"></strong> <span id="gcal"></span></div>
-    <img id="gimg" alt="">
-    <dl id="stats"></dl>
+  <section class="stage">
+    <canvas id="hero" role="img"></canvas>
+    <h1 aria-label="Дуэль в кадре">ДУЭЛЬ</h1><div class="tag" aria-hidden="true">В КАДРЕ</div>
+    <div id="load" class="load"></div>
+    <div class="info" aria-live="polite">
+      <div class="name"><strong id="gname"></strong> <span id="gcal"></span></div>
+      <dl id="stats"></dl>
+    </div>
   </section>
   <section class="pick">
-    <h2>С собой <small>переключаете в бою</small></h2>
-    <div id="load" class="load"></div>
-    <div id="tabs" class="tabs"></div>
-    <div id="cards" class="cards"></div>
-    <h2>Скин оружия</h2>
-    <div id="skins" class="chips"></div>
-    <h2>Костюм <small>его увидит соперник</small></h2>
-    <div id="suits" class="suits"></div>
+    <div id="seg" class="seg"></div>
+    <div id="p-gun"><div id="tabs" class="tabs"></div><div id="cards" class="cards"></div></div>
+    <div id="p-skin"><div id="skins" class="skins"></div></div>
+    <div id="p-suit"><div id="suits" class="suits"></div></div>
   </section>
   <footer id="bar"></footer>
 </main>

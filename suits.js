@@ -22,7 +22,7 @@ function limb(g, im, n, back, a, b, k, flip) {
 }
 
 const mem = { turn: 0, head: 0, at: -1e9 };
-export function drawSuit(g, kind, P, s, now, still = false) {
+export function drawSuit(g, kind, P, s, now, still = false, hold = null) {
   loadSuit(kind); const im = sheets[kind]; if (!im?.complete || !im.naturalWidth) return;
   const ok = (...i) => i.every(k => P(k).c > .5); if (!ok(11, 12)) return;
   const ls = P(11), rs = P(12), hips = ok(23, 24), sm = mid(ls, rs), hm = hips ? mid(P(23), P(24)) : { x: sm.x, y: sm.y + s / .7 };
@@ -35,6 +35,8 @@ export function drawSuit(g, kind, P, s, now, still = false) {
 
   const legs = () => { for (const [a, b, c, f] of [[23, 25, 27, 1], [24, 26, 28, 0]]) { if (ok(b, c)) limb(g, im, 3, back, P(b), P(c), k, f); if (ok(a, b)) limb(g, im, 2, back, P(a), P(b), k, f); } };
   const arms = () => { for (const [a, b, c, f] of [[11, 13, 15, 1], [12, 14, 16, 0]]) { if (back && ok(b, c)) limb(g, im, 1, back, P(b), P(c), k, f); if (ok(a, b)) limb(g, im, 0, back, P(a), P(b), k, f); if (!back && ok(b, c)) limb(g, im, 1, back, P(b), P(c), k, f); } };
+  // В руках оружие: оно ложится между плечами и кистями.
+  const armed = () => { limb(g, im, 0, 0, P(11), P(13), k, 1); limb(g, im, 0, 0, P(12), P(14), k, 0); hold(); limb(g, im, 1, 0, P(13), P(15), k, 1); limb(g, im, 1, 0, P(14), P(16), k, 0); };
   const body = () => { g.save(); g.translate(sm.x, sm.y); g.rotate(up); g.translate(0, -3.5 * k); if (turn < 0) g.scale(-1, 1); part(g, im, BODY, frame(Math.abs(turn)), k * 1.04); g.restore(); };
   const head = () => {
     const c = mid(nose, ears), e = dist(P(7), P(8)), tilt = e > 8 * k ? clamp(Math.atan2((P(7).y - P(8).y) * (P(7).x > P(8).x ? 1 : -1), Math.abs(P(7).x - P(8).x)), -.6, .6) : up;
@@ -42,7 +44,7 @@ export function drawSuit(g, kind, P, s, now, still = false) {
   };
   // Шея: тёмная ткань под шлемом, чтобы между головой и бронёй не было просвета.
   const neck = () => { const c = mid(nose, ears), dx = sm.x - c.x, dy = sm.y - c.y; g.save(); g.lineCap = 'butt'; g.lineWidth = 11.5 * k; const q = g.createLinearGradient(sm.x - 6 * k, 0, sm.x + 6 * k, 0); q.addColorStop(0, '#0d0d0e'); q.addColorStop(.45, '#2b2a29'); q.addColorStop(1, '#0d0d0e'); g.strokeStyle = q; g.beginPath(); g.moveTo(c.x + dx * .4, c.y + dy * .4); g.lineTo(sm.x, sm.y + 2 * k); g.stroke(); g.restore(); };
-  legs(); neck(); if (back) { arms(); body(); head(); } else { body(); head(); arms(); }
+  legs(); neck(); if (back) { arms(); body(); head(); } else { body(); head(); hold ? armed() : arms(); }
 }
 
 /** Манекен для предпросмотра костюма в меню. */
@@ -50,4 +52,27 @@ export function mannequin(w, h) {
   const k = h * .84, o = h * .10, X = { 11: .10, 12: -.10, 13: .165, 14: -.165, 15: .185, 16: -.185, 7: .035, 8: -.035, 23: .062, 24: -.062, 25: .085, 26: -.085, 27: .10, 28: -.10 };
   const Y = { 0: .085, 7: .08, 8: .08, 11: .20, 12: .20, 13: .345, 14: .345, 15: .475, 16: .475, 23: .485, 24: .485, 25: .72, 26: .72, 27: .945, 28: .945 };
   return { P: i => ({ x: w / 2 + (X[i] || 0) * k, y: o + (Y[i] || 0) * k, c: 1 }), s: k * .2 };
+}
+
+// Боец с оружием на главном экране. Для каждого ствола: длина в см, точка рукояти и точка цевья в долях картинки.
+const HOLD = {
+  d1: [92, .71, .72, .34, .32], d2: [88, .70, .72, .42, .46], n1: [108, .745, .8, .5, .58], n2: [108, .79, .8, .53, .5],
+  r1: [84, .73, .47, .36, .24], r2: [82, .69, .5, .34, .24], r3: [84, .76, .46, .31, .24], r4: [92, .72, .75, .46, .38],
+  s1: [70, .64, .67, .24, .24], s2: [52, .55, .5, .22, .42], s3: [66, .605, .58, .26, .28], s4: [58, .64, .85, .33, .85],
+  p1: [24, .8, .7], p2: [27, .76, .7], p3: [28, .83, .7], p4: [29, .82, .7], k1: [58, .83, .32],
+};
+/** Рисует бойца: (x, y) середина плеч, k пикселей в сантиметре, img картинка оружия id. */
+export function drawFighter(g, kind, id, img, x, y, k) {
+  const [len, gx, gy, fx, fy] = HOLD[id], blade = id === 'k1', pistol = fx === undefined && !blade;
+  const at = blade ? [-13, 27] : pistol ? [-1, 33] : [-9, 25], turn = blade ? -.42 : pistol ? .5 : .42, w = len * k, h = w * img.naturalHeight / img.naturalWidth;
+  // Картинка смотрит стволом влево, боец держит её стволом вправо, поэтому зеркалим.
+  const spot = (u, v) => { const X = (gx - u) * len, Y = (v - gy) * h / k, c = Math.cos(turn), s = Math.sin(turn); return [at[0] + X * c - Y * s, at[1] + X * s + Y * c]; };
+  // Запястье не доходит до рукояти на длину ладони.
+  const wrist = (e, p) => { const d = Math.hypot(p[0] - e[0], p[1] - e[1]) || 1, q = Math.max(.25, 1 - 7 / d); return [e[0] + (p[0] - e[0]) * q, e[1] + (p[1] - e[1]) * q]; };
+  const er = [-29, 25], el = blade ? [27, 27] : pistol ? [27, 27] : [31, 23], wr = wrist(er, at), wl = blade ? [30, 51] : wrist(el, pistol ? [at[0] + 3, at[1] + 2] : spot(fx, fy));
+  const M = { 0: [0, -27], 7: [9, -28], 8: [-9, -28], 11: [18, 0], 12: [-18, 0], 13: el, 14: er, 15: wl, 16: wr, 23: [9.5, 49], 24: [-9.5, 49], 25: [14, 91], 26: [-14, 91], 27: [17, 132], 28: [-18, 132] };
+  drawSuit(g, kind || 'none', i => ({ x: x + (M[i]?.[0] || 0) * k, y: y + (M[i]?.[1] || 0) * k, c: 1 }), 35 * k, 0, true, () => {
+    g.save(); g.translate(x + at[0] * k, y + at[1] * k); g.rotate(turn); g.scale(-1, 1);
+    g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 5 * k; g.shadowOffsetY = 2.5 * k; g.drawImage(img, -gx * w, -gy * h, w, h); g.restore();
+  });
 }

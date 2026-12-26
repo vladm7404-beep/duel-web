@@ -26,7 +26,7 @@ with sync_playwright() as pw:
     A = page('A'); shot = lambda p, n: p.screenshot(path=f'{OUT}/{n}.png')
     A.get_by_text('Понятно, к оружию').wait_for(); shot(A, '01-safety'); A.get_by_text('Понятно, к оружию').click()
     A.wait_for_timeout(400); shot(A, '02-menu')
-    A.get_by_role('button', name='Штурмовые винтовки').click(); A.get_by_role('button', name=re.compile('Степь')).click(); A.get_by_role('button', name='Тигр').click(); A.get_by_role('button', name='Киборг').click(); A.wait_for_timeout(400)
+    A.get_by_role('button', name='Штурмовые винтовки').click(); A.get_by_role('button', name=re.compile('Степь')).click(); A.get_by_role('button', name='Раскраска').click(); A.get_by_role('button', name='Тигр').click(); A.get_by_role('button', name='Костюм').click(); A.get_by_role('button', name='Киборг').click(); A.wait_for_timeout(400)
     A.screenshot(path=f'{OUT}/03-menu-full.png', full_page=True)
     # тренировка
     A.get_by_role('button', name='Тренировка').click(); wait(A, 'duel.info.playing', 90, 'арена'); wait(A, 'duel.info.locked', 60, 'человек в прицеле')
@@ -36,7 +36,7 @@ with sync_playwright() as pw:
     # бой
     A.get_by_role('button', name='Создать бой').click(); wait(A, 'duel.info.code', 60); A.locator('.code').wait_for(); code = A.evaluate('duel.info.code'); shot(A, '07-code')
     B = page('B'); B.wait_for_timeout(500)
-    B.get_by_role('button', name='Золото').click(); B.get_by_role('button', name='Демон').click()
+    B.get_by_role('button', name='Раскраска').click(); B.get_by_role('button', name='Золото').click(); B.get_by_role('button', name='Костюм').click(); B.get_by_role('button', name='Демон').click()
     B.get_by_role('button', name='Войти по коду').click(); B.get_by_label('Код боя').wait_for(timeout=90000); B.get_by_label('Код боя').fill(code); shot(B, '08-join'); B.get_by_role('button', name='Войти', exact=True).click()
     wait(A, '!!duel.info.match', 30, 'соединение'); wait(B, '!!duel.info.match', 30, 'соединение'); A.wait_for_timeout(500); shot(A, '09-connected'); print('костюмы', A.evaluate('duel.info.enemySuit'), B.evaluate('duel.info.enemySuit'))
     assert A.evaluate('duel.info.enemySuit') == 'demon' and B.evaluate('duel.info.enemySuit') == 'robot'
@@ -78,7 +78,7 @@ with sync_playwright() as pw:
     A.wait_for_timeout(900); A.mouse.click(393 - 26 * u, 26 * u); wait(A, '!duel.info.playing')
     slot = lambda i: A.mouse.click(46 * u, 695 * .62 - 40 * u - 99 * u + (33 * i + 14.5) * u)
     def hunt(name, cls):
-        A.get_by_role('button', name=cls).click(); A.locator('#cards').get_by_role('button', name=re.compile(name)).click(); A.wait_for_timeout(400); shot(A, '27-menu-' + name)
+        A.get_by_role('button', name='Оружие').click(); A.locator('#tabs').get_by_role('button', name=cls).click(); A.locator('#cards').get_by_role('button', name=re.compile(name)).click(); A.wait_for_timeout(400); shot(A, '27-menu-' + name)
         A.get_by_role('button', name='Призраки').click(); wait(A, 'duel.info.playing&&!!duel.info.haunt', 30); A.evaluate('__aim = true'); A.wait_for_timeout(600); A.mouse.click(*go); wait(A, 'duel.info.haunt.near.length>0&&duel.info.locked', 30, 'цель')
     hunt('Гром', 'Дробовики'); wait(A, 'duel.info.haunt.near.some(z=>z.d<4)', 60); k0 = A.evaluate('duel.info.haunt.kills'); A.mouse.move(*fire)
     for _ in range(4): A.mouse.down(); A.wait_for_timeout(120); shot(A, '28-shotgun') if _ == 0 else None; A.wait_for_timeout(300); A.mouse.up(); A.wait_for_timeout(900)

@@ -1,5 +1,5 @@
 import { WEAPONS, CLASSES, SKINS, SUITS, HP, ROUND_MS, weaponById, Gun, Body, Match } from './core.js';
-import { drawSuit, loadSuit, mannequin } from './suits.js';
+import { drawFighter, drawSuit, loadSuit, mannequin } from './suits.js';
 import { Haunt, GHOSTS, REACH, touches, axes, axesDrag, heading, local, project, wrap } from './ghosts.js';
 
 const $ = id => document.getElementById(id);
@@ -13,7 +13,7 @@ const pickOr = (id, ok, alt) => { const w = weaponById(id); return w && ok(w) ? 
 let main = pickOr(store.get('main') || old?.id, isMain, weaponById('s1')), side = pickOr(store.get('side') || old?.id, isSide, WEAPONS[0]);
 let weapon = main, shown = main, kit = [], slot = 0, drawnAt = -1e6, swings = 0, dealt = 0;
 let skin = known(SKINS, store.get('skin') || ''), suit = known(SUITS, store.get('suit') || '');
-let tab = main.cls, note = '', warn = false;
+let panel = 'gun', tab = main.cls, note = '', warn = false;
 let haunt = null, match = null, enemy = { suit: '' };
 const art = (kind, w, s) => `art/${kind}_${w.id}${s ? '_' + s : ''}.webp`;
 
@@ -262,29 +262,41 @@ function say(t, bad = false) { note = t; warn = bad; drawBar(); }
 
 function drawMenu() {
   const w0 = shown, blade = w0 === KNIFE;
-  $('gname').textContent = w0.name; $('gcal').textContent = w0.cal.label; $('gimg').src = art('icon', w0, skin); $('gimg').alt = w0.name;
+  $('gname').textContent = w0.name; $('gcal').textContent = w0.cal.label;
   $('stats').replaceChildren(...(blade ? [['Урон', w0.cal.damage], ['Дальность', '2 м'], ['Патроны', 'не нужны'], ['За призрака', `+${w0.heal} здоровья`]]
     : [['Урон', w0.pellets > 1 ? `${w0.cal.damage} × ${w0.pellets}` : w0.cal.damage], ['Магазин', w0.mag], w0.cls === 'sniper' ? ['Прицел', w0.zoom + '×'] : ['Темп', w0.auto ? w0.rpm + ' в мин' : 'одиночный'], ['Перезарядка', (w0.reload / 1000).toFixed(1).replace('.', ',') + ' с']])
     .map(([k, v]) => el('div', {}, el('dt', { textContent: k }), el('dd', { textContent: v }))));
-  $('load').replaceChildren(...[[main, 'Основное'], [side, 'Пистолет'], [KNIFE, 'Мачете']].map(([w, t]) => { const b = el('button', { type: 'button', onclick: () => { shown = w; tab = w.cls; drawMenu(); } }, el('img', { src: art('icon', w, skin), alt: '' }), el('span', { textContent: t }), el('b', { textContent: w.name })); b.setAttribute('aria-pressed', w === shown); return b; }));
+  for (const k of ['gun', 'skin', 'suit']) $('p-' + k).hidden = k !== panel;
+  $('seg').replaceChildren(...[['gun', 'Оружие'], ['skin', 'Раскраска'], ['suit', 'Костюм']].map(([k, t]) => { const b = el('button', { type: 'button', textContent: t, onclick: () => { panel = k; drawMenu(); } }); b.setAttribute('aria-pressed', k === panel); return b; }));
+  $('load').replaceChildren(...[[main, 'Основное'], [side, 'Пистолет'], [KNIFE, 'Мачете']].map(([w, t]) => { const b = el('button', { type: 'button', onclick: () => { shown = w; tab = w.cls; panel = 'gun'; drawMenu(); } }, el('img', { src: art('icon', w, skin), alt: `${t}: ${w.name}` })); b.setAttribute('aria-pressed', w === shown); return b; }));
   $('tabs').replaceChildren(...CLASSES.map(([k, t]) => { const b = el('button', { type: 'button', textContent: t, onclick: () => { tab = k; drawMenu(); } }); b.setAttribute('aria-pressed', k === tab); return b; }));
   $('cards').replaceChildren(...WEAPONS.filter(w => w.cls === tab).map(w => {
     const b = el('button', { type: 'button', onclick: () => choose(() => { shown = w; if (isSide(w)) { side = w; store.set('side', w.id); } else if (isMain(w)) { main = w; store.set('main', w.id); } play(w === KNIFE ? 'clap' : 'mag_in', .6); }) }, el('img', { src: art('icon', w, skin), alt: '' }), el('b', { textContent: w.name }), el('span', { textContent: w.cal.label }));
     b.setAttribute('aria-pressed', w === main || w === side || w === KNIFE); return b;
   }));
-  $('skins').replaceChildren(...SKINS.map(([k, t]) => { const b = el('button', { type: 'button', textContent: t, onclick: () => choose(() => { skin = k; store.set('skin', k); }) }); b.setAttribute('aria-pressed', k === skin); return b; }));
+  $('skins').replaceChildren(...SKINS.map(([k, t]) => { const b = el('button', { type: 'button', onclick: () => choose(() => { skin = k; store.set('skin', k); }) }, el('img', { src: art('icon', w0, k), alt: '' }), el('b', { textContent: t })); b.setAttribute('aria-pressed', k === skin); return b; }));
   if (!$('suits').children.length) for (const [k, t] of SUITS) {
     const c = el('canvas', { width: 200, height: 330 }), g = c.getContext('2d'), m = mannequin(200, 330);
-    if (k) loadSuit(k, () => drawSuit(g, k, m.P, m.s, 0, true));
-    else {
-      g.strokeStyle = g.fillStyle = '#8f8c83'; g.lineCap = 'round';
-      for (const [a, b, w] of [[11, 13, 21], [13, 15, 17], [12, 14, 21], [14, 16, 17], [23, 25, 30], [25, 27, 24], [24, 26, 30], [26, 28, 24]]) { g.lineWidth = w; g.beginPath(); g.moveTo(m.P(a).x, m.P(a).y); g.lineTo(m.P(b).x, m.P(b).y); g.stroke(); }
-      g.beginPath(); g.arc(m.P(0).x, m.P(0).y - 4, 22, 0, 7); g.fill(); g.beginPath(); g.moveTo(m.P(12).x - 6, m.P(12).y - 9); g.lineTo(m.P(11).x + 6, m.P(11).y - 9); g.lineTo(m.P(23).x + 15, m.P(23).y); g.lineTo(m.P(24).x - 15, m.P(24).y); g.fill();
-    }
+    loadSuit(k || 'none', () => drawSuit(g, k || 'none', m.P, m.s, 0, true));
     const b = el('button', { type: 'button', onclick: () => choose(() => { suit = k; store.set('suit', k); send('H|' + k); }) }, c, t); b.dataset.k = k; $('suits').append(b);
   }
   for (const b of $('suits').children) b.setAttribute('aria-pressed', b.dataset.k === suit);
+  const on = [...$('tabs').children].find(b => b.getAttribute('aria-pressed') === 'true'); if (on) $('tabs').scrollLeft = on.offsetLeft - ($('tabs').clientWidth - on.offsetWidth) / 2;
+  drawHero();
 }
+
+/** Боец в студии: выбранный костюм и выбранное оружие. Перерисовывается только при смене выбора или размера. */
+let heroKey = '';
+function drawHero() {
+  const c = $('hero'), W = c.clientWidth, H = c.clientHeight, d = Math.min(devicePixelRatio || 1, 3), w0 = shown, key = [w0.id, skin, suit, W, H, d].join(); if (!W || key === heroKey) return;
+  const fresh = heroKey && heroKey.split(',').slice(0, 3).join() !== [w0.id, skin, suit].join(); heroKey = key; c.setAttribute('aria-label', `${SUITS.find(q => q[0] === suit)[1] === 'Без' ? 'Боец' : SUITS.find(q => q[0] === suit)[1]}, ${w0.name}`);
+  const img = new Image(); img.onload = () => loadSuit(suit || 'none', () => {
+    if (key !== heroKey) return; c.width = W * d; c.height = H * d; const g = c.getContext('2d'); g.scale(d, d); g.imageSmoothingQuality = 'high';
+    const top = document.querySelector('h1').offsetTop, k = Math.min((H - top) / 132, W / 122); drawFighter(g, suit, w0.id, img, W * .46, top + k * 63, k);
+    if (fresh && c.animate && !matchMedia('(prefers-reduced-motion:reduce)').matches) c.animate([{ filter: 'brightness(1.9)', transform: 'scale(1.015)' }, { filter: 'brightness(1)', transform: 'none' }], { duration: 260, easing: 'ease-out' });
+  }); img.src = art('icon', w0, skin);
+}
+addEventListener('resize', () => { if (!$('menu').hidden) drawHero(); });
 function choose(fn) { if (match?.meReady) return; fn(); drawMenu(); }
 function drawBar() {
   const p = el('p', { textContent: note, className: warn ? 'warn' : '' });
