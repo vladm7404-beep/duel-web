@@ -1,12 +1,14 @@
 name: Приложение для iPhone
 on:
   workflow_dispatch:
+    inputs:
+      mac: { description: Машина, default: macos-latest }
 permissions:
   contents: write
-concurrency: ios
+concurrency: ios-${{ inputs.mac }}
 jobs:
   ios:
-    runs-on: macos-latest
+    runs-on: ${{ inputs.mac }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
