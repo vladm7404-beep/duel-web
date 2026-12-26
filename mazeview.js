@@ -22,6 +22,7 @@ function flash(n) { const im = pic(n); if (!ready(im)) return im; if (!white[n])
 
 let api, box, cv, g, shade, sg, run = null, raf = 0, last = 0, W = 0, H = 0, D = 1, T = 60, u = 1, safe = [0, 0, 0, 0], look = LOOK[0], floor = null;
 let kit = [], slot = 0, shotAt = -1e6, swingAt = -1e6, swapAt = 0, swings = 0, cam = { x: 0, y: 0 }, shake = 0, bits = [], marks = [], trails = [], nums = [], says = [], rings = [], zones = [], poly = [], started = 0, shots = 0, hits = 0;
+const FINGERS = navigator.maxTouchPoints > 0 || 'ontouchstart' in window || matchMedia('(pointer:coarse)').matches;
 const pad = { move: null, aim: null, keys: new Set(), mouse: null }, gun = () => kit[slot].gun, held = () => kit[slot].w, blade = () => held().cls === 'melee';
 
 export function mazeMenu(a) {
@@ -79,7 +80,7 @@ function loop(now) {
   if (pad.aim) {
     fire = true; const s = pad.aim; if (s.far) { const a = Math.atan2(s.y - s.y0, s.x - s.x0), t = run.target(near + 2, a, .17); aim = t ? t.a : a; if (Math.hypot(s.x - s.x0, s.y - s.y0) < 9 * u) aim = run.a; }
     else { const t = run.target(near); aim = t ? t.a : null; }
-  } else if (pad.mouse && (pad.mouse.on || navigator.maxTouchPoints === 0)) { const [px, py] = at(run.x, run.y); aim = Math.atan2(pad.mouse.y - py, pad.mouse.x - px); fire = pad.mouse.on; }
+  } else if (pad.mouse && (pad.mouse.on || !FINGERS)) { const [px, py] = at(run.x, run.y); aim = Math.atan2(pad.mouse.y - py, pad.mouse.x - px); fire = pad.mouse.on; }
   react(run.ev.splice(0), now); const ev = run.tick(dt, mx, my, aim); react(ev.splice(0), now);
   if (run.state === 'play') {
     const ok = fire && (aim === null || Math.abs(wrap(aim - run.a)) < .35), e = gun().tick(now, ok); if (e === 'shot') shoot(now); else if (e === 'loaded') api.play('mag_in', .7); else if (e === 'dry') { api.play('empty'); reload(); }
@@ -239,7 +240,7 @@ function hud(now) {
   sticks(now); slots(now, L, Rr, Bt);
 }
 function sticks(now) {
-  const h = home(), r = R(), m = pad.move, a = pad.aim, touch = (navigator.maxTouchPoints > 0 && !pad.mouse) || m || a; if (!touch) return; const knob = (s, x, y) => { if (!s) return [x, y]; const dx = s.x - s.x0, dy = s.y - s.y0, d = Math.hypot(dx, dy) || 1, q = Math.min(1, r / d); return [s.x0 + dx * q, s.y0 + dy * q]; };
+  const h = home(), r = R(), m = pad.move, a = pad.aim, touch = (FINGERS && !pad.mouse) || m || a; if (!touch) return; const knob = (s, x, y) => { if (!s) return [x, y]; const dx = s.x - s.x0, dy = s.y - s.y0, d = Math.hypot(dx, dy) || 1, q = Math.min(1, r / d); return [s.x0 + dx * q, s.y0 + dy * q]; };
   let [x, y] = m ? [m.x0, m.y0] : [h.mx, h.y]; dot(x, y, r, 'rgba(0,0,0,.28)', `rgba(246,244,238,${m ? .7 : .4})`, 2 * u); dot(...knob(m, x, y), r * .46, `rgba(246,244,238,${m ? .9 : .5})`);
   [x, y] = a ? [a.x0, a.y0] : [h.ax, h.y]; dot(x, y, r, 'rgba(0,0,0,.28)', `rgba(246,244,238,${a ? .8 : .5})`, 2.4 * u); dot(...knob(a, x, y), r * (a ? .44 : .54), a ? '#c3230f' : RED); if (!a && run.t < 9000 && run.no === 1) { txt('Бежать', h.mx, h.y - r - 9 * u, 12, WHITE, { align: 'center' }); txt('Стрелять', h.ax, h.y - r - 9 * u, 12, WHITE, { align: 'center' }); }
 }
