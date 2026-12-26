@@ -31,7 +31,7 @@ with sync_playwright() as pw:
     # тренировка
     A.get_by_role('button', name='Тренировка').click(); wait(A, 'duel.info.playing', 90, 'арена'); wait(A, 'duel.info.locked', 60, 'человек в прицеле')
     A.wait_for_timeout(500); shot(A, '04-training'); u = 393 / 360; fire = (393 - 50 * u, 695 * .62)
-    A.mouse.move(*fire); A.mouse.down(); A.wait_for_timeout(900); shot(A, '05-fire'); A.mouse.up(); i = A.evaluate('duel.info'); print('тренировка', i); assert i['shots'] >= 5 and i['hits'] >= 3, i
+    A.mouse.move(*fire); A.mouse.down(); wait(A, 'duel.info.shots>=6', 30, 'стрельба'); shot(A, '05-fire'); A.mouse.up(); i = A.evaluate('duel.info'); print('тренировка', i); assert i['shots'] >= 5 and i['hits'] >= 3, i
     A.mouse.click(50 * u, 695 * .62); A.wait_for_timeout(900); shot(A, '06-zoom'); print('зум', A.evaluate('duel.info.locked')); A.mouse.click(393 - 26 * u, 26 * u); wait(A, '!duel.info.playing')
     # бой
     A.get_by_role('button', name='Создать бой').click(); wait(A, 'duel.info.code', 60); A.locator('.code').wait_for(); code = A.evaluate('duel.info.code'); shot(A, '07-code')
@@ -67,7 +67,7 @@ with sync_playwright() as pw:
     A.wait_for_timeout(700); shot(A, '19-zombie-start'); A.mouse.click(393 / 2, 695 / 2 + 62 * u); wait(A, "duel.info.horde.near.length>0", 10, 'первый зомби'); A.wait_for_timeout(7000); A.evaluate('__a += 60'); A.wait_for_timeout(300); shot(A, '20-zombie-arrow')
     A.evaluate('__aim = true'); A.wait_for_timeout(700); shot(A, '21-zombie-far'); wait(A, 'duel.info.horde.near.some(z=>z.d<2.6)||duel.info.horde.hp<100', 60, 'зомби рядом'); shot(A, '22-zombie-near')
     A.evaluate('__b = 82'); wait(A, 'duel.info.locked', 10, 'прицел на зомби'); A.mouse.move(*fire); A.mouse.down(); A.wait_for_timeout(350); shot(A, '23-zombie-fire')
-    for n in range(900):
+    for n in range(1800):
         h = A.evaluate('duel.info.horde')
         if h['wave'] == 1 and h['state'] == 'break' or h['state'] == 'over': break
         A.wait_for_timeout(100)
