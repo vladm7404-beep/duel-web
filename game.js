@@ -1,5 +1,5 @@
 import { WEAPONS, CLASSES, SKINS, SUITS, HP, ROUND_MS, weaponById, Gun, Body, Match } from './core.js';
-import { drawSuit, mannequin } from './suits.js';
+import { drawSuit, loadSuit, mannequin } from './suits.js';
 import { Haunt, GHOSTS, REACH, touches, axes, axesDrag, heading, local, project, wrap } from './ghosts.js';
 
 const $ = id => document.getElementById(id);
@@ -93,7 +93,7 @@ function wire(conn) {
     if (net.conn !== conn || typeof m !== 'string') return;
     net.heard = performance.now();
     if (m === '.') return;
-    if (m.startsWith('H|')) { enemy.suit = known(SUITS, m.slice(2)); return; }
+    if (m.startsWith('H|')) { enemy.suit = known(SUITS, m.slice(2)); loadSuit(enemy.suit); return; }
     if (m === 'B') return leave('Соперник вышел из боя.');
     match?.receive(m, performance.now()); if (!playing()) drawBar();
   });
@@ -274,11 +274,13 @@ function drawMenu() {
   }));
   $('skins').replaceChildren(...SKINS.map(([k, t]) => { const b = el('button', { type: 'button', textContent: t, onclick: () => choose(() => { skin = k; store.set('skin', k); }) }); b.setAttribute('aria-pressed', k === skin); return b; }));
   if (!$('suits').children.length) for (const [k, t] of SUITS) {
-    const c = el('canvas', { width: 180, height: 234 }), g = c.getContext('2d'), m = mannequin(180, 234);
-    g.strokeStyle = g.fillStyle = '#8f8c83'; g.lineCap = 'round';
-    for (const [a, b, w] of [[11, 13, 15], [13, 15, 13], [12, 14, 15], [14, 16, 13], [23, 25, 20], [25, 27, 16], [24, 26, 20], [26, 28, 16]]) { g.lineWidth = w; g.beginPath(); g.moveTo(m.P(a).x, m.P(a).y); g.lineTo(m.P(b).x, m.P(b).y); g.stroke(); }
-    g.beginPath(); g.arc(m.P(0).x, m.P(0).y - 3, 16, 0, 7); g.fill(); g.fillRect(m.P(12).x - 6, m.P(12).y - 8, m.P(11).x - m.P(12).x + 12, m.P(23).y - m.P(11).y + 14);
-    drawSuit(g, k, m.P, m.s, 1000);
+    const c = el('canvas', { width: 200, height: 330 }), g = c.getContext('2d'), m = mannequin(200, 330);
+    if (k) loadSuit(k, () => drawSuit(g, k, m.P, m.s, 0, true));
+    else {
+      g.strokeStyle = g.fillStyle = '#8f8c83'; g.lineCap = 'round';
+      for (const [a, b, w] of [[11, 13, 21], [13, 15, 17], [12, 14, 21], [14, 16, 17], [23, 25, 30], [25, 27, 24], [24, 26, 30], [26, 28, 24]]) { g.lineWidth = w; g.beginPath(); g.moveTo(m.P(a).x, m.P(a).y); g.lineTo(m.P(b).x, m.P(b).y); g.stroke(); }
+      g.beginPath(); g.arc(m.P(0).x, m.P(0).y - 4, 22, 0, 7); g.fill(); g.beginPath(); g.moveTo(m.P(12).x - 6, m.P(12).y - 9); g.lineTo(m.P(11).x + 6, m.P(11).y - 9); g.lineTo(m.P(23).x + 15, m.P(23).y); g.lineTo(m.P(24).x - 15, m.P(24).y); g.fill();
+    }
     const b = el('button', { type: 'button', onclick: () => choose(() => { suit = k; store.set('suit', k); send('H|' + k); }) }, c, t); b.dataset.k = k; $('suits').append(b);
   }
   for (const b of $('suits').children) b.setAttribute('aria-pressed', b.dataset.k === suit);

@@ -26,7 +26,7 @@ with sync_playwright() as pw:
     A = page('A'); shot = lambda p, n: p.screenshot(path=f'{OUT}/{n}.png')
     A.get_by_text('Понятно, к оружию').wait_for(); shot(A, '01-safety'); A.get_by_text('Понятно, к оружию').click()
     A.wait_for_timeout(400); shot(A, '02-menu')
-    A.get_by_role('button', name='Штурмовые винтовки').click(); A.get_by_role('button', name=re.compile('Степь')).click(); A.get_by_role('button', name='Тигр').click(); A.get_by_role('button', name='Робот').click(); A.wait_for_timeout(400)
+    A.get_by_role('button', name='Штурмовые винтовки').click(); A.get_by_role('button', name=re.compile('Степь')).click(); A.get_by_role('button', name='Тигр').click(); A.get_by_role('button', name='Киборг').click(); A.wait_for_timeout(400)
     A.screenshot(path=f'{OUT}/03-menu-full.png', full_page=True)
     # тренировка
     A.get_by_role('button', name='Тренировка').click(); wait(A, 'duel.info.playing', 90, 'арена'); wait(A, 'duel.info.locked', 60, 'человек в прицеле')

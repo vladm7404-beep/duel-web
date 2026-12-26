@@ -43,7 +43,7 @@ export const weaponById = id => WEAPONS.find(w => w.id === id);
 
 // Скины меняют только вид.
 export const SKINS = [['', 'Обычный'], ['gold', 'Золото'], ['tiger', 'Тигр']];
-export const SUITS = [['', 'Без костюма'], ['trooper', 'Штурмовик'], ['robot', 'Робот'], ['demon', 'Демон']];
+export const SUITS = [['', 'Без'], ['trooper', 'Спецназ'], ['robot', 'Киборг'], ['knight', 'Рыцарь'], ['demon', 'Демон']];
 
 /** Ствол в руках: патроны, темп, перезарядка, разброс. */
 export class Gun {

@@ -8,7 +8,7 @@ H.extensions_map = {**H.extensions_map, '.mjs': 'text/javascript', '.wasm': 'app
 s = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=ROOT)); threading.Thread(target=s.serve_forever, daemon=True).start()
 with sync_playwright() as pw:
     b = pw.webkit.launch(); c = b.new_context(**pw.devices['iPhone 15 Pro']); p = c.new_page(); errs = []
-    p.on('pageerror', lambda e: errs.append(str(e))); p.goto(f'http://127.0.0.1:{s.server_port}/'); p.get_by_text('Понятно, к оружию').click(); p.get_by_role('button', name='Робот').click(); p.wait_for_timeout(500); os.makedirs(ROOT + '/shots', exist_ok=True); p.screenshot(path=ROOT + '/shots/18-webkit.png')
+    p.on('pageerror', lambda e: errs.append(str(e))); p.goto(f'http://127.0.0.1:{s.server_port}/'); p.get_by_text('Понятно, к оружию').click(); p.get_by_role('button', name='Киборг').click(); p.wait_for_timeout(500); os.makedirs(ROOT + '/shots', exist_ok=True); p.screenshot(path=ROOT + '/shots/18-webkit.png')
     t = time.time()
     while time.time() - t < 90 and not p.evaluate('duel.info.model'): p.wait_for_timeout(500)
     print('модель в WebKit:', p.evaluate('duel.info.model'), f'{time.time() - t:.1f} с', 'ошибки:', errs)
