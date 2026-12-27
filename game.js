@@ -1,7 +1,7 @@
 import { WEAPONS, CLASSES, SKINS, SUITS, HP, ROUND_MS, weaponById, Gun, Body, Match, damageOf, damageTo } from './core.js';
 import { LANGS, guess, setLang, lang, tr, trf, decimal } from './lang.js';
 import { drawFighter, drawSuit, loadSuit, mannequin } from './suits.js';
-import { mazeMenu, wireMaze, mazeInfo, mazeRun, voice } from './mazeview.js';
+import { arcadeMenu, wireMaze, mazeInfo, mazeRun, voice } from './mazeview.js';
 import { teamMenu, wireTeam, teamInfo, teamRun } from './teamview.js';
 import { feel, recoil, awake, share as shareIt, canShare, canFeel, setFeel, inApp } from './phone.js';
 import { Haunt, GHOSTS, REACH, touches, axes, axesDrag, heading, local, project, wrap } from './ghosts.js';
@@ -351,7 +351,7 @@ function drawBar() {
     p.textContent = tr(match.enemyReady ? 'Соперник готов и ждёт вас.' : r ? 'Ждём, пока соперник нажмёт «Готов».' : note || 'Соперник выбирает оружие.'); p.className = '';
     $('bar').replaceChildren(p, btn(r ? 'Ждём' : 'Готов', () => { match.ready(performance.now()); drawBar(); }, 'main', { disabled: r }), btn('Выйти', () => leave('')));
   } else {
-    $('bar').replaceChildren(...(note ? [p] : []), btn('Создать бой', () => begin(host), 'main'), btn('Войти по коду', () => begin(() => askCode())), btn('Тренировка', () => begin(train), 'third'), btn('Призраки', () => { const ask = askMotion(); loadGhosts(); begin(survive, false, ask); }, 'third'), btn('Лабиринт', () => { wakeAudio(); mazeMenu(mazeApi); }, 'third'), btn('Команды', () => { wakeAudio(); teamMenu(mazeApi); }, 'third'));
+    $('bar').replaceChildren(...(note ? [p] : []), btn('Создать бой', () => begin(host), 'main'), btn('Войти по коду', () => begin(() => askCode())), btn('Тренировка', () => begin(train), 'third'), btn('Призраки', () => { const ask = askMotion(); loadGhosts(); begin(survive, false, ask); }, 'third'), btn('Аркада', () => { wakeAudio(); arcadeMenu(mazeApi); }, 'third'), btn('Команды', () => { wakeAudio(); teamMenu(mazeApi); }, 'third'));
   }
 }
 /** Камеру и модель готовим заранее, чтобы запрос не всплыл посреди боя. */

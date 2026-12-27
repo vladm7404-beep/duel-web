@@ -60,10 +60,16 @@ export function cast(a = api, bare = false) {
   requestAnimationFrame(() => { const on = box.querySelector('[aria-pressed=true]'); if (on) box.scrollLeft = on.offsetLeft - (box.clientWidth - on.offsetWidth) / 2; });
   return api.el('div', { className: 'picker' }, box, curtain);
 }
-export function mazeMenu(a) {
+/** Аркада: лабиринт на 10 комнат, под ним башня на 100 этажей. */
+export function arcadeMenu(a) {
+  api = a; const { el, btn } = api, all = LEVELS.length, done = Math.min(all, +api.store.get('maze') || 0);
+  const card = (cls, name, about, foot, act) => el('button', { type: 'button', className: 'mode ' + cls, disabled: !act, onclick: act || (() => {}) }, el('strong', { textContent: name }), el('b', { textContent: about }), el('span', { textContent: foot }));
+  api.sheet(el('h2', { textContent: 'Аркада' }), el('div', { className: 'modes' }, card('maze', 'Лабиринт', '10 комнат, в каждой свой босс', trf('Пройдено {0} из {1}', done, all), () => mazeMenu(api)), card('tower', 'Башня', '100 этажей', 'Скоро')), el('div', { className: 'row' }, btn('Назад', () => api.leave('')))); preload(Math.min(all, done + 1));
+}
+function mazeMenu(a) {
   api = a; const open = Math.min(LEVELS.length, 1 + (+api.store.get('maze') || 0)), { el, btn } = api;
   const tile = (l, i) => { const n = i + 1, b = el('button', { type: 'button', className: 'scene p' + l.place, disabled: n > open, onclick: () => start(n) }, el('strong', { textContent: n }), el('b', { textContent: l.name }), el('span', { textContent: n > open ? 'Закрыто' : n < open ? 'Пройдено' : trf('Босс: {0}', tr(BOSSES[l.boss])) })); return b; };
-  api.sheet(el('h2', { textContent: 'Лабиринт' }), el('p', { textContent: 'Найдите ключи или плёнки, откройте зал босса и победите его. У каждого персонажа своё оружие.' }), cast(), el('div', { className: 'scenes' }, ...LEVELS.map(tile)), el('div', { className: 'row stick' }, btn(open > 1 ? trf('Играть сцену {0}', open) : 'Начать', () => start(open), 'main'), btn('Назад', () => api.leave(''))));
+  api.sheet(el('h2', { textContent: 'Лабиринт' }), el('p', { textContent: 'Найдите ключи или плёнки, откройте зал босса и победите его. У каждого персонажа своё оружие.' }), cast(), el('div', { className: 'scenes' }, ...LEVELS.map(tile)), el('div', { className: 'row stick' }, btn(open > 1 ? trf('Играть сцену {0}', open) : 'Начать', () => start(open), 'main'), btn('Назад', () => arcadeMenu(api))));
   preload(1);
 }
 function preload(n) { for (const f of ['t_foes', 't_spider', 't_props', 't_bosses', 't_guns', 't_zombie', 's_zombie', 'c_buffs', 't_' + who(), 's_' + who(), ...(LEVELS[n - 1].parts ? CASTLE_ART[LEVELS[n - 1].place] : ['floor' + LEVELS[n - 1].place]), 'icon_k1' + (api.skin() ? '_' + api.skin() : '')]) pic(f); }
