@@ -44,7 +44,7 @@ function play(n, vol = 1, rate = 1, side) {
 }
 
 // Мелодия меню: её записал автор игры. Вступление звучит один раз, дальше круг без шва. В бою затихает.
-const LOOP = [4.1363, 35.1972], tune = { on: store.get('nomusic') !== '1', buf: null, src: null, vol: null, asked: false };
+const LOOP = [0.4000, 38.6447], tune = { on: store.get('nomusic') !== '1', buf: null, src: null, vol: null, asked: false };
 function music() {
   const x = audio.ctx, want = tune.on && !mute && !document.hidden && !playing() && !mazeInfo() && !teamInfo();
   if (!x || x.state !== 'running') return;
