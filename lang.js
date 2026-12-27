@@ -106,7 +106,7 @@ const ROWS = [
   ['Вибрация выключена', 'Vibration is off', 'Вібрацію вимкнено', 'Vibrations coupées', '震动已关闭', 'Vibración desactivada', 'Vibração desligada'],
   ['Константиныч', 'Konstantinych', 'Константинич', 'Konstantinych', '康斯坦丁内奇', 'Konstantinych', 'Konstantinych'],
   ['Люлю', 'Lulu', 'Люлю', 'Loulou', '露露', 'Lulú', 'Lulu'],
-  ['ВикинГар', 'Vikingar', 'ВікінГар', 'Vikingar', '维京加尔', 'Vikingar', 'Vikingar'],
+  ['Вальхалыч', 'Valhalych', 'Вальхалич', 'Valhalytch', '瓦尔哈雷奇', 'Valhalych', 'Valhalych'],
   ['Зуза', 'Zuza', 'Зуза', 'Zouza', '祖扎', 'Zuza', 'Zuza'],
   ['ВАдос', 'Vados', 'ВАдос', 'Vados', '瓦多斯', 'Vados', 'Vados'],
   ['Эль Санчо', 'El Sancho', 'Ель Санчо', 'El Sancho', '埃尔·桑乔', 'El Sancho', 'El Sancho'],
@@ -237,6 +237,16 @@ const ROWS = [
   ['{0} секунд', '{0} seconds', '{0} секунд', '{0} secondes', '{0} 秒', '{0} segundos', '{0} segundos'],
   ['Бежать', 'Move', 'Бігти', 'Courir', '移动', 'Correr', 'Correr'],
   ['Стрелять', 'Shoot', 'Стріляти', 'Tirer', '射击', 'Disparar', 'Atirar'],
+  ["Здоровье", "Health", "Здоров'я", "Santé", "生命", "Salud", "Vida"],
+  ["Бег", "Speed", "Біг", "Vitesse", "速度", "Velocidad", "Velocidade"],
+  ["обычно", "normal", "звичайно", "normal", "普通", "normal", "normal"],
+  ["до +{0}%", "up to +{0}%", "до +{0}%", "jusqu'à +{0}%", "最高 +{0}%", "hasta +{0}%", "até +{0}%"],
+  ["Выдерживает больше попаданий, чем остальные.", "Takes more hits than anyone else.", "Витримує більше влучань, ніж інші.", "Encaisse plus de tirs que les autres.", "比其他人更能扛子弹。", "Aguanta más impactos que los demás.", "Aguenta mais tiros que os outros."],
+  ["Быстрее всех добегает до укрытия и уходит из-под огня.", "First to reach cover and first out of the line of fire.", "Найшвидше добігає до укриття і виходить з-під вогню.", "La plus rapide pour se mettre à l'abri.", "跑得最快，最先躲进掩体。", "La más rápida en llegar a cubierto.", "A mais rápida para chegar à cobertura."],
+  ["Вблизи рубит мачете в полтора раза сильнее.", "Hits half again as hard with the machete.", "Зблизька рубає мачете в півтора раза сильніше.", "Sa machette frappe une fois et demie plus fort.", "近身砍刀伤害是别人的一倍半。", "Su machete golpea un cincuenta por ciento más fuerte.", "Seu facão bate cinquenta por cento mais forte."],
+  ["Перезаряжает любое оружие быстрее остальных.", "Reloads every weapon faster than the rest.", "Перезаряджає будь-яку зброю швидше за інших.", "Recharge toutes les armes plus vite que les autres.", "任何武器换弹都更快。", "Recarga cualquier arma más rápido que el resto.", "Recarrega qualquer arma mais rápido que os outros."],
+  ["В магазин помещается больше патронов.", "Fits more rounds in every magazine.", "У магазин вміщується більше набоїв.", "Ses chargeurs contiennent plus de balles.", "弹匣能装更多子弹。", "En su cargador caben más balas.", "Cabem mais balas no carregador."],
+  ["Чем меньше здоровья, тем больнее бьёт.", "The lower the health, the harder the hits.", "Що менше здоров'я, то болючіше б'є.", "Moins il a de vie, plus il frappe fort.", "血越少，伤害越高。", "Cuanta menos vida tiene, más fuerte pega.", "Quanto menos vida, mais forte bate."],
 ];
 const COL = { ru: 0, en: 1, uk: 2, fr: 3, zh: 4, es: 5, pt: 6 }, dict = new Map(ROWS.map(r => [r[0], r]));
 let now = 'ru';

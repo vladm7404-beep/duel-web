@@ -32,18 +32,28 @@ const pct = k => Math.round(Math.abs(k - 1) * 100), gift = () => GIFT[star()] ||
 const SKILL = { '': () => tr('Ваш костюм'), kon: () => trf('Здоровье {0}', FULL * GIFT.kon.hp), lulu: () => trf('Бег +{0}%', pct(GIFT.lulu.speed)), vik: () => trf('Мачете +{0}%', pct(GIFT.vik.blade)), zuza: () => trf('Перезарядка −{0}%', pct(GIFT.zuza.reload)), vados: () => trf('Патроны +{0}%', pct(GIFT.vados.mag)), sancho: () => trf('Урон до +{0}%', GIFT.sancho.rage * 100) };
 export const voice = h => VOX[h] || 1;
 // Кем играть: свой боец в костюме или персонаж с характером.
-const CAST = [['', 'Боец'], ['kon', 'Константиныч'], ['lulu', 'Люлю'], ['vik', 'ВикинГар'], ['zuza', 'Зуза'], ['vados', 'ВАдос'], ['sancho', 'Эль Санчо']], VOX = { lulu: 1.45, zuza: 1.32, sancho: 1.38, vik: .84, vados: .94 }; // высота голоса
+const CAST = [['', 'Боец'], ['kon', 'Константиныч'], ['lulu', 'Люлю'], ['vik', 'Вальхалыч'], ['zuza', 'Зуза'], ['vados', 'ВАдос'], ['sancho', 'Эль Санчо']], VOX = { lulu: 1.45, zuza: 1.32, sancho: 1.38, vik: .84, vados: .94 }; // высота голоса
 const star = () => { const h = api.store.get('hero') || ''; return CAST.some(c => c[0] === h) ? h : ''; }, who = () => star() || api.suit() || 'none';
+// Шторка под карточками: крупный портрет и характеристики рядом с обычным бойцом.
+const ABOUT = { kon: 'Выдерживает больше попаданий, чем остальные.', lulu: 'Быстрее всех добегает до укрытия и уходит из-под огня.', vik: 'Вблизи рубит мачете в полтора раза сильнее.', zuza: 'Перезаряжает любое оружие быстрее остальных.', vados: 'В магазин помещается больше патронов.', sancho: 'Чем меньше здоровья, тем больнее бьёт.' };
+function profile(k) {
+  const { el } = api, q = { hp: 1, speed: 1, blade: 1, reload: 1, mag: 1, rage: 0, ...GIFT[k] }, plus = v => v > 1 ? `+${pct(v)}%` : '';
+  const row = (name, v, text) => { const up = v > 1.001, d = el('div', { className: up ? 'stat up' : 'stat' }, el('span', { textContent: name }), el('i', {}), el('b', { textContent: text || 'обычно' })); d.children[1].style.setProperty('--v', Math.min(1, v * .6)); return d; };
+  return [el('img', { src: `art/h_${k}.webp`, alt: '' }), el('div', { className: 'facts' }, el('strong', { textContent: CAST.find(c => c[0] === k)[1] }), el('p', { textContent: ABOUT[k] }),
+    row('Здоровье', q.hp, String(FULL * q.hp)), row('Бег', q.speed, plus(q.speed)), row('Урон', 1 + q.rage, q.rage ? trf('до +{0}%', q.rage * 100) : ''), row('Мачете', q.blade, plus(q.blade)), row('Перезарядка', 1 / q.reload, q.reload < 1 ? `−${pct(q.reload)}%` : ''), row('Патроны', q.mag, plus(q.mag)))];
+}
 /** Карточки персонажей. bare: без обычного бойца, для командного боя. */
 export function cast(a = api, bare = false) {
   api = a; const now = star() || (bare ? 'kon' : '');
-  const box = api.el('div', { className: 'cast' }), gunner = api.kit()[0]; for (const [k, name] of CAST) {
+  const box = api.el('div', { className: 'cast' }), inner = api.el('div', { className: 'profile' }), curtain = api.el('div', { className: 'curtain' }, inner); let shown = null;
+  const drop = k => { if (!k || shown === k) { shown = null; curtain.classList.remove('open'); return; } shown = k; inner.replaceChildren(...profile(k)); curtain.classList.add('open'); setTimeout(() => curtain.isConnected && curtain.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 330); };
+  const gunner = api.kit()[0]; for (const [k, name] of CAST) {
     if (bare && !k) continue;
-    const pic = k ? api.el('img', { src: `art/h_${k}.webp`, alt: '' }) : api.el('canvas', { width: 300, height: 330 }), b = api.el('button', { type: 'button', onclick: () => { api.store.set('hero', k); for (const x of box.children) x.setAttribute('aria-pressed', x === b); api.play('mag_in', .6); preload(1); } }, pic, api.el('b', { textContent: name }), api.el('small', { textContent: SKILL[k]() }));
+    const pic = k ? api.el('img', { src: `art/h_${k}.webp`, alt: '' }) : api.el('canvas', { width: 300, height: 330 }), b = api.el('button', { type: 'button', onclick: () => { api.store.set('hero', k); for (const x of box.children) x.setAttribute('aria-pressed', x === b); api.play('mag_in', .6); preload(1); drop(k); } }, pic, api.el('b', { textContent: name }), api.el('small', { textContent: SKILL[k]() }));
     if (!k) { const im = new Image(); im.onload = () => loadSuit(api.suit() || 'none', () => drawFighter(pic.getContext('2d'), api.suit(), gunner.id, im, 146, 150, 3.55)); im.src = api.art('icon', gunner, api.skin()); } b.setAttribute('aria-pressed', k === now); box.append(b);
   }
   requestAnimationFrame(() => { const on = box.querySelector('[aria-pressed=true]'); if (on) box.scrollLeft = on.offsetLeft - (box.clientWidth - on.offsetWidth) / 2; });
-  return box;
+  return api.el('div', { className: 'picker' }, box, curtain);
 }
 export function mazeMenu(a) {
   api = a; const open = Math.min(LEVELS.length, 1 + (+api.store.get('maze') || 0)), { el, btn } = api;

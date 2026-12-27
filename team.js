@@ -2,7 +2,7 @@
 import { Gun, WEAPONS, weaponById } from './core.js';
 import { Map2, GIFT, fury, wrap, dice, FLOOR, WALL, PROP, FULL } from './maze.js';
 
-export const HEROES = ['kon', 'lulu', 'vik', 'zuza', 'vados', 'sancho'], NAMES = { kon: 'Константиныч', lulu: 'Люлю', vik: 'ВикинГар', zuza: 'Зуза', vados: 'ВАдос', sancho: 'Эль Санчо' };
+export const HEROES = ['kon', 'lulu', 'vik', 'zuza', 'vados', 'sancho'], NAMES = { kon: 'Константиныч', lulu: 'Люлю', vik: 'Вальхалыч', zuza: 'Зуза', vados: 'ВАдос', sancho: 'Эль Санчо' };
 export const R = .34, SPEED = 4, RANGE = 14, PVP = .8, RESPAWN = 3500, SHIELD = 1500, DASH_MS = 170, DASH_V = 13, DASH_CD = 3500, NADES = 2, NADE_MS = 1150, NADE_R = 2.7, KIT_MS = 14000, KIT_HP = 45;
 export const MODES = { 2: { goal: 15, ms: 240000, map: 0 }, 5: { goal: 40, ms: 420000, map: 1 } };
 /** Сколько клеток занимает предмет. */

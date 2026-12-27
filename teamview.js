@@ -21,8 +21,8 @@ const myHero = () => { const h = api.store.get('hero'); return NAMES[h] ? h : 'k
 export function teamMenu(a) {
   api = a; preload(); const { el, btn } = api; size = +api.store.get('teamsize') === 2 ? 2 : 5; if (!NAMES[api.store.get('hero')]) api.store.set('hero', 'kon');
   const seg = el('div', { className: 'seg two' }, ...[2, 5].map(n => { const q = el('button', { type: 'button', textContent: trf('{0} на {1}', n, n), onclick: () => { size = n; api.store.set('teamsize', n); for (const o of seg.children) o.setAttribute('aria-pressed', o === q); } }); q.setAttribute('aria-pressed', n === size); return q; }));
-  api.sheet(el('h2', { textContent: 'Командный бой' }), el('p', { textContent: 'Синие против красных во дворе киностудии. Побеждает команда, которая первой наберёт очки или ведёт, когда выйдет время.' }), cast(api, true), seg,
-    el('div', { className: 'row stick' }, btn('Найти бой', () => find(), 'main'), btn('Против ботов', () => offline()), btn('С друзьями', () => friends()), btn('Назад', () => api.leave(''))));
+  api.sheet(el('h2', { textContent: 'Командный бой' }), el('p', { textContent: 'Синие против красных во дворе киностудии. Побеждает команда, которая первой наберёт очки или ведёт, когда выйдет время.' }), seg, cast(api, true),
+    el('div', { className: 'row stick tight' }, btn('Найти бой', () => find(), 'main'), btn('Против ботов', () => offline()), btn('С друзьями', () => friends()), btn('Назад', () => api.leave(''))));
 }
 function offline() { solo = true; start(fill(size, [seat()]), 0, Math.floor(Math.random() * 1e9), null); }
 const tag = () => api.store.get('teamtag') || '';
