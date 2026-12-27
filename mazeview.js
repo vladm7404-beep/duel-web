@@ -64,7 +64,7 @@ export function cast(a = api, bare = false) {
 export function arcadeMenu(a) {
   api = a; const { el, btn } = api, all = LEVELS.length, done = Math.min(all, +api.store.get('maze') || 0);
   const card = (cls, name, about, foot, act) => el('button', { type: 'button', className: 'mode ' + cls, disabled: !act, onclick: act || (() => {}) }, el('strong', { textContent: name }), el('b', { textContent: about }), el('span', { textContent: foot }));
-  api.sheet(el('h2', { textContent: 'Аркада' }), el('div', { className: 'modes' }, card('maze', 'Лабиринт', '10 комнат, в каждой свой босс', trf('Пройдено {0} из {1}', done, all), () => mazeMenu(api)), card('tower', 'Башня', '100 этажей', 'Скоро')), el('div', { className: 'row' }, btn('Назад', () => api.leave('')))); preload(Math.min(all, done + 1));
+  api.sheet(el('h2', { textContent: 'Аркада' }), el('div', { className: 'modes' }, card('maze', 'Лабиринт', '10 комнат, в каждой свой босс', trf('Пройдено {0} из {1}', done, all), () => mazeMenu(api)), card('tower', 'Башня предела', 'Место, где проверяются возможности каждого', '100 этажей, скоро')), el('div', { className: 'row' }, btn('Назад', () => api.leave('')))); preload(Math.min(all, done + 1));
 }
 function mazeMenu(a) {
   api = a; const open = Math.min(LEVELS.length, 1 + (+api.store.get('maze') || 0)), { el, btn } = api;
