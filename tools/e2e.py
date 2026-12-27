@@ -41,7 +41,7 @@ with sync_playwright() as pw:
     A.get_by_role('button', name='Создать бой').click(); wait(A, 'duel.info.code', 60); A.locator('.code').wait_for(); code = A.evaluate('duel.info.code'); shot(A, '07-code')
     B = page('B'); B.wait_for_timeout(500)
     B.get_by_role('button', name='Раскраска').click(); B.get_by_role('button', name='Золото').click(); B.get_by_role('button', name='Костюм').click(); B.get_by_role('button', name='Демон').click()
-    B.get_by_role('button', name='Войти по коду').click(); B.get_by_label('Код боя').wait_for(timeout=90000); B.get_by_label('Код боя').fill(code); shot(B, '08-join'); B.get_by_role('button', name='Войти', exact=True).click()
+    B.get_by_role('button', name='По коду').click(); B.get_by_label('Код боя').wait_for(timeout=90000); B.get_by_label('Код боя').fill(code); shot(B, '08-join'); B.get_by_role('button', name='Войти', exact=True).click()
     wait(A, '!!duel.info.match', 30, 'соединение'); wait(B, '!!duel.info.match', 30, 'соединение'); A.wait_for_timeout(500); shot(A, '09-connected'); print('костюмы', A.evaluate('duel.info.enemySuit'), B.evaluate('duel.info.enemySuit'))
     assert A.evaluate('duel.info.enemySuit') == 'demon' and B.evaluate('duel.info.enemySuit') == 'robot'
     B.get_by_role('button', name='Готов').click(); A.wait_for_timeout(300); A.get_by_role('button', name='Готов').click()
@@ -62,7 +62,7 @@ with sync_playwright() as pw:
     A.get_by_role('button', name='Ещё бой').click(); B.get_by_role('button', name='Ещё бой').click(); A.get_by_role('button', name='Готов').click(); B.get_by_role('button', name='Готов').click(); wait(A, "duel.info.match.state==='count'&&duel.info.match.round===1"); wait(B, "duel.info.match.my===0&&duel.info.playing")
     B.mouse.click(393 - 26 * u, 26 * u); wait(B, '!duel.info.match', 15, 'выход нажался'); wait(A, '!duel.info.match && !duel.info.playing', 40, 'выход соперника'); A.wait_for_timeout(200); shot(A, '15-left')
     # неверный код и альбомная ориентация
-    B.get_by_role('button', name='Войти по коду').click(); B.get_by_label('Код боя').fill('00001'); B.get_by_role('button', name='Войти', exact=True).click(); B.get_by_text('Боя с таким кодом нет').wait_for(timeout=25000); print('неверный код: сообщение есть')
+    B.get_by_role('button', name='По коду').click(); B.get_by_label('Код боя').fill('00001'); B.get_by_role('button', name='Войти', exact=True).click(); B.get_by_text('Боя с таким кодом нет').wait_for(timeout=25000); print('неверный код: сообщение есть')
     A.set_viewport_size({'width': 750, 'height': 340}); A.wait_for_timeout(300); shot(A, '16-land-menu'); A.get_by_role('button', name='Тренировка').click(); wait(A, 'duel.info.playing&&duel.info.locked', 60); A.wait_for_timeout(400); shot(A, '17-land-train')
     A.mouse.click(750 - 26 * 340 / 360, 26 * 340 / 360); wait(A, '!duel.info.playing'); A.set_viewport_size({'width': 393, 'height': 695})
     # призраки: поворот телефона подделываем событиями датчика, бот наводится на цель по обеим осям

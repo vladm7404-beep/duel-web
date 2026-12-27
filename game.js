@@ -351,7 +351,7 @@ function drawBar() {
     p.textContent = tr(match.enemyReady ? 'Соперник готов и ждёт вас.' : r ? 'Ждём, пока соперник нажмёт «Готов».' : note || 'Соперник выбирает оружие.'); p.className = '';
     $('bar').replaceChildren(p, btn(r ? 'Ждём' : 'Готов', () => { match.ready(performance.now()); drawBar(); }, 'main', { disabled: r }), btn('Выйти', () => leave('')));
   } else {
-    $('bar').replaceChildren(...(note ? [p] : []), btn('Создать бой', () => begin(host), 'main'), btn('Войти по коду', () => begin(() => askCode())), btn('Тренировка', () => begin(train), 'third'), btn('Призраки', () => { const ask = askMotion(); loadGhosts(); begin(survive, false, ask); }, 'third'), btn('Аркада', () => { wakeAudio(); arcadeMenu(mazeApi); }, 'third main arcade'), btn('Команды', () => { wakeAudio(); teamMenu(mazeApi); }, 'third'));
+    $('bar').replaceChildren(...(note ? [p] : []), btn('Создать бой', () => begin(host), 'main'), btn('Аркада', () => { wakeAudio(); arcadeMenu(mazeApi); }, 'main'), btn('Тренировка', () => begin(train), 'third'), btn('Призраки', () => { const ask = askMotion(); loadGhosts(); begin(survive, false, ask); }, 'third'), btn('По коду', () => begin(() => askCode()), 'third'), btn('Команды', () => { wakeAudio(); teamMenu(mazeApi); }, 'third'));
   }
 }
 /** Камеру и модель готовим заранее, чтобы запрос не всплыл посреди боя. */
@@ -372,7 +372,7 @@ function showCode() {
   const share = btn('Отправить ссылку', async () => {
     try { if (canShare()) await shareIt({ title: tr('Дуэль в кадре'), text: trf('Заходи в бой, код {0}', net.code), url }); else { await navigator.clipboard.writeText(url); share.textContent = tr('Ссылка скопирована'); } } catch { /* передумал */ }
   }, 'main');
-  sheet(el('h2', { textContent: 'Ждём соперника', className: 'wait' }), el('p', { textContent: 'Второй игрок открывает игру, нажимает «Войти по коду» и вводит:' }), el('div', { className: 'code', textContent: net.code }), el('p', { textContent: 'Не сворачивайте игру, пока он не войдёт.' }), row(share, btn('Отмена', () => leave(''))));
+  sheet(el('h2', { textContent: 'Ждём соперника', className: 'wait' }), el('p', { textContent: 'Второй игрок открывает игру, нажимает «По коду» и вводит:' }), el('div', { className: 'code', textContent: net.code }), el('p', { textContent: 'Не сворачивайте игру, пока он не войдёт.' }), row(share, btn('Отмена', () => leave(''))));
 }
 function askCode(v = '') {
   const i = el('input', { inputMode: 'numeric', maxLength: 5, placeholder: '00000', value: v, autocomplete: 'off' }); i.setAttribute('aria-label', tr('Код боя'));
