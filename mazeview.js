@@ -65,7 +65,7 @@ function preload(n) { for (const f of ['t_foes', 't_spider', 't_props', 't_bosse
 
 function start(n) {
   preload(n); api.closeSheet(); run = new Run(n, undefined, gift()); look = LOOK[run.level.place]; floor = null;
-  kit = api.kit().map(w => ({ w, gun: new Gun({ ...w, auto: true, reload: w.reload * run.gift.reload, mag: Math.round(w.mag * run.gift.mag) }), ic: pic(`icon_${w.id}${api.skin() ? '_' + api.skin() : ''}`) })); slot = 0; shotAt = swingAt = -1e6; swapAt = 0; shake = 0; bits = []; marks = []; trails = []; nums = []; says = []; rings = []; blasts = []; shots = hits = 0; pad.move = pad.aim = null; pad.keys.clear();
+  kit = api.kit().map(w => ({ w, gun: new Gun({ ...w, ...w.hot, auto: true, reload: w.reload * run.gift.reload, mag: Math.round(w.mag * run.gift.mag) }), ic: pic(`icon_${w.id}${api.skin() ? '_' + api.skin() : ''}`) })); slot = 0; shotAt = swingAt = -1e6; swapAt = 0; shake = 0; bits = []; marks = []; trails = []; nums = []; says = []; rings = []; blasts = []; shots = hits = 0; pad.move = pad.aim = null; pad.keys.clear();
   box = api.$('maze'); cv = api.$('mazecv'); g = cv.getContext('2d'); shade ||= document.createElement('canvas'); sg = shade.getContext('2d'); api.$('mazeover').hidden = true; box.hidden = false; api.$('menu').inert = true; size(); cam.x = run.x; cam.y = run.y;
   tell(trf('Сцена {0}: {1}', n, tr(run.place.name)), 'Найдите три плёнки', 3600); api.play('clap', .8); api.awake(true); paused = false;
   started = last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
@@ -119,7 +119,7 @@ function loop(now) {
   } else if (pad.mouse && (pad.mouse.on || !FINGERS)) { const [px, py] = at(run.x, run.y); aim = Math.atan2(pad.mouse.y - py, pad.mouse.x - px); fire = pad.mouse.on; }
   react(run.ev.splice(0), now); run.load = held().slow || 1; const ev = run.tick(dt, mx, my, aim); react(ev.splice(0), now);
   if (run.state === 'play') {
-    const ok = fire && (aim === null || Math.abs(wrap(aim - run.a)) < .35), e = gun().tick(now, ok); if (e === 'shot') shoot(now); else if (e === 'spin') api.play('spin', .6); else if (e === 'loaded') api.play('mag_in', .7); else if (e === 'dry') { api.play('empty'); reload(); }
+    const ok = fire && (aim === null || Math.abs(wrap(aim - run.a)) < .35), e = gun().tick(now, ok); if (e === 'shot') { shoot(now); if (gun().over) { api.play('hiss', .8); api.play('empty', .5); } } else if (e === 'spin') api.play('spin', .6); else if (e === 'loaded') api.play('mag_in', .7); else if (e === 'dry') { api.play('empty'); reload(); }
     if (!gun().ammo && !gun().reloading && now - Math.max(shotAt, swapAt) > 300) reload(); react(run.ev.splice(0), now);
   }
   const look2 = pad.aim?.far || pad.mouse?.on ? 1.1 : .5; const cx = run.x + Math.cos(run.a) * look2 + run.vx * .12, cy = run.y + Math.sin(run.a) * look2 + run.vy * .12, k = 1 - Math.exp(-dt / 170); cam.x += (cx - cam.x) * k; cam.y += (cy - cam.y) * k; shake *= Math.exp(-dt / 90);
@@ -130,7 +130,7 @@ function shoot(now) {
   if (blade()) { swings++; swingAt = now; api.play('swing', .8, (w.id === 'k2' ? .76 : .95) + Math.random() * .1); if (swings % 2) api.play('hak' + (1 + Math.random() * 4 | 0), .7, VOX[star()] || 1);
  const n = Math.round(w.cal.damage * run.power * run.gift.blade * run.fury), q = run.slash(n, w.slash); if (q?.box) hits++; else if (q) { hits++; const big = q.kill; num(q.f, n); spray(q.f, big ? 0 : 8); setTimeout(() => run && api.play('chop', .8), 60); if (big && run.hp < run.full) { run.hp = Math.min(run.full, run.hp + w.heal); api.play('heal', .4); } } return; }
   api.feel(api.recoil(w)); api.play(w.cal.sound, .75, .97 + Math.random() * .06); if (w.rack) setTimeout(() => run && held() === w && api.play(w.rack, .6), 280); shake = Math.min(1, shake + .12 + w.cal.damage * w.pellets / 160);
-  let any = false; const dmg = w.cal.damage * run.power * run.fury, sum = new Map(), [mxp, myp] = muzzle();
+  let any = false; const dmg = w.cal.damage * (w.hot?.dmg || 1) * run.power * run.fury, sum = new Map(), [mxp, myp] = muzzle();
   for (let i = 0; i < w.pellets; i++) { const a = run.a + (Math.random() - .5) * 2 * (w.pellets > 1 ? .17 : gun().spread * 1.3), b = run.bullet(a, dmg, w.cls === 'sniper'); for (const f of b.hits) { any = true; sum.set(f, (sum.get(f) || 0) + dmg); } const ex = run.x + Math.cos(a) * b.len, ey = run.y + Math.sin(a) * b.len; trails.push({ x: mxp, y: myp, ex, ey, t: now, w: w.pellets > 1 ? 1 : 1 + w.cal.damage / 45 }); if (b.box) any = true; if (!b.hits.length) puff(ex, ey, now); }
   for (const [f, n] of sum) { num(f, n); spray(f, 5); } if (any) { hits++; api.play('hit', .35); }
 }
@@ -233,6 +233,7 @@ function dusk(now) {
 function glow(now, vis) {
   g.globalCompositeOperation = 'lighter';
   const spot = (x, y, r, c, a) => { const [px, py] = at(x, y), q = g.createRadialGradient(px, py, 0, px, py, r * T); q.addColorStop(0, `rgba(${c},${a})`); q.addColorStop(1, `rgba(${c},0)`); g.fillStyle = q; g.fillRect(px - r * T, py - r * T, r * 2 * T, r * 2 * T); };
+  if (gun().heat > .45 && !blade()) { const [x, y] = muzzle(); spot(x, y, .4, '255,70,30', (gun().heat - .45) * 1.1); }
   const t = now - shotAt; if (t < 60 && !blade()) { const [x, y] = muzzle(); spot(x, y, .9, '255,190,90', .9 * (1 - t / 60)); spot(run.x, run.y, 3.4, '255,170,80', .28 * (1 - t / 60)); const [px, py] = at(x, y); g.save(); g.translate(px, py); g.rotate(run.a); g.fillStyle = '#fff0c0'; const s = T * (.16 + held().cal.damage * held().pellets / 420); g.beginPath(); g.moveTo(-s * .3, 0); g.lineTo(s * .2, -s * .45); g.lineTo(s * 1.7, 0); g.lineTo(s * .2, s * .45); g.fill(); g.restore(); }
   for (const f of vis) if (f.kind === 'ghost' && !f.dead) spot(f.x, f.y, .8, '110,210,255', .28); for (const p of run.shots) { if (p.kind === 'toast') spot(p.x, p.y, .4, '255,140,50', .35); else if (p.kind === 'plasma') spot(p.x, p.y, .45, '255,110,235', .5); else if (p.kind === 'rocket') spot(p.x - Math.cos(p.a) * .25, p.y - Math.sin(p.a) * .25, .5, '255,160,60', .7); }
   for (const f of vis) if (f.kind === 'bomb' && !f.dead) spot(f.x - Math.cos(f.a) * .26, f.y - Math.sin(f.a) * .26, .45, '255,170,60', .55 + .3 * Math.sin(now / 40 + f.id));
@@ -307,6 +308,7 @@ function slots(now, L, Rr, Bt) {
   const land = W > H, w = 58 * u, h = 34 * u, gap = 5 * u, n = kit.length, w0 = held(), gn = gun(), h0 = home(), y = land ? Bt - h : h0.y - R() - 24 * u - h, x = land ? W / 2 - (w * n + gap * (n - 1)) / 2 : Rr - w;
   kit.forEach((k, i) => { const px = land ? x + i * (w + gap) : x, py = land ? y : y - (n - 1 - i) * (h + gap), on = i === slot; chip(px, py, w, h, on ? ACID : 'rgba(220,217,208,.72)'); if (ready(k.ic)) { const s = Math.min((w - 8 * u) / k.ic.naturalWidth, (h - 9 * u) / k.ic.naturalHeight); g.drawImage(k.ic, px + w / 2 - k.ic.naturalWidth * s / 2, py + h / 2 - k.ic.naturalHeight * s / 2, k.ic.naturalWidth * s, k.ic.naturalHeight * s); } zones.push({ x: px + w / 2, y: py + h / 2, w: w / 2 + 3 * u, h: h / 2 + gap / 2, act: () => take(i) }); });
   if (blade()) return; const ax = land ? x - 14 * u : L, ay = land ? Bt - 9 * u : y + h, low = gn.ammo <= gn.w.mag / 5, al = land ? 'right' : 'left'; // патроны: нажал и перезарядил
+  if (gn.w.heat && gn.heat > .02 && !gn.reloading) { const bw = 74 * u, c = gn.over ? (Math.floor(now / 140) % 2 ? '#ff3b26' : '#ff8a5c') : gn.heat > .7 ? '#ff6a2e' : '#ffc53d'; chip(land ? ax - bw : ax, ay - 43 * u, bw, 6 * u, 'rgba(0,0,0,.6)'); g.save(); g.beginPath(); g.rect(land ? ax - bw : ax, ay - 43 * u, bw * gn.heat, 6 * u); g.clip(); chip(land ? ax - bw : ax, ay - 43 * u, bw, 6 * u, c); g.restore(); if (gn.over) txt('Перегрев', ax, ay - 48 * u, 12, '#ff8a5c', { align: al }); }
   if (gn.reloading) { const p = gn.progress(now), bw = 74 * u; chip(land ? ax - bw : ax, ay - 12 * u, bw, 9 * u, 'rgba(0,0,0,.6)'); g.save(); g.beginPath(); g.rect(land ? ax - bw : ax, ay - 12 * u, bw * p, 9 * u); g.clip(); chip(land ? ax - bw : ax, ay - 12 * u, bw, 9 * u, ACID); g.restore(); txt('Перезарядка', ax, ay - 18 * u, 12, WHITE, { align: al }); }
   else { const s = String(gn.ammo); g.font = `900 ${30 * u}px ${HEAD}`; const sw = g.measureText(s).width; if (land) { const mw = txt('/' + gn.w.mag, ax, ay, 14, DIM, { align: 'right' }); txt(s, ax - mw - 3 * u, ay, 30, low ? RED : WHITE, { w: 900, face: HEAD, align: 'right' }); } else { txt(s, ax, ay, 30, low ? RED : WHITE, { w: 900, face: HEAD }); txt('/' + gn.w.mag, ax + sw + 4 * u, ay, 14, DIM); } }
   zones.push({ x: land ? ax - 40 * u : ax + 40 * u, y: ay - 14 * u, w: 44 * u, h: 22 * u, act: reload });

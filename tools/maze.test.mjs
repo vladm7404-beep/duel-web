@@ -62,3 +62,10 @@ test('ярость Эль Санчо: плавно растёт, половин�
   const { fury, GIFT } = await import('../maze.js'); let was = 1; for (let h = 100; h >= 0; h--) { const k = fury(h / 100, .5); assert.ok(k >= was && k <= 1.5); was = k; }
   assert.equal(fury(1, .5), 1); assert.equal(fury(.12, .5), 1.5); assert.ok(Math.abs(fury(.5, .5) - 1.21) < .01); assert.equal(fury(.1, 0), 1); const r = new Run(1, 5, GIFT.sancho); r.hp = 15; assert.ok(r.fury > 1.46);
 });
+test('пулемёт в лабиринте перегревается: зажать огонь и стоять у босса мало', () => {
+  for (const id of ['m1', 'm2']) {
+    const w = weaponById(id), run = q => { const g = new Gun(q), at = []; for (let t = 0; t < 12000; t += 16) if (g.tick(t, true) === 'shot') at.push(t); return { g, at }; };
+    const hot = run({ ...w, ...w.hot }), cold = run(w); const gap = Math.max(...hot.at.slice(1).map((t, i) => t - hot.at[i])); assert.ok(gap >= w.hot.cool, `${id}: пауза ${gap}`); assert.ok(hot.at.indexOf(hot.at.find((t, i) => hot.at[i + 1] - t > 1000)) + 1 === w.hot.heat); assert.equal(cold.g.heat, 0);
+    const g = new Gun({ ...w, ...w.hot }); let n = 0; for (let t = 0; t < 14000; t += 16) if (g.tick(t, t % 2600 < 1500) === 'shot') n++; assert.ok(!g.over, id + ': короткими очередями не перегревается'); assert.ok(n > 40);
+  }
+});

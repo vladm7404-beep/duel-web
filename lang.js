@@ -64,6 +64,7 @@ const ROWS = [
   ['Темп', 'Fire rate', 'Темп', 'Cadence', '射速', 'Cadencia', 'Cadência'],
   ['{0} в мин', '{0}/min', '{0} за хв', '{0}/min', '{0}/分', '{0}/min', '{0}/min'],
   ['одиночный', 'single', 'одиночний', 'coup par coup', '单发', 'tiro a tiro', 'tiro único'],
+  ['Перегрев', 'Overheated', 'Перегрів', 'Surchauffe', '过热', 'Sobrecalentada', 'Superaquecida'],
   ['Перезарядка', 'Reload', 'Перезарядка', 'Recharge', '换弹', 'Recarga', 'Recarga'],
   ['{0} с', '{0} s', '{0} с', '{0} s', '{0}秒', '{0} s', '{0} s'],
   ['Оружие', 'Weapon', 'Зброя', 'Arme', '武器', 'Arma', 'Arma'],

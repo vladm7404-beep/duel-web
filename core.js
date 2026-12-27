@@ -44,9 +44,10 @@ export const WEAPONS = [
   // Ближний бой. Патронов нет, поэтому урон свой, не по калибру. pvp – урон в командном бою, arm и slash – на сколько клеток достаёт там и в лабиринте, swing – длительность взмаха, grip – где кулак на картинке.
   { id: 'k1', name: 'Дубль', cls: 'melee', cal: { label: 'мачете-хлопушка', damage: 40, sound: 'swing' }, mag: Infinity, rpm: 52, auto: true, reload: 0, spread: 0, bloom: 0, sprite: [0.0822, -0.4039, 0.4005, 0.9039, 0.1465, -0.2482], pellets: 1, zoom: 2, reach: 2.3, heal: 5, pvp: 60, arm: 1.6, slash: 1.25, swing: 640, grip: [.42, .97] },
   { id: 'k2', name: 'Рагнар', cls: 'melee', cal: { label: 'боевой топор', damage: 65, sound: 'swing' }, mag: Infinity, rpm: 36, auto: true, reload: 0, spread: 0, bloom: 0, sprite: [-0.125, -0.3715, 0.6076, 0.8715, 0.1465, -0.2482], pellets: 1, zoom: 2, reach: 2.9, heal: 8, pvp: 95, arm: 2, slash: 1.65, swing: 860, grip: [.618, .969] },
+  // hot действует только в лабиринте: через heat выстрелов подряд ствол перегревается и остывает cool мс, dmg – доля урона.
   // Пулемёты. slow – во сколько раз медленнее бежит боец, spin – сколько раскручиваются стволы.
-  W('m1', 'Бучер', 'mg', 'c556', 100, 800, true, 5000, .009, .0042, [-0.1111, -0.0475, 0.8634, 0.5475, 0.0817, -0.0083], { slow: .7 }),
-  W('m2', 'Циркулярка', 'mg', 'c556', 200, 1200, true, 7000, .012, .0022, [-0.0023, -0.0428, 0.4606, 0.5428, 0.086, -0.0123], { slow: .4, spin: 700 }),
+  W('m1', 'Бучер', 'mg', 'c556', 100, 800, true, 5000, .009, .0042, [-0.1111, -0.0475, 0.8634, 0.5475, 0.0817, -0.0083], { slow: .7, hot: { heat: 40, cool: 2400, dmg: .9 } }),
+  W('m2', 'Циркулярка', 'mg', 'c556', 200, 1200, true, 7000, .012, .0022, [-0.0023, -0.0428, 0.4606, 0.5428, 0.086, -0.0123], { slow: .4, spin: 700, hot: { heat: 60, cool: 3200, dmg: .85 } }),
 ];
 export const weaponById = id => WEAPONS.find(w => w.id === id);
 
@@ -56,7 +57,7 @@ export const SUITS = [['', 'Без'], ['trooper', 'Спецназ'], ['robot', '
 
 /** Ствол в руках: патроны, темп, перезарядка, разброс. */
 export class Gun {
-  constructor(w) { this.w = w; this.refill(); this.next = 0; this.last = -1; this.turn = 0; }
+  constructor(w) { this.w = w; this.refill(); this.next = 0; this.last = -1; this.turn = 0; this.heat = 0; this.over = false; }
   refill() { this.ammo = this.w.mag; this.reloadAt = -1; this.bloom = 0; this.was = true; }
   get reloading() { return this.reloadAt >= 0; }
   get spread() { return this.w.spread + this.bloom; }
@@ -70,6 +71,8 @@ export class Gun {
   tick(now, pressed) {
     const dt = this.last < 0 ? 0 : now - this.last; this.last = now;
     this.bloom = Math.max(0, this.bloom - .06 * dt / 1000);
+    if (this.w.heat && (this.over || now > this.next + 40)) { this.heat = Math.max(0, this.heat - dt / this.w.cool); if (!this.heat) this.over = false; }
+    if (this.over) pressed = false;
     const fresh = pressed && !this.was; this.was = pressed; const spin = this.w.spin, still = this.turn === 0;
     if (spin) this.turn = Math.min(1, Math.max(0, this.turn + (pressed && this.ammo && !this.reloading ? dt / spin : -dt / spin / 2.5)));
     if (this.reloading) {
@@ -79,7 +82,7 @@ export class Gun {
     if (!(this.w.auto ? pressed : fresh) || now < this.next) return '';
     if (!this.ammo) return fresh ? 'dry' : '';
     if (spin && this.turn < 1) return still && this.turn > 0 ? 'spin' : '';
-    this.ammo--;
+    this.ammo--; if (this.w.heat && (this.heat = Math.min(1, this.heat + 1 / this.w.heat)) > .999) { this.heat = 1; this.over = true; }
     this.bloom = Math.min(.055, this.bloom + this.w.bloom);
     const step = 60000 / this.w.rpm;
     this.next = (now - this.next < step ? this.next : now) + step;
