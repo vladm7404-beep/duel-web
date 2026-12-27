@@ -45,8 +45,8 @@ export const WEAPONS = [
   { id: 'k1', name: 'Дубль', cls: 'melee', cal: { label: 'мачете-хлопушка', damage: 40, sound: 'swing' }, mag: Infinity, rpm: 52, auto: true, reload: 0, spread: 0, bloom: 0, sprite: [0.0822, -0.4039, 0.4005, 0.9039, 0.1465, -0.2482], pellets: 1, zoom: 2, reach: 2.3, heal: 5, pvp: 60, arm: 1.6, slash: 1.25, swing: 640, grip: [.42, .97] },
   { id: 'k2', name: 'Рагнар', cls: 'melee', cal: { label: 'боевой топор', damage: 65, sound: 'swing' }, mag: Infinity, rpm: 36, auto: true, reload: 0, spread: 0, bloom: 0, sprite: [-0.125, -0.3715, 0.6076, 0.8715, 0.1465, -0.2482], pellets: 1, zoom: 2, reach: 2.9, heal: 8, pvp: 95, arm: 2, slash: 1.65, swing: 860, grip: [.618, .969] },
   // Пулемёты. slow – во сколько раз медленнее бежит боец, spin – сколько раскручиваются стволы.
-  W('m1', 'Бучер', 'mg', 'c556', 100, 800, true, 5000, .009, .0042, [-0.1111, -0.0475, 0.8634, 0.5475, 0.0817, -0.0083], { slow: .85 }),
-  W('m2', 'Циркулярка', 'mg', 'c556', 200, 1200, true, 7000, .012, .0022, [-0.0023, -0.0428, 0.4606, 0.5428, 0.086, -0.0123], { slow: .6, spin: 700 }),
+  W('m1', 'Бучер', 'mg', 'c556', 100, 800, true, 5000, .009, .0042, [-0.1111, -0.0475, 0.8634, 0.5475, 0.0817, -0.0083], { slow: .7 }),
+  W('m2', 'Циркулярка', 'mg', 'c556', 200, 1200, true, 7000, .012, .0022, [-0.0023, -0.0428, 0.4606, 0.5428, 0.086, -0.0123], { slow: .4, spin: 700 }),
 ];
 export const weaponById = id => WEAPONS.find(w => w.id === id);
 
