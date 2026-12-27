@@ -9,7 +9,8 @@ function net(lag) {
   return n;
 }
 test('по 4 ствола каждого вида, магазина хватает на победу', () => {
-  for (const c of ['pistol', 'smg', 'rifle']) assert.equal(WEAPONS.filter(w => w.cls === c).length, 4);
+  for (const c of ['pistol', 'smg', 'rifle']) assert.equal(WEAPONS.filter(w => w.cls === c && !w.dual).length, 4);
+  const s5 = WEAPONS[20]; assert.equal(s5.id, 's5'); assert.ok(s5.dual && s5.mag === 60 && Math.round(s5.mag * 1.3) === 78);
   for (const w of WEAPONS) assert.ok(w.mag * w.cal.damage * w.pellets >= 100, w.name);
   for (const c of ['shotgun', 'sniper']) assert.equal(WEAPONS.filter(w => w.cls === c).length, 2);
 });

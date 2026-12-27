@@ -300,6 +300,7 @@ function drawMenu() {
   $('seg').replaceChildren(...[['gun', 'Оружие'], ['skin', 'Раскраска'], ['suit', 'Костюм']].map(([k, t]) => { const b = el('button', { type: 'button', textContent: t, onclick: () => { panel = k; drawMenu(); } }); b.setAttribute('aria-pressed', k === panel); return b; }));
   $('load').replaceChildren(...[[main, 'Основное'], [side, 'Пистолет'], [knife, 'Ближний бой']].map(([w, t]) => { const b = el('button', { type: 'button', onclick: () => { shown = w; tab = w.cls; panel = 'gun'; drawMenu(); } }, el('img', { src: art('icon', w, skin), alt: `${tr(t)}: ${tr(w.name)}` })); b.setAttribute('aria-pressed', w === shown); return b; }));
   $('tabs').replaceChildren(...CLASSES.map(([k, t]) => { const b = el('button', { type: 'button', textContent: t, onclick: () => { tab = k; drawMenu(); } }); b.setAttribute('aria-pressed', k === tab); return b; }));
+  $('cards').classList.toggle('five', WEAPONS.filter(w => w.cls === tab).length > 4);
   $('cards').replaceChildren(...WEAPONS.filter(w => w.cls === tab).map(w => {
     const b = el('button', { type: 'button', onclick: () => choose(() => { shown = w; if (isSide(w)) { side = w; store.set('side', w.id); } else if (isMain(w)) { main = w; store.set('main', w.id); } else { knife = w; store.set('blade', w.id); } play(w.id === 'k1' ? 'clap' : isBlade(w) ? 'chop' : 'mag_in', .6); }) }, el('img', { src: art('icon', w, skin), alt: '' }), el('b', { textContent: w.name, className: tr(w.name).length > 9 ? 'long' : '' }), el('span', { textContent: w.cal.label }));
     b.setAttribute('aria-pressed', w === main || w === side || w === knife); return b;
@@ -324,7 +325,7 @@ function drawHero() {
     if (key !== heroKey) return; c.width = W * d; c.height = H * d; const g = c.getContext('2d'); g.scale(d, d); g.imageSmoothingQuality = 'high';
     const top = document.querySelector('h1').offsetTop, k = Math.min((H - top) / 132, W / 122); drawFighter(g, suit, w0.id, img, W * .46, top + k * 63, k);
     if (fresh && c.animate && !matchMedia('(prefers-reduced-motion:reduce)').matches) c.animate([{ filter: 'brightness(1.9)', transform: 'scale(1.015)' }, { filter: 'brightness(1)', transform: 'none' }], { duration: 260, easing: 'ease-out' });
-  }); img.src = art('icon', w0, skin);
+  }); img.src = art(w0.dual ? 'one' : 'icon', w0, skin);
 }
 new ResizeObserver(() => { if (!$('menu').hidden) drawHero(); }).observe($('hero'));
 /** Выбор языка: сразу переводит всё, что на экране. */
@@ -553,7 +554,7 @@ function hands(now) {
   if (weapon === knife) return blade(im, now, since, Math.max(0, dip), G, tall);
   const ox = CW / 2 + ((tall ? .0 : .07) + .004 * Math.sin(now / 900) + .0022 * gun.turn * Math.sin(now / 7) + kick * .014 * pow) * G, oy = CH - G / 2 + (.10 + .005 * Math.sin(now / 640) + kick * .02 * pow + dip * .3) * G;
   g.save(); const px = ox + (x + w) * G, py = oy + (y + h) * G; g.translate(px, py); g.rotate((-kick * 1.6 * pow + dip * 14) * Math.PI / 180); g.translate(-px, -py);
-  if (since < 60) flash(ox + mx * G, oy + my * G, .07 * pow * G * (1 - since / 120));
+  if (since < 60) flash(ox + (weapon.dual && shots % 2 ? -mx : mx) * G, oy + my * G, .07 * pow * G * (1 - since / 120));
   g.drawImage(im, ox + x * G, oy + y * G, w * G, h * G); g.restore();
 }
 function blade(im, now, since, dip, G, tall) {

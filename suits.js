@@ -61,20 +61,22 @@ const HOLD = {
   d1: [92, .71, .72, .34, .32], d2: [88, .70, .72, .42, .46], n1: [108, .745, .8, .5, .58], n2: [108, .79, .8, .53, .5],
   r1: [84, .73, .47, .36, .24], r2: [82, .69, .5, .34, .24], r3: [84, .76, .46, .31, .24], r4: [92, .72, .75, .46, .38],
   s1: [70, .64, .67, .24, .24], s2: [52, .55, .5, .22, .42], s3: [66, .605, .58, .26, .28], s4: [58, .64, .85, .33, .85],
+  s5: [40, .70, .45],
   p1: [24, .8, .7], p2: [27, .76, .7], p3: [28, .83, .7], p4: [29, .82, .7], k1: [58, .83, .32], k2: [60, .84, .257],
   m1: [98, .77, .775, .48, .55], m2: [86, .962, .82, .573, .645],
 };
 /** Рисует бойца: (x, y) середина плеч, k пикселей в сантиметре, img картинка оружия id. */
 export function drawFighter(g, kind, id, img, x, y, k) {
-  const [len, gx, gy, fx, fy] = HOLD[id], blade = id[0] === 'k', pistol = fx === undefined && !blade;
+  const [len, gx, gy, fx, fy] = HOLD[id], blade = id[0] === 'k', dual = id === 's5', pistol = fx === undefined && !blade;
   const at = blade ? [-13, 27] : pistol ? [-1, 33] : [-9, 25], turn = blade ? -.42 : pistol ? .5 : .42, w = len * k, h = w * img.naturalHeight / img.naturalWidth;
   // Картинка смотрит стволом влево, боец держит её стволом вправо, поэтому зеркалим.
   const spot = (u, v) => { const X = (gx - u) * len, Y = (v - gy) * h / k, c = Math.cos(turn), s = Math.sin(turn); return [at[0] + X * c - Y * s, at[1] + X * s + Y * c]; };
   // Запястье не доходит до рукояти на длину ладони.
   const wrist = (e, p) => { const d = Math.hypot(p[0] - e[0], p[1] - e[1]) || 1, q = Math.max(.25, 1 - 7 / d); return [e[0] + (p[0] - e[0]) * q, e[1] + (p[1] - e[1]) * q]; };
-  const er = [-29, 25], el = blade ? [27, 27] : pistol ? [27, 27] : [31, 23], wr = wrist(er, at), wl = blade ? [30, 51] : wrist(el, pistol ? [at[0] + 3, at[1] + 2] : spot(fx, fy));
+  const er = dual ? [-31, 24] : [-29, 25], el = dual ? [31, 24] : blade ? [27, 27] : pistol ? [27, 27] : [31, 23], wr = dual ? [-20, 25] : wrist(er, at), wl = dual ? [20, 25] : blade ? [30, 51] : wrist(el, pistol ? [at[0] + 3, at[1] + 2] : spot(fx, fy));
   const M = { 0: [0, -27], 7: [9, -28], 8: [-9, -28], 11: [18, 0], 12: [-18, 0], 13: el, 14: er, 15: wl, 16: wr, 23: [9.5, 49], 24: [-9.5, 49], 25: [14, 91], 26: [-14, 91], 27: [17, 132], 28: [-18, 132] };
   const who = HEROES[kind]; if (who) { for (const i of [0, 7, 8]) M[i][1] += who.sit; for (const i of [11, 12, 23, 24, 25, 26, 27, 28]) M[i][0] *= who.wide; }
+  if (dual) return void drawSuit(g, kind || 'none', i => ({ x: x + (M[i]?.[0] || 0) * k, y: y + (M[i]?.[1] || 0) * k, c: 1 }), 35 * k, 0, true, () => { for (const q of [-1, 1]) { g.save(); g.translate(x + q * 17 * k, y + 21 * k); g.scale(-q, 1); g.rotate(.75); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 5 * k; g.shadowOffsetY = 2.5 * k; g.drawImage(img, -gx * w, -gy * h, w, h); g.restore(); } });
   drawSuit(g, kind || 'none', i => ({ x: x + (M[i]?.[0] || 0) * k, y: y + (M[i]?.[1] || 0) * k, c: 1 }), 35 * k, 0, true, () => {
     g.save(); g.translate(x + at[0] * k, y + at[1] * k); g.rotate(turn); g.scale(-1, 1);
     g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 5 * k; g.shadowOffsetY = 2.5 * k; g.drawImage(img, -gx * w, -gy * h, w, h); g.restore();

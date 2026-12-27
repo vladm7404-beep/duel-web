@@ -25,6 +25,7 @@ const ROWS = [
   ['Оса', 'Wasp', 'Оса', 'Guêpe', '黄蜂', 'Avispa', 'Vespa'],
   ['Кирпич', 'Brick', 'Цеглина', 'Brique', '板砖', 'Ladrillo', 'Tijolo'],
   ['Молот', 'Hammer', 'Молот', 'Marteau', '铁锤', 'Martillo', 'Martelo'],
+  ['Близнецы', 'Twins', 'Близнюки', 'Jumeaux', '双子', 'Gemelos', 'Gêmeos'],
   ['Рой', 'Swarm', 'Рій', 'Essaim', '蜂群', 'Enjambre', 'Enxame'],
   ['Север', 'North', 'Північ', 'Nord', '北风', 'Norte', 'Norte'],
   ['Рейнджер', 'Ranger', 'Рейнджер', 'Ranger', '游骑兵', 'Ranger', 'Ranger'],
