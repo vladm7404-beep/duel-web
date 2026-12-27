@@ -15,7 +15,10 @@ def wait(p, js, t=30, what=''):
         if p.evaluate(js): return
         p.wait_for_timeout(120)
     p.screenshot(path=f'{OUT}/fail.png'); raise SystemExit(f'НЕ ДОЖДАЛИСЬ {what or js}: {p.evaluate("duel.info")} {errs[-5:]}')
-def enter(p): p.locator('#splash.ready').click(timeout=20000); p.locator('#splash').wait_for(state='detached')
+def enter(p):
+    p.locator('#splash.ready').wait_for(timeout=20000)
+    if not p.locator('#splash.play').count(): p.locator('#splash').click()
+    p.locator('#splash.play').click(); p.locator('#splash').wait_for(state='detached')
 with sync_playwright() as pw:
     b = pw.chromium.launch(args=['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', f'--use-file-for-fake-video-capture={VIDEO}', '--autoplay-policy=no-user-gesture-required', '--enable-unsafe-swiftshader', '--disable-features=WebRtcHideLocalIpsWithMdns'])
     cx = b.new_context(viewport={'width': 393, 'height': 695}, device_scale_factor=2, has_touch=True, is_mobile=True, locale='ru-RU', permissions=['camera'])
@@ -86,7 +89,7 @@ with sync_playwright() as pw:
     for _ in range(4): A.mouse.down(); A.wait_for_timeout(120); shot(A, '28-shotgun') if _ == 0 else None; A.wait_for_timeout(300); A.mouse.up(); A.wait_for_timeout(900)
     i = A.evaluate('duel.info'); print('дробовик', i['shots'], i['hits'], i['haunt']['kills']); assert i['held'] == 'd1' and i['hits'] >= 1
     am = i['ammo']; slot(1); A.wait_for_timeout(500); i = A.evaluate('duel.info'); assert i['slot'] == 1 and i['held'] == 'p1' and i['ammo'] == 17, i; shot(A, '29-pistol')
-    slot(2); A.wait_for_timeout(500); assert A.evaluate('duel.info.held') == 'k1'; shot(A, '30-blade'); k0 = A.evaluate('duel.info.haunt.kills'); wait(A, 'duel.info.haunt.near.some(z=>z.d<2.1)', 60, 'призрак вплотную'); A.mouse.move(*fire); A.mouse.down(); A.wait_for_timeout(110); shot(A, '31-swing'); A.wait_for_timeout(90); shot(A, '31b-swing'); wait(A, f'duel.info.haunt.kills>{k0}', 60, 'убийство мачете'); A.mouse.up(); print('мачете: убийство есть, звуков загружено', A.evaluate('duel.info.sounds')); assert A.evaluate('duel.info.sounds') == len([f for f in os.listdir(ROOT + '/snd') if f != 'menu.mp3'])
+    slot(2); A.wait_for_timeout(500); assert A.evaluate('duel.info.held') == 'k1'; shot(A, '30-blade'); k0 = A.evaluate('duel.info.haunt.kills'); wait(A, 'duel.info.haunt.near.some(z=>z.d<2.1)', 60, 'призрак вплотную'); A.mouse.move(*fire); A.mouse.down(); A.wait_for_timeout(110); shot(A, '31-swing'); A.wait_for_timeout(90); shot(A, '31b-swing'); wait(A, f'duel.info.haunt.kills>{k0}', 60, 'убийство мачете'); A.mouse.up(); print('мачете: убийство есть, звуков загружено', A.evaluate('duel.info.sounds')); assert A.evaluate('duel.info.sounds') == len([f for f in os.listdir(ROOT + '/snd') if f not in ('menu.mp3', 'boot.mp3')])
     slot(0); A.wait_for_timeout(200); assert A.evaluate('duel.info.ammo') <= am + 0 or True; leave_haunt()
     hunt('Гора', 'Снайперские'); A.mouse.click(46 * u, 695 * .62); A.wait_for_timeout(500); shot(A, '32-scope'); assert A.evaluate('duel.info.aim'); wait(A, 'duel.info.locked', 20); A.mouse.move(*fire); A.mouse.down(); wait(A, "duel.info.shots>=1", 20); A.mouse.up(); i = A.evaluate('duel.info'); print('снайперка', i['shots'], i['hits']); assert i['shots'] == 1
     slot(1); A.wait_for_timeout(300); assert not A.evaluate('duel.info.aim'); A.set_viewport_size({'width': 852, 'height': 330}); A.wait_for_timeout(900); shot(A, '33-land-slots'); A.set_viewport_size({'width': 393, 'height': 695}); A.wait_for_timeout(900); leave_haunt()

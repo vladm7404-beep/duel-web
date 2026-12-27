@@ -45,13 +45,16 @@ function play(n, vol = 1, rate = 1, side) {
 }
 
 // Мелодия меню: её записал автор игры. Вступление звучит один раз, дальше круг без шва. В бою затихает.
-const LOOP = [0.4000, 38.6447], tune = { on: store.get('nomusic') !== '1', buf: null, src: null, vol: null, asked: false };
+// boot играет на заставке, menu в меню. У menu свой круг по тактам, boot сама нарастает и затихает.
+const LOOP = { boot: null, menu: [0.4000, 38.6447] }, tune = { on: store.get('nomusic') !== '1', key: '', buf: {}, src: null, vol: null, asked: {} };
 function music() {
-  const x = audio.ctx, want = tune.on && !mute && !document.hidden && !playing() && !mazeInfo() && !teamInfo();
-  if (!x || x.state !== 'running') return;
-  if (want && !tune.asked) { tune.asked = true; fetch('snd/menu.mp3').then(r => r.arrayBuffer()).then(b => x.decodeAudioData(b)).then(b => { tune.buf = b; }).catch(() => { tune.asked = false; }); }
-  if (want && tune.buf && !tune.src) { const s = tune.src = x.createBufferSource(), v = tune.vol = x.createGain(); s.buffer = tune.buf; s.loop = true; [s.loopStart, s.loopEnd] = LOOP; v.gain.value = .34; s.connect(v).connect(x.destination); s.start(); }
-  if (!want && tune.src) { const { src, vol } = tune; tune.src = null; vol.gain.setValueAtTime(vol.gain.value, x.currentTime); vol.gain.linearRampToValueAtTime(0, x.currentTime + .45); src.stop(x.currentTime + .5); }
+  const x = audio.ctx, box = $('splash'); if (!x || x.state !== 'running') return;
+  const quiet = !tune.on || mute || document.hidden || playing() || mazeInfo() || teamInfo(), key = quiet ? '' : box && !box.classList.contains('go') ? 'boot' : 'menu';
+  if (key) for (const k of key === 'boot' ? ['boot', 'menu'] : ['menu']) if (!tune.asked[k]) { tune.asked[k] = true; fetch(`snd/${k}.mp3`).then(r => r.arrayBuffer()).then(b => x.decodeAudioData(b)).then(b => { tune.buf[k] = b; music(); }).catch(() => { tune.asked[k] = false; }); }
+  if (key === tune.key || (key && !tune.buf[key])) return;
+  if (tune.src) { const { src, vol } = tune, t = key ? 1.1 : .45; tune.src = null; vol.gain.setValueAtTime(vol.gain.value, x.currentTime); vol.gain.linearRampToValueAtTime(0, x.currentTime + t); src.stop(x.currentTime + t + .05); }
+  tune.key = key; if (!key) return;
+  const s = tune.src = x.createBufferSource(), v = tune.vol = x.createGain(); s.buffer = tune.buf[key]; s.loop = true; if (LOOP[key]) [s.loopStart, s.loopEnd] = LOOP[key]; v.gain.value = .34; s.connect(v).connect(x.destination); s.start();
 }
 setInterval(music, 250); document.addEventListener('visibilitychange', music);
 
@@ -586,12 +589,15 @@ for (const t of ['gesturestart', 'contextmenu', 'dblclick']) document.addEventLi
 function splash(then) {
   const box = $('splash'), text = $('tapme');
   box.querySelector('b').textContent = tr('ДУЭЛЬ'); box.querySelector('em').textContent = tr('В КАДРЕ'); box.setAttribute('aria-label', tr('Дуэль в кадре')); text.textContent = tr('Загрузка');
-  const pics = ['art/studio.webp', ...HEROES.map(h => `art/h_${h}.webp`), ...WEAPONS.map(w => art('icon', w))], files = ['snd/menu.mp3', ...SOUNDS.map(n => `snd/${n}.mp3`)];
+  const pics = ['art/studio.webp', ...HEROES.map(h => `art/h_${h}.webp`), ...WEAPONS.map(w => art('icon', w))], files = ['snd/boot.mp3', 'snd/menu.mp3', ...SOUNDS.map(n => `snd/${n}.mp3`)];
   let done = 0, ready = false, tapped = false; const all = pics.length + files.length, step = () => { $('fill').style.transform = `scaleX(${++done / all})`; };
   const go = () => { if (box.classList.contains('go')) return; box.classList.add('go'); then(); setTimeout(() => box.remove(), 500); };
   const jobs = [...pics.map(u => new Promise(r => { const im = new Image(); im.onload = im.onerror = r; im.src = u; }).then(step)), ...files.map(u => fetch(u).then(r => r.arrayBuffer()).catch(() => {}).then(step))];
-  Promise.race([Promise.all(jobs), new Promise(r => setTimeout(r, 9000))]).then(() => { ready = true; $('fill').style.transform = 'none'; box.classList.add('ready'); text.textContent = tr('Коснитесь экрана'); if (tapped) go(); });
-  box.onclick = () => { wakeAudio(); tapped = true; if (ready) go(); };
+  // Браузер включает звук только после касания: первое запускает мелодию, второе открывает меню. Если звук уже идёт или выключен, хватает одного.
+  const say = () => { box.classList.toggle('play', ready && tapped); text.textContent = tr(!tapped ? ready ? 'Коснитесь экрана' : 'Загрузка' : ready ? 'Играть' : 'Загрузка'); };
+  if (inApp()) wakeAudio();
+  Promise.race([Promise.all(jobs), new Promise(r => setTimeout(r, 9000))]).then(() => { ready = true; $('fill').style.transform = 'none'; box.classList.add('ready'); if (audio.ctx?.state === 'running') tapped = true; say(); });
+  box.onclick = () => { const silent = !tune.on || mute; wakeAudio(); music(); if (ready && (tapped || silent)) return go(); tapped = true; say(); };
 }
 
 // ---------- старт ----------
@@ -603,4 +609,4 @@ loadModel().catch(e => console.warn('model', e));
 // Для автотестов: только чтение.
 const mazeApi = { $, el, tr, trf, btn, row, vox: voice, play, feel, recoil, awake, store, art, sheet, closeSheet, wake: wakeAudio, leave: t => leave(t), kit: () => [main, side, knife], skin: () => skin, suit: () => suit };
 wireMaze($('mazecv')); wireTeam($('mazecv'));
-window.duel = { get team() { return teamInfo(); }, get battle() { return teamRun(); }, get maze() { return mazeInfo(); }, get run() { return mazeRun(); }, get info() { return { note, frozen, sounds: Object.keys(audio.buf).length, music: !!tune.src, playing: playing(), locked, slot, held: weapon.id, ammo: gun?.ammo, aim, shots, hits, step: eye.step, ms: eye.ms, scale: eye.body?.scale, model: !!eye.model, code: net.code, enemySuit: enemy.suit, haunt: haunt && { wave: haunt.wave, state: haunt.state, hp: haunt.hp, kills: haunt.kills, heads, acc: accuracy(), left: haunt.left, tilt: tilt.on, near: haunt.list.filter(z => !z.dead).map(z => ({ id: z.id, d: z.d, el: z.el, off: wrap(z.az - heading(sight())) })) }, match: match && { state: match.state, hp: match.hp, enemyHp: match.enemyHp, my: match.my, enemy: match.enemy, round: match.round } }; } };
+window.duel = { get team() { return teamInfo(); }, get battle() { return teamRun(); }, get maze() { return mazeInfo(); }, get run() { return mazeRun(); }, get info() { return { note, frozen, sounds: Object.keys(audio.buf).length, music: !!tune.src, tune: tune.key, playing: playing(), locked, slot, held: weapon.id, ammo: gun?.ammo, aim, shots, hits, step: eye.step, ms: eye.ms, scale: eye.body?.scale, model: !!eye.model, code: net.code, enemySuit: enemy.suit, haunt: haunt && { wave: haunt.wave, state: haunt.state, hp: haunt.hp, kills: haunt.kills, heads, acc: accuracy(), left: haunt.left, tilt: tilt.on, near: haunt.list.filter(z => !z.dead).map(z => ({ id: z.id, d: z.d, el: z.el, off: wrap(z.az - heading(sight())) })) }, match: match && { state: match.state, hp: match.hp, enemyHp: match.enemyHp, my: match.my, enemy: match.enemy, round: match.round } }; } };
