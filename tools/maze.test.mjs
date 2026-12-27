@@ -17,14 +17,14 @@ export function bot(no, seed, id, aimErr = .07) {
     const T = r.target(7.5); let mx = 0, my = 0; const cx = Math.floor(r.x), cy = Math.floor(r.y); let best = 1e9, to = null;
     for (const [a, b] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) { const v = bot.d[(cy + b) * m.w + cx + a]; if (v >= 0 && v < best) { best = v; to = [cx + a + .5, cy + b + .5]; } }
     if (T && (T.d < 3 || T.f.boss)) { const a = T.a + (T.d < 2.6 ? Math.PI * .8 : Math.PI / 2) * (T.f.mode === 'beam' ? (wrap(T.a + Math.PI - T.f.a) < 0 ? -1 : 1) * (T.d < 2.6 ? -1 : 1) : Math.floor(i / 90) % 2 ? 1 : -1); mx = Math.cos(a); my = Math.sin(a); } else if (!T && to) { mx = to[0] - r.x; my = to[1] - r.y; const l = Math.hypot(mx, my) || 1; mx /= l; my /= l; }
-    r.tick(16.7, mx, my, T ? T.a : null); const e = g.tick(r.t, !!T && Math.abs(wrap(T.a - r.a)) < .3); if (!g.ammo) g.reload(r.t);
+    r.tick(16.7, mx, my, T ? T.a : null); if (r.state === 'lost' && r.map.gates && !r.bossFoe.awake && (r.lives = (r.lives ?? 2) - 1) >= 0) { r.revive(); g.refill(); } const e = g.tick(r.t, !!T && Math.abs(wrap(T.a - r.a)) < .3); if (!g.ammo) g.reload(r.t);
     if (e === 'shot') for (let k = 0; k < w.pellets; k++) r.bullet(r.a + (r.rnd() - .5) * 2 * (aimErr + w.spread), w.cal.damage, w.cls === 'sniper');
   }
   bot.d = null; return r;
 }
 test('бот проходит уровни, и поздние труднее первых', () => {
   const stuck = [], out = LEVELS.map((_, i) => { let won = 0, sec = 0, hp = 0; for (let s = 1; s <= 12; s++) { const r = bot(i + 1, s * 331, ['s1', 'r1', 'r3'][s % 3]); if (r.state === 'play') { const go = r.goal(); stuck.push([i + 1, s, r.got, r.x.toFixed(2), r.y.toFixed(2), go.x, go.y, r.hp, r.foes.filter(f => f.awake && Math.hypot(f.x - r.x, f.y - r.y) < 9).map(f => f.kind + f.x.toFixed(1) + ',' + f.y.toFixed(1) + f.mode + f.hp).join(' ')].join(' ')); } if (r.state === 'won' || (r.map.gates && r.bossFoe.awake)) { won++; sec += r.t / 1000; hp += r.hp; } } return { ур: i + 1, побед: won, сек: Math.round(sec / (won || 1)), здоровье: Math.round(hp / (won || 1)) }; });
-  console.log(stuck.join('\n')); console.log(out.map(o => JSON.stringify(o)).join('\n')); assert.ok(out[0].побед >= 5, 'до Привратника не дойти'); for (const o of out) assert.ok(o.побед >= 1, `сцена ${o.ур} непроходима`);
+  console.log(stuck.join('\n')); console.log(out.map(o => JSON.stringify(o)).join('\n')); assert.ok(out[0].побед >= 8, 'до Привратника не дойти даже с двумя повторами'); for (const o of out) assert.ok(o.побед >= 1, `сцена ${o.ур} непроходима`);
 });
 
 test('ящики: примерно в каждом втором зале, бьются пулей и мачете, проход открывается, внутри всегда что-то есть', () => {
