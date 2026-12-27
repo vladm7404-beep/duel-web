@@ -156,7 +156,7 @@ const ROWS = [
   ['Вибрация выключена', 'Vibration is off', 'Вібрацію вимкнено', 'Vibrations coupées', '震动已关闭', 'Vibración desactivada', 'Vibração desligada'],
   ['Константиныч', 'Konstantinych', 'Константинич', 'Konstantinych', '康斯坦丁内奇', 'Konstantinych', 'Konstantinych'],
   ['Люлю', 'Lulu', 'Люлю', 'Loulou', '露露', 'Lulú', 'Lulu'],
-  ['Вальхалыч', 'Valhalych', 'Вальхалич', 'Valhalytch', '瓦尔哈雷奇', 'Valhalych', 'Valhalych'],
+  ['Торгрим', 'Thorgrim', 'Торгрім', 'Thorgrim', '托尔格林', 'Thorgrim', 'Thorgrim'],
   ['Зуза', 'Zuza', 'Зуза', 'Zouza', '祖扎', 'Zuza', 'Zuza'],
   ['ВАдос', 'Vados', 'ВАдос', 'Vados', '瓦多斯', 'Vados', 'Vados'],
   ['Эль Санчо', 'El Sancho', 'Ель Санчо', 'El Sancho', '埃尔·桑乔', 'El Sancho', 'El Sancho'],
