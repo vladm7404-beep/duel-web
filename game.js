@@ -149,7 +149,7 @@ function join(code) {
 function leave(text) {
   if (match || net.conn) send('B');
   const c = net.conn; net.conn = null; match = haunt = null; enemy.suit = '';
-  const p = net.peer; net.peer = null; setTimeout(() => { try { c?.close(); } catch { /* уже закрыто */ } p?.destroy(); }, 200);
+  const p = net.peer; net.peer = null; setTimeout(() => { try { c?.close(); } catch { /* уже закрыто */ } p?.destroy(); }, 1500); // «B» должно успеть уйти и по медленной связи
   closeArena(); closeCamera(); closeSheet(); say(text || '', !!text);
 }
 setInterval(() => {
