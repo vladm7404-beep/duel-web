@@ -18,7 +18,7 @@ export const ZONES = { head: 2, body: 1, arm: .55, leg: .65 };
 export const damageTo = (w, zone) => Math.round(w.cal.damage * (ZONES[zone] ?? 1));
 /** Урон выстрела: parts = сколько пуль или дробин попало в каждое место. */
 export const damageOf = (w, parts) => Object.keys(ZONES).reduce((sum, z) => sum + damageTo(w, z) * (parts[z] || 0), 0);
-export const CLASSES = [['pistol', 'Пистолеты'], ['smg', 'Пистолеты-пулемёты'], ['rifle', 'Штурмовые винтовки'], ['shotgun', 'Дробовики'], ['sniper', 'Снайперские'], ['melee', 'Мачете']];
+export const CLASSES = [['pistol', 'Пистолеты'], ['smg', 'Пистолеты-пулемёты'], ['rifle', 'Штурмовые винтовки'], ['shotgun', 'Дробовики'], ['sniper', 'Снайперские'], ['melee', 'Ближний бой']];
 
 // Спрайт: x, y, ширина, высота, дуло x, дуло y. Доли высоты кадра от центра.
 // pellets: дробин за выстрел (урон калибра у каждой), zoom: кратность прицела, hip: разброс снайперской без прицела.
@@ -41,8 +41,9 @@ export const WEAPONS = [
   W('d2', 'Шмель', 'shotgun', 'c20', 8, 190, false, 2500, .15, .02, [-0.0868, -0.0069, 0.8125, 0.5069, 0.1043, 0.0123], { pellets: 7 }),
   W('n1', 'Шёпот', 'sniper', 'c86', 5, 48, false, 2800, .001, 0, [-0.0961, -0.0694, 0.8194, 0.5694, 0.0787, -0.0144], { zoom: 4, hip: .07, rack: 'bolt' }),
   W('n2', 'Гора', 'sniper', 'c127', 5, 42, false, 3300, .001, 0, [-0.1042, -0.1042, 0.8657, 0.6042, 0.0732, -0.0176], { zoom: 5, hip: .09, rack: 'bolt' }),
-  // Мачете-хлопушка. Патронов нет, поэтому урон свой, не по калибру.
-  { id: 'k1', name: 'Дубль', cls: 'melee', cal: { label: 'мачете-хлопушка', damage: 40, sound: 'swing' }, mag: Infinity, rpm: 52, auto: true, reload: 0, spread: 0, bloom: 0, sprite: [0.0822, -0.4039, 0.4005, 0.9039, 0.1465, -0.2482], pellets: 1, zoom: 2, reach: 2.3, heal: 5 },
+  // Ближний бой. Патронов нет, поэтому урон свой, не по калибру. pvp – урон в командном бою, arm и slash – на сколько клеток достаёт там и в лабиринте, swing – длительность взмаха, grip – где кулак на картинке.
+  { id: 'k1', name: 'Дубль', cls: 'melee', cal: { label: 'мачете-хлопушка', damage: 40, sound: 'swing' }, mag: Infinity, rpm: 52, auto: true, reload: 0, spread: 0, bloom: 0, sprite: [0.0822, -0.4039, 0.4005, 0.9039, 0.1465, -0.2482], pellets: 1, zoom: 2, reach: 2.3, heal: 5, pvp: 60, arm: 1.6, slash: 1.25, swing: 640, grip: [.42, .97] },
+  { id: 'k2', name: 'Рагнар', cls: 'melee', cal: { label: 'боевой топор', damage: 65, sound: 'swing' }, mag: Infinity, rpm: 36, auto: true, reload: 0, spread: 0, bloom: 0, sprite: [-0.125, -0.3715, 0.6076, 0.8715, 0.1465, -0.2482], pellets: 1, zoom: 2, reach: 2.9, heal: 8, pvp: 95, arm: 2, slash: 1.65, swing: 860, grip: [.618, .969] },
 ];
 export const weaponById = id => WEAPONS.find(w => w.id === id);
 

@@ -29,18 +29,18 @@ const FINGERS = navigator.maxTouchPoints > 0 || 'ontouchstart' in window || matc
 const pad = { move: null, aim: null, keys: new Set(), mouse: null }, gun = () => kit[slot].gun, held = () => kit[slot].w, blade = () => held().cls === 'melee';
 
 const pct = k => Math.round(Math.abs(k - 1) * 100), gift = () => GIFT[star()] || {};
-const SKILL = { '': () => tr('Ваш костюм'), kon: () => trf('Здоровье {0}', FULL * GIFT.kon.hp), lulu: () => trf('Бег +{0}%', pct(GIFT.lulu.speed)), vik: () => trf('Мачете +{0}%', pct(GIFT.vik.blade)), zuza: () => trf('Перезарядка −{0}%', pct(GIFT.zuza.reload)), vados: () => trf('Патроны +{0}%', pct(GIFT.vados.mag)), sancho: () => trf('Урон до +{0}%', GIFT.sancho.rage * 100) };
+const SKILL = { '': () => tr('Ваш костюм'), kon: () => trf('Здоровье {0}', FULL * GIFT.kon.hp), lulu: () => trf('Бег +{0}%', pct(GIFT.lulu.speed)), vik: () => trf('Вблизи +{0}%', pct(GIFT.vik.blade)), zuza: () => trf('Перезарядка −{0}%', pct(GIFT.zuza.reload)), vados: () => trf('Патроны +{0}%', pct(GIFT.vados.mag)), sancho: () => trf('Урон до +{0}%', GIFT.sancho.rage * 100) };
 export const voice = h => VOX[h] || 1;
 // Кем играть: свой боец в костюме или персонаж с характером.
 const CAST = [['', 'Боец'], ['kon', 'Константиныч'], ['lulu', 'Люлю'], ['vik', 'Вальхалыч'], ['zuza', 'Зуза'], ['vados', 'ВАдос'], ['sancho', 'Эль Санчо']], VOX = { lulu: 1.45, zuza: 1.32, sancho: 1.38, vik: .84, vados: .94 }; // высота голоса
 const star = () => { const h = api.store.get('hero') || ''; return CAST.some(c => c[0] === h) ? h : ''; }, who = () => star() || api.suit() || 'none';
 // Шторка под карточками: крупный портрет и характеристики рядом с обычным бойцом.
-const ABOUT = { kon: 'Выдерживает больше попаданий, чем остальные.', lulu: 'Быстрее всех добегает до укрытия и уходит из-под огня.', vik: 'Вблизи рубит мачете в полтора раза сильнее.', zuza: 'Перезаряжает любое оружие быстрее остальных.', vados: 'В магазин помещается больше патронов.', sancho: 'Чем меньше здоровья, тем больнее бьёт.' };
+const ABOUT = { kon: 'Выдерживает больше попаданий, чем остальные.', lulu: 'Быстрее всех добегает до укрытия и уходит из-под огня.', vik: 'Вблизи рубит топором и мачете в полтора раза сильнее.', zuza: 'Перезаряжает любое оружие быстрее остальных.', vados: 'В магазин помещается больше патронов.', sancho: 'Чем меньше здоровья, тем больнее бьёт.' };
 function profile(k) {
   const { el } = api, q = { hp: 1, speed: 1, blade: 1, reload: 1, mag: 1, rage: 0, ...GIFT[k] }, plus = v => v > 1 ? `+${pct(v)}%` : '';
   const row = (name, v, text) => { const up = v > 1.001, d = el('div', { className: up ? 'stat up' : 'stat' }, el('span', { textContent: name }), el('i', {}), el('b', { textContent: text || 'обычно' })); d.children[1].style.setProperty('--v', Math.min(1, v * .6)); return d; };
   return [el('img', { src: `art/h_${k}.webp`, alt: '' }), el('div', { className: 'facts' }, el('strong', { textContent: CAST.find(c => c[0] === k)[1] }), el('p', { textContent: ABOUT[k] }),
-    row('Здоровье', q.hp, String(FULL * q.hp)), row('Бег', q.speed, plus(q.speed)), row('Урон', 1 + q.rage, q.rage ? trf('до +{0}%', q.rage * 100) : ''), row('Мачете', q.blade, plus(q.blade)), row('Перезарядка', 1 / q.reload, q.reload < 1 ? `−${pct(q.reload)}%` : ''), row('Патроны', q.mag, plus(q.mag)))];
+    row('Здоровье', q.hp, String(FULL * q.hp)), row('Бег', q.speed, plus(q.speed)), row('Урон', 1 + q.rage, q.rage ? trf('до +{0}%', q.rage * 100) : ''), row('Вблизи', q.blade, plus(q.blade)), row('Перезарядка', 1 / q.reload, q.reload < 1 ? `−${pct(q.reload)}%` : ''), row('Патроны', q.mag, plus(q.mag)))];
 }
 /** Карточки персонажей. bare: без обычного бойца, для командного боя. */
 export function cast(a = api, bare = false) {
@@ -112,10 +112,10 @@ function loop(now) {
   let mx = 0, my = 0, aim = null, fire = false;
   if (pad.move) { mx = (pad.move.x - pad.move.x0) / R(); my = (pad.move.y - pad.move.y0) / R(); if (Math.hypot(mx, my) < .16) mx = my = 0; }
   for (const k of pad.keys) { mx += KEYS[k][0]; my += KEYS[k][1]; }
-  const near = blade() ? 2.4 : 9;
+  const near = blade() ? held().slash + 1.15 : 9;
   if (pad.aim) {
     fire = true; const s = pad.aim; if (s.far) { const a = Math.atan2(s.y - s.y0, s.x - s.x0), t = run.target(near + 2, a, .17); aim = t ? t.a : a; if (Math.hypot(s.x - s.x0, s.y - s.y0) < 9 * u) aim = run.a; }
-    else { const t = run.target(near) || run.box(blade() ? 2.1 : 3.6); aim = t ? t.a : null; }
+    else { const t = run.target(near) || run.box(blade() ? held().slash + .85 : 3.6); aim = t ? t.a : null; }
   } else if (pad.mouse && (pad.mouse.on || !FINGERS)) { const [px, py] = at(run.x, run.y); aim = Math.atan2(pad.mouse.y - py, pad.mouse.x - px); fire = pad.mouse.on; }
   react(run.ev.splice(0), now); const ev = run.tick(dt, mx, my, aim); react(ev.splice(0), now);
   if (run.state === 'play') {
@@ -127,8 +127,8 @@ function loop(now) {
 }
 function shoot(now) {
   const w = held(); shotAt = now; shots++;
-  if (blade()) { swings++; swingAt = now; api.play('swing', .8, .95 + Math.random() * .1); if (swings % 2) api.play('hak' + (1 + Math.random() * 4 | 0), .7, VOX[star()] || 1);
- const n = Math.round(w.cal.damage * run.power * run.gift.blade * run.fury), q = run.slash(n); if (q?.box) hits++; else if (q) { hits++; const big = q.kill; num(q.f, n); spray(q.f, big ? 0 : 8); setTimeout(() => run && api.play('chop', .8), 60); if (big && run.hp < run.full) { run.hp = Math.min(run.full, run.hp + w.heal); api.play('heal', .4); } } return; }
+  if (blade()) { swings++; swingAt = now; api.play('swing', .8, (w.id === 'k2' ? .76 : .95) + Math.random() * .1); if (swings % 2) api.play('hak' + (1 + Math.random() * 4 | 0), .7, VOX[star()] || 1);
+ const n = Math.round(w.cal.damage * run.power * run.gift.blade * run.fury), q = run.slash(n, w.slash); if (q?.box) hits++; else if (q) { hits++; const big = q.kill; num(q.f, n); spray(q.f, big ? 0 : 8); setTimeout(() => run && api.play('chop', .8), 60); if (big && run.hp < run.full) { run.hp = Math.min(run.full, run.hp + w.heal); api.play('heal', .4); } } return; }
   api.feel(api.recoil(w)); api.play(w.cal.sound, .75, .97 + Math.random() * .06); if (w.rack) setTimeout(() => run && held() === w && api.play(w.rack, .6), 280); shake = Math.min(1, shake + .12 + w.cal.damage * w.pellets / 160);
   let any = false; const dmg = w.cal.damage * run.power * run.fury, sum = new Map(), [mxp, myp] = muzzle();
   for (let i = 0; i < w.pellets; i++) { const a = run.a + (Math.random() - .5) * 2 * (w.pellets > 1 ? .17 : gun().spread * 1.3), b = run.bullet(a, dmg, w.cls === 'sniper'); for (const f of b.hits) { any = true; sum.set(f, (sum.get(f) || 0) + dmg); } const ex = run.x + Math.cos(a) * b.len, ey = run.y + Math.sin(a) * b.len; trails.push({ x: mxp, y: myp, ex, ey, t: now, w: w.pellets > 1 ? 1 : 1 + w.cal.damage / 45 }); if (b.box) any = true; if (!b.hits.length) puff(ex, ey, now); }
@@ -276,7 +276,7 @@ function hero(now, dt) {
   const [x, y] = at(run.x, run.y), k = T / 78, w = held(), i = WEAPONS.indexOf(w), pistol = w.cls === 'pistol', kind = who(), since = now - shotAt, rec = since < 110 && !blade() ? (1 - since / 110) * (3 + w.cal.damage * w.pellets / 12) : 0, step = Math.hypot(run.vx, run.vy) > .3 ? wrap(Math.atan2(run.vy, run.vx) - run.a) : 0; shadow(x, y, T * .33);
   g.save(); g.translate(x, y); g.rotate(run.a + Math.PI / 2); if (run.state === 'lost') g.globalAlpha = Math.max(.25, 1 - (run.t - run.hurtAt) / 900); const pr = gun().reloading ? Math.sin(gun().progress(now) * Math.PI) : 0, sw = now - swapAt < 280 ? 1 - (now - swapAt) / 280 : 0;
   let arms;
-  if (blade()) { const t = Math.min(1, (now - swingAt) / 260), a = t < 1 ? 1.5 - 3 * (1 - (1 - t) ** 3) : .75, hx = 8 + Math.sin(a) * 24, hy = -8 - Math.cos(a) * 24; arms = { r: [[17, -1], [21, -12], [hx, hy]], l: [[-17, -1], [-21, -13], [-12, -24]], gun: () => { const ic = kit[slot].ic; if (!ready(ic)) return; g.save(); g.translate(hx * k, hy * k); g.rotate(a + Math.PI / 2); const l = 62 * k, h = l * ic.naturalHeight / ic.naturalWidth; g.drawImage(ic, -l * .86, -h * .32, l, h); g.restore(); if (t < 1) { g.globalAlpha = .5 * (1 - t); g.strokeStyle = '#fff'; g.lineWidth = 9 * k; g.beginPath(); g.arc(8 * k, -8 * k, 66 * k, -Math.PI / 2 + a - .1, -Math.PI / 2 + 1.5); g.stroke(); g.globalAlpha = 1; } } }; }
+  if (blade()) { const t = Math.min(1, (now - swingAt) / (w.swing * .41)), a = t < 1 ? 1.5 - 3 * (1 - (1 - t) ** 3) : .75, hx = 8 + Math.sin(a) * 24, hy = -8 - Math.cos(a) * 24; arms = { r: [[17, -1], [21, -12], [hx, hy]], l: [[-17, -1], [-21, -13], [-12, -24]], gun: () => { const ic = kit[slot].ic; if (!ready(ic)) return; g.save(); g.translate(hx * k, hy * k); g.rotate(a + Math.PI / 2); const l = 62 * k, h = l * ic.naturalHeight / ic.naturalWidth; g.drawImage(ic, -l * .86, -h * (w.id === 'k2' ? .257 : .32), l, h); g.restore(); if (t < 1) { g.globalAlpha = .5 * (1 - t); g.strokeStyle = '#fff'; g.lineWidth = 9 * k; g.beginPath(); g.arc(8 * k, -8 * k, 66 * k, -Math.PI / 2 + a - .1, -Math.PI / 2 + 1.5); g.stroke(); g.globalAlpha = 1; } } }; }
   else { const [z0, z1] = AXIS[i], c = (z0 + z1) / 2, back = rec + sw * 14 + pr * 4, gy = (pistol ? -40 : -24) + back, sc = pistol ? 1.35 : 1.06, fore = pistol ? 3 : Math.min(26, z1 * .55); arms = { r: [[17, -1], [21, -13], [pistol ? 5 : 6, gy + 6]], l: [[-17, -1], [-20, -17], [pistol ? 0 : 1 - pr * 8, gy - fore + 6 + pr * 16]], gun: () => { const im = pic('t_guns'); if (!ready(im)) return; g.save(); g.translate(4 * k, gy * k); g.rotate(-pr * .35 - sw * .8); const h = 120 * k * sc, yy = -(c + 2) * k * sc; g.drawImage(im, i * 48, ['', 'gold', 'tiger'].indexOf(api.skin()) * 300, 48, 300, -h * .08 * 1.25, yy - h / 2, h * .16 * 1.25, h); g.restore(); } }; }
   body(kind, k, run.walk, step, now, run.t - run.hurtAt < 70 && run.hurtAt > 0, arms); g.restore(); g.globalAlpha = 1;
 }

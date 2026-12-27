@@ -12,9 +12,9 @@ const store = { get(k) { try { return localStorage.getItem('duel.' + k); } catch
 const known = (list, v) => list.some(([k]) => k === v) ? v : '';
 
 // С собой три вида: основное, пистолет и мачете (только против призраков).
-const KNIFE = weaponById('k1'), old = weaponById(store.get('weapon'));
-const pickOr = (id, ok, alt) => { const w = weaponById(id); return w && ok(w) ? w : alt; }, isMain = w => w.cls !== 'pistol' && w.cls !== 'melee', isSide = w => w.cls === 'pistol';
-let main = pickOr(store.get('main') || old?.id, isMain, weaponById('s1')), side = pickOr(store.get('side') || old?.id, isSide, WEAPONS[0]);
+const old = weaponById(store.get('weapon'));
+const pickOr = (id, ok, alt) => { const w = weaponById(id); return w && ok(w) ? w : alt; }, isMain = w => w.cls !== 'pistol' && w.cls !== 'melee', isSide = w => w.cls === 'pistol', isBlade = w => w.cls === 'melee';
+let main = pickOr(store.get('main') || old?.id, isMain, weaponById('s1')), side = pickOr(store.get('side') || old?.id, isSide, WEAPONS[0]), knife = pickOr(store.get('blade'), isBlade, weaponById('k1'));
 let weapon = main, shown = main, kit = [], slot = 0, drawnAt = -1e6, swings = 0, dealt = 0, where = '';
 let skin = known(SKINS, store.get('skin') || ''), suit = known(SUITS, store.get('suit') || '');
 let panel = 'gun', tab = main.cls, note = '', warn = false;
@@ -210,12 +210,12 @@ let lastHek = 0;
 function grunt() { let i; do i = 1 + Math.floor(Math.random() * 4); while (i === lastHek); lastHek = i; play('hak' + i, .8, .95 + Math.random() * .1); }
 /** Взмах «Дублем»: бьёт одного, ближайшего призрака рядом с прицелом. */
 function slash(now) {
-  shotAt = now; swings++; play('swing', .75, .93 + Math.random() * .14); grunt(); let any = false;
+  shotAt = now; swings++; play('swing', .75, (knife.id === 'k2' ? .74 : .93) + Math.random() * .14); grunt(); let any = false;
   // Только один, ближайший: seen отсортирован от дальних к ближним.
-  const v = seen.filter(v => !v.z.dead && v.z.d <= KNIFE.reach && Math.hypot(v.x - CW / 2, v.y - CH / 2) < v.s * .5 + 40 * u).pop();
-  if (v) { any = true; if (strike(now, v, KNIFE.cal.damage, false) === 'kill') { haunt.hp = Math.min(HP, haunt.hp + KNIFE.heal); play('heal', .5); } }
+  const v = seen.filter(v => !v.z.dead && v.z.d <= knife.reach && Math.hypot(v.x - CW / 2, v.y - CH / 2) < v.s * .5 + 40 * u).pop();
+  if (v) { any = true; if (strike(now, v, knife.cal.damage, false) === 'kill') { haunt.hp = Math.min(HP, haunt.hp + knife.heal); play('heal', .5); } }
   for (const c of [...haunt.kits]) { const p = kitAt(c); if (p && c.d < 4 && Math.hypot(p.x - CW / 2, p.y - CH / 2) < p.r + 60 * u) { haunt.take(c); play('heal'); } }
-  if (any) setTimeout(() => { if (playing()) { play('chop', .9, .94 + Math.random() * .12); play('clap', .45); } }, 90);
+  if (any) setTimeout(() => { if (playing()) { play('chop', .9, (knife.id === 'k2' ? .78 : .94) + Math.random() * .12); if (knife.id === 'k1') play('clap', .45); } }, 90);
 }
 let frozen = false;
 /** Пауза у призраков. В дуэли её нет: соперник живой и ждать не обязан. */
@@ -276,18 +276,18 @@ function closeSheet() { $('sheet').hidden = true; $('menu').inert = false; }
 function say(t, bad = false) { note = t; warn = bad; drawBar(); }
 
 function drawMenu() {
-  const w0 = shown, blade = w0 === KNIFE;
+  const w0 = shown, blade = isBlade(w0);
   $('gname').textContent = tr(w0.name); $('gcal').textContent = tr(w0.cal.label);
-  $('stats').replaceChildren(...(blade ? [['Урон', w0.cal.damage], ['Дальность', '2 м'], ['Патроны', 'не нужны'], ['За призрака', trf('+{0} здоровья', w0.heal)]]
+  $('stats').replaceChildren(...(blade ? [['Урон', w0.cal.damage], ['Дальность', trf('{0} м', Math.round(w0.reach))], ['Темп', trf('{0} в мин', w0.rpm)], ['За призрака', trf('+{0} здоровья', w0.heal)]]
     : [['Голова/грудь/нога', ['head', 'body', 'leg'].map(z => Math.min(HP, damageTo(w0, z) * w0.pellets)).join('/')], ['Магазин', w0.mag], w0.cls === 'sniper' ? ['Прицел', w0.zoom + '×'] : ['Темп', w0.auto ? trf('{0} в мин', w0.rpm) : 'одиночный'], ['Перезарядка', trf('{0} с', decimal((w0.reload / 1000).toFixed(1)))]])
     .map(([k, v]) => el('div', {}, el('dt', { textContent: k }), el('dd', { textContent: v }))));
   for (const k of ['gun', 'skin', 'suit']) $('p-' + k).hidden = k !== panel;
   $('seg').replaceChildren(...[['gun', 'Оружие'], ['skin', 'Раскраска'], ['suit', 'Костюм']].map(([k, t]) => { const b = el('button', { type: 'button', textContent: t, onclick: () => { panel = k; drawMenu(); } }); b.setAttribute('aria-pressed', k === panel); return b; }));
-  $('load').replaceChildren(...[[main, 'Основное'], [side, 'Пистолет'], [KNIFE, 'Мачете']].map(([w, t]) => { const b = el('button', { type: 'button', onclick: () => { shown = w; tab = w.cls; panel = 'gun'; drawMenu(); } }, el('img', { src: art('icon', w, skin), alt: `${tr(t)}: ${tr(w.name)}` })); b.setAttribute('aria-pressed', w === shown); return b; }));
+  $('load').replaceChildren(...[[main, 'Основное'], [side, 'Пистолет'], [knife, 'Ближний бой']].map(([w, t]) => { const b = el('button', { type: 'button', onclick: () => { shown = w; tab = w.cls; panel = 'gun'; drawMenu(); } }, el('img', { src: art('icon', w, skin), alt: `${tr(t)}: ${tr(w.name)}` })); b.setAttribute('aria-pressed', w === shown); return b; }));
   $('tabs').replaceChildren(...CLASSES.map(([k, t]) => { const b = el('button', { type: 'button', textContent: t, onclick: () => { tab = k; drawMenu(); } }); b.setAttribute('aria-pressed', k === tab); return b; }));
   $('cards').replaceChildren(...WEAPONS.filter(w => w.cls === tab).map(w => {
-    const b = el('button', { type: 'button', onclick: () => choose(() => { shown = w; if (isSide(w)) { side = w; store.set('side', w.id); } else if (isMain(w)) { main = w; store.set('main', w.id); } play(w === KNIFE ? 'clap' : 'mag_in', .6); }) }, el('img', { src: art('icon', w, skin), alt: '' }), el('b', { textContent: w.name }), el('span', { textContent: w.cal.label }));
-    b.setAttribute('aria-pressed', w === main || w === side || w === KNIFE); return b;
+    const b = el('button', { type: 'button', onclick: () => choose(() => { shown = w; if (isSide(w)) { side = w; store.set('side', w.id); } else if (isMain(w)) { main = w; store.set('main', w.id); } else { knife = w; store.set('blade', w.id); } play(w.id === 'k1' ? 'clap' : isBlade(w) ? 'chop' : 'mag_in', .6); }) }, el('img', { src: art('icon', w, skin), alt: '' }), el('b', { textContent: w.name }), el('span', { textContent: w.cal.label }));
+    b.setAttribute('aria-pressed', w === main || w === side || w === knife); return b;
   }));
   $('skins').replaceChildren(...SKINS.map(([k, t]) => { const b = el('button', { type: 'button', onclick: () => choose(() => { skin = k; store.set('skin', k); }) }, el('img', { src: art('icon', w0, k), alt: '' }), el('b', { textContent: t })); b.setAttribute('aria-pressed', k === skin); return b; }));
   if (!$('suits').children.length) for (const [k, t] of SUITS) {
@@ -385,7 +385,7 @@ const canShoot = () => playing() && haunt?.state !== 'over' && (!match || (match
 
 function train() { shots = hits = 0; closeSheet(); openArena(); }
 function openArena() {
-  kit = [main, side, ...(haunt ? [KNIFE] : [])].map(w => { const im = new Image(), ic = new Image(); im.src = art('fp', w, skin); ic.src = art('icon', w, skin); return { w, im, ic, gun: new Gun(w) }; });
+  kit = [main, side, ...(haunt ? [knife] : [])].map(w => { const im = new Image(), ic = new Image(); im.src = art('fp', w, skin); ic.src = art('icon', w, skin); return { w, im, ic, gun: new Gun(w) }; });
   slot = 0; weapon = main; gun = kit[0].gun; drawnAt = -1e6; trigger = null; aim = false; shotAt = hitAt = hurtAt = -1e6; sparks = []; eye.body = null; eye.step = 0;
   cam.style.transform = '';
   frozen = false; $('over').hidden = true; $('arena').hidden = false; cam.play().catch(() => {}); size();
@@ -427,7 +427,7 @@ function burst(now, n, tone = '#ff7a2e') { for (let i = 0; i < n; i++) { const a
 function pxPerUnit() { const vw = cam.videoWidth || 1280, vh = cam.videoHeight || 720; return Math.max(CW / vw, CH / vh) * Math.min(vw, vh) * mult(); }
 
 function fire(now, b) {
-  if (weapon === KNIFE) return slash(now);
+  if (weapon === knife) return slash(now);
   shotAt = now; shots++; feel(recoil(weapon)); play(weapon.cal.sound, .9, .97 + Math.random() * .06); if (weapon.rack) { const w = weapon; setTimeout(() => { if (weapon === w && playing()) play(w.rack, .7); }, 280); }
   const cone = weapon.hip && !aim ? weapon.hip : gun.spread / mult(), shot = Array.from({ length: weapon.pellets }, () => { const a = Math.random() * 6.283, r = Math.sqrt(Math.random()) * cone; return [Math.cos(a) * r, Math.sin(a) * r]; });
   if (haunt) { const k = pxPerUnit(); return hauntFire(now, shot.map(([x, y]) => [x * k, y * k])); }
@@ -493,9 +493,9 @@ function paint(now, b) {
   const ex = R - 14 * u, ey = y - 6 * u; circle(ex, ey, 14 * u, 'rgba(0,0,0,.4)'); g.strokeStyle = WHITE; g.lineWidth = 2 * u; g.beginPath(); if (haunt) { g.lineWidth = 3 * u; for (const d of [-1, 1]) { g.moveTo(ex + 3.2 * u * d, ey - 5.5 * u); g.lineTo(ex + 3.2 * u * d, ey + 5.5 * u); } } else for (const d of [-1, 1]) { g.moveTo(ex - 5 * u, ey - 5 * u * d); g.lineTo(ex + 5 * u, ey + 5 * u * d); } g.stroke(); zones.push({ x: ex, y: ey, r: 26 * u, act: () => haunt ? freeze() : leave('') });
   if (!alive) return banner('Вы выбыли', '');
 
-  if ((!match || st === 'fight') && !(haunt?.state === 'break' && !haunt.kits.length) && weapon !== KNIFE) crosshair(now, cx, cy, k);
+  if ((!match || st === 'fight') && !(haunt?.state === 'break' && !haunt.kits.length) && weapon !== knife) crosshair(now, cx, cy, k);
   // Низ слева: патроны.
-  if (weapon === KNIFE) { text(weapon.name, L + 6 * u, B - 28 * u, 30, WHITE, { w: 700, face: COND }); text('Удар вблизи, убийство лечит', L + 6 * u, B - 10 * u, 12, WHITE); }
+  if (weapon === knife) { text(weapon.name, L + 6 * u, B - 28 * u, 30, WHITE, { w: 700, face: COND }); text('Удар вблизи, убийство лечит', L + 6 * u, B - 10 * u, 12, WHITE); }
   else {
     const low = gun.ammo <= weapon.mag / 5, aw = text(String(gun.ammo), L + 6 * u, B - 28 * u, 38, low ? RED : WHITE, { w: 700, face: COND }); text('/ ' + weapon.mag, L + 12 * u + aw, B - 28 * u, 16, DIM);
     text(gun.reloading ? 'Перезарядка' : gun.ammo ? `${tr(weapon.name)}, ${tr(weapon.cal.label)}` : 'Пусто', L + 6 * u, B - 10 * u, 12, WHITE);
@@ -506,7 +506,7 @@ function paint(now, b) {
   const ry = fy - 82 * u; circle(fx, ry, 22 * u, 'rgba(0,0,0,.4)', WHITE, 1.6 * u); g.beginPath(); g.arc(fx, ry, 9 * u, -.8, 4.1); g.lineWidth = 2.2 * u; g.stroke();
   const tx = fx + Math.cos(-.8) * 9 * u, ty = ry + Math.sin(-.8) * 9 * u; g.beginPath(); g.moveTo(tx - 6 * u, ty); g.lineTo(tx + 1.5 * u, ty - 5.5 * u); g.lineTo(tx + 2.5 * u, ty + 4 * u); g.fillStyle = WHITE; g.fill(); zones.push({ x: fx, y: ry, r: 28 * u, act: () => doReload(performance.now()) });
   const zx = L + 34 * u; circle(zx, fy, 27 * u, aim ? WHITE : 'rgba(0,0,0,.4)', WHITE, 1.6 * u); text(mult() + '×', zx, fy + 6 * u, 17, aim ? '#17181a' : WHITE, { w: 700, align: 'center', shadow: false });
-  zones.push({ x: zx, y: fy, r: 40 * u, act: () => { if (weapon !== KNIFE) zoom(!aim); } });
+  zones.push({ x: zx, y: fy, r: 40 * u, act: () => { if (weapon !== knife) zoom(!aim); } });
   slots(L, fy - 40 * u);
 
   if (st === 'count') { const ms = match.left(now); text(match.round === 1 ? 'Разойдитесь на 3–7 метров' : 'Займите новую позицию', cx, cy - 74 * u, 18, WHITE, { w: 600, align: 'center' }); text(String(Math.ceil(ms / 1000)), cx, cy + 26 * u, 82 + 20 * (ms % 1000) / 1000, WHITE, { w: 700, face: COND, align: 'center' }); }
@@ -535,18 +535,18 @@ function hands(now) {
   const im = kit[slot]?.im; if (!im?.complete || !im.naturalWidth) return;
   const [x, y, w, h, mx, my] = weapon.sprite, tall = CH > CW, G = tall ? Math.min(CH, CW * 1.25) : CH, since = now - shotAt;
   const kick = since < 160 ? (1 - since / 160) ** 2 : 0, pow = Math.min(2.1, .6 + weapon.cal.damage * weapon.pellets / 34), dip = Math.max(gun.reloading ? Math.sin(gun.progress(now) * Math.PI) : 0, 1 - (now - drawnAt) / 280);
-  if (weapon === KNIFE) return blade(im, now, since, Math.max(0, dip), G, tall);
+  if (weapon === knife) return blade(im, now, since, Math.max(0, dip), G, tall);
   const ox = CW / 2 + ((tall ? .0 : .07) + .004 * Math.sin(now / 900) + kick * .014 * pow) * G, oy = CH - G / 2 + (.10 + .005 * Math.sin(now / 640) + kick * .02 * pow + dip * .3) * G;
   g.save(); const px = ox + (x + w) * G, py = oy + (y + h) * G; g.translate(px, py); g.rotate((-kick * 1.6 * pow + dip * 14) * Math.PI / 180); g.translate(-px, -py);
   if (since < 60) flash(ox + mx * G, oy + my * G, .07 * pow * G * (1 - since / 120));
   g.drawImage(im, ox + x * G, oy + y * G, w * G, h * G); g.restore();
 }
 function blade(im, now, since, dip, G, tall) {
-  const [x, y, w, h] = KNIFE.sprite, K = 1.35, p = since / 640, e = t => t * t * (3 - 2 * t), from = swings % 2 ? 34 : -96, to = swings % 2 ? -96 : 34, rest = -14 + 1.5 * Math.sin(now / 800);
+  const [x, y, w, h] = knife.sprite, [gx, gy] = knife.grip, K = 1.35, p = since / knife.swing, e = t => t * t * (3 - 2 * t), from = swings % 2 ? 34 : -96, to = swings % 2 ? -96 : 34, rest = -14 + 1.5 * Math.sin(now / 800);
   const a = p >= 1 ? rest : p < .18 ? rest + (from - rest) * e(p / .18) : p < .5 ? from + (to - from) * e((p - .18) / .32) : to + (rest - to) * e((p - .5) / .5);
   const px = CW / 2 + (tall ? .27 : .34) * G, py = CH + (.02 + dip * .45 + .006 * Math.sin(now / 640)) * G, lift = p < 1 ? Math.sin(Math.min(1, p) * Math.PI) * .16 * G : 0;
   if (p > .16 && p < .62) { const k = 1 - Math.abs(p - .36) / .28, R = h * K * G * .8; g.save(); g.translate(px, py - lift); g.globalAlpha = Math.max(0, k) * .5; g.strokeStyle = '#fff'; g.lineCap = 'butt'; for (let i = 0; i < 5; i++) { g.lineWidth = R * .09; g.beginPath(); g.arc(0, 0, R * (.62 + i * .09), (Math.min(from, to) - 80) * Math.PI / 180, (Math.max(from, to) - 95) * Math.PI / 180); g.globalAlpha *= .8; g.stroke(); } g.restore(); }
-  g.save(); g.translate(px, py - lift); g.rotate(a * Math.PI / 180); g.drawImage(im, -w * K * G * .42, -h * K * G * .97, w * K * G, h * K * G); g.restore();
+  g.save(); g.translate(px, py - lift); g.rotate(a * Math.PI / 180); g.drawImage(im, -w * K * G * gx, -h * K * G * gy, w * K * G, h * K * G); g.restore();
 }
 function flash(x, y, r) {
   const q = g.createRadialGradient(x, y, 0, x, y, r * 1.9); q.addColorStop(0, 'rgba(255,233,176,.9)'); q.addColorStop(.35, 'rgba(255,154,46,.5)'); q.addColorStop(1, 'rgba(255,106,0,0)'); circle(x, y, r * 1.9, q);
@@ -577,6 +577,6 @@ const first = () => { if (invite) { history.replaceState(null, '', location.path
 if (store.get('safe')) first(); else safety(first);
 loadModel().catch(e => console.warn('model', e));
 // Для автотестов: только чтение.
-const mazeApi = { $, el, tr, trf, btn, row, vox: voice, play, feel, recoil, awake, store, art, sheet, closeSheet, wake: wakeAudio, leave: t => leave(t), kit: () => [main, side, KNIFE], skin: () => skin, suit: () => suit };
+const mazeApi = { $, el, tr, trf, btn, row, vox: voice, play, feel, recoil, awake, store, art, sheet, closeSheet, wake: wakeAudio, leave: t => leave(t), kit: () => [main, side, knife], skin: () => skin, suit: () => suit };
 wireMaze($('mazecv')); wireTeam($('mazecv'));
 window.duel = { get team() { return teamInfo(); }, get battle() { return teamRun(); }, get maze() { return mazeInfo(); }, get run() { return mazeRun(); }, get info() { return { note, frozen, sounds: Object.keys(audio.buf).length, playing: playing(), locked, slot, held: weapon.id, ammo: gun?.ammo, aim, shots, hits, step: eye.step, ms: eye.ms, scale: eye.body?.scale, model: !!eye.model, code: net.code, enemySuit: enemy.suit, haunt: haunt && { wave: haunt.wave, state: haunt.state, hp: haunt.hp, kills: haunt.kills, heads, acc: accuracy(), left: haunt.left, tilt: tilt.on, near: haunt.list.filter(z => !z.dead).map(z => ({ id: z.id, d: z.d, el: z.el, off: wrap(z.az - heading(sight())) })) }, match: match && { state: match.state, hp: match.hp, enemyHp: match.enemyHp, my: match.my, enemy: match.enemy, round: match.round } }; } };

@@ -1,5 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
 import { Battle, Yard, fill, rest, flood, HEROES, MODES, NADES, SIZE } from '../team.js'; import { FLOOR, dice } from '../maze.js';
+import { weaponById } from '../core.js';
 const bots = (n, seed) => new Battle(n, fill(n, [], dice(seed)), seed), run = (b, s, inp) => { for (let i = 0; i < s * 30 && b.state === 'play'; i++) { b.tick(33.3, inp); b.ev.length = 0; } return b; };
 test('дворы честные и проходимые', () => {
   for (const n of [0, 1]) { const y = new Yard(n), m = y.map, d = flood(m, ...y.spots(0)[0]); let free = 0, open = 0; const used = new Set();
@@ -18,3 +19,7 @@ test('свои не ранят своих, ящик закрывает от пу
   const b = new Battle(2, [{ team: 0, hero: 'vados', main: 'r3', side: 'p1' }, { team: 0, hero: 'zuza', main: 's1', side: 'p1' }, { team: 1, hero: 'kon', main: 's1', side: 'p1' }], 3), [a, m, z] = b.units; a.x = 4.5; a.y = 13.5; m.x = 11.5; m.y = 6.5; z.x = 9.5; z.y = 13.5; for (const u of b.units) u.safe = 0; const inp = new Map([[0, { ...rest(), a: 0, fire: true }]]); for (let k = 0; k < 60; k++) b.tick(16, inp); assert.equal(z.hp, z.full); z.x = 4.5; z.y = 16.4; m.x = 4.5; m.y = 14.8; inp.get(0).a = Math.PI / 2; for (let k = 0; k < 50; k++) b.tick(16, inp); assert.equal(m.hp, m.full); assert.ok(z.hp < z.full);
 });
 test('снимок переносит бой на другой телефон', () => { const h = bots(5, 9), g = bots(5, 9); run(h, 20); g.apply(JSON.parse(JSON.stringify(h.snap())), 0); h.units.forEach((u, i) => { assert.ok(Math.abs(u.x - (g.units[i].tx ?? g.units[i].x)) < .02); assert.equal(u.dead, g.units[i].dead); assert.equal(u.kills, g.units[i].kills); }); assert.deepEqual(h.score, g.score); console.log('снимок, байт:', JSON.stringify(h.snap()).length); run(g, 5); assert.ok(g.t > h.t); });
+test('топор бьёт сильнее мачете и достаёт дальше, но реже', () => {
+  const k1 = weaponById('k1'), k2 = weaponById('k2'); assert.ok(k2.pvp > k1.pvp && k2.arm > k1.arm && k2.slash > k1.slash && k2.reach > k1.reach && k2.rpm < k1.rpm); assert.ok(k2.pvp < 100, 'обычного бойца с полным здоровьем одним ударом не убивает');
+  const b = new Battle(2, fill(2, [{ team: 0, hero: 'vik', main: 'r3', side: 'p1', blade: 'k2' }], () => .5), 7); assert.equal(b.units[0].guns[2].w.id, 'k2'); assert.equal(b.units[1].guns[2].w.id, 'k1');
+});

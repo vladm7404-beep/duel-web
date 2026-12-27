@@ -41,7 +41,7 @@ export class Battle {
     this.kits = this.yard.kits.map(([x, y]) => ({ x, y, at: 0 }));
     this.units = seats.map((s, id) => {
       const gift = { hp: 1, speed: 1, blade: 1, reload: 1, mag: 1, rage: 0, ...GIFT[s.hero] }, arm = w => new Gun({ ...w, auto: true, reload: w.reload * gift.reload, mag: Math.round(w.mag * gift.mag) });
-      const guns = [weaponById(s.main) || weaponById('r3'), weaponById(s.side) || WEAPONS[0], weaponById('k1')].map(arm);
+      const guns = [weaponById(s.main) || weaponById('r3'), weaponById(s.side) || WEAPONS[0], weaponById(s.blade)?.cls === 'melee' ? weaponById(s.blade) : weaponById('k1')].map(arm);
       return { id, team: s.team, hero: s.hero, bot: !!s.bot, gift, guns, slot: 0, full: Math.round(FULL * gift.hp), hp: 0, x: 0, y: 0, a: s.team ? Math.PI : 0, vx: 0, vy: 0, walk: 0, dead: true, back: 0, safe: 0, nades: NADES, kills: 0, deaths: 0, shotAt: -1e6, hurtAt: -1e6, dashAt: -1e6, dx: 0, dy: 0, did: rest(), mind: null };
     });
     for (const u of this.units) this.#spawn(u);
@@ -96,7 +96,7 @@ export class Battle {
   /** Луч пули: ближайший соперник или преграда. */
   ray(u, a) { const wall = this.map.ray(u.x, u.y, a, RANGE), dx = Math.cos(a), dy = Math.sin(a); let len = wall, hit = null; for (const f of this.units) { if (f.dead || f.team === u.team) continue; const x = f.x - u.x, y = f.y - u.y, d = x * dx + y * dy; if (d < 0 || d > len || Math.abs(x * dy - y * dx) > R * 1.15) continue; len = Math.max(0, d - R * .6); hit = f; } return { len, hit }; }
   #fire(u, w) {
-    u.shotAt = this.t; u.safe = 0; if (w.cls === 'melee') { const q = this.target(u, 1.6, u.a, 1.1); this.ev.push({ e: 'slash', id: u.id, h: !!q }); if (q) this.hurt(q.f, 60 * u.gift.blade * fury(u.hp / u.full, u.gift.rage), u); return; }
+    u.shotAt = this.t; u.safe = 0; if (w.cls === 'melee') { const q = this.target(u, w.arm, u.a, 1.1); this.ev.push({ e: 'slash', id: u.id, h: !!q }); if (q) this.hurt(q.f, w.pvp * u.gift.blade * fury(u.hp / u.full, u.gift.rage), u); return; }
     const lens = [], sum = new Map(), k = PVP * fury(u.hp / u.full, u.gift.rage);
     for (let i = 0; i < w.pellets; i++) { const a = u.a + (this.rnd() - .5) * 2 * (w.pellets > 1 ? .16 : this.gun(u).spread * 1.4 + .012), r = this.ray(u, a); lens.push([a, r.len]); if (r.hit) sum.set(r.hit, (sum.get(r.hit) || 0) + w.cal.damage * k * (w.cls === 'sniper' ? 1.1 : 1 - .4 * Math.min(1, r.len / RANGE))); }
     this.ev.push({ e: 'shot', id: u.id, w: WEAPONS.findIndex(q => q.id === w.id), r: lens }); for (const [f, n] of sum) this.hurt(f, n, u);

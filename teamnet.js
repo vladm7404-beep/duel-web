@@ -2,8 +2,8 @@
 import { fill, HEROES, rest } from './team.js';
 import { weaponById } from './core.js';
 
-const V = 2, PRE = 'duelcam1-t' + V + '-', QUEUES = 6, WAIT = 15000, num = (v, k) => Number.isFinite(v) ? Math.max(-k, Math.min(k, v)) : 0;
-const seatOf = j => ({ hero: HEROES.includes(j?.hero) ? j.hero : 'kon', main: weaponById(j?.main)?.id || 'r3', side: weaponById(j?.side)?.id || 'p1' });
+const V = 3, PRE = 'duelcam1-t' + V + '-', QUEUES = 6, WAIT = 15000, num = (v, k) => Number.isFinite(v) ? Math.max(-k, Math.min(k, v)) : 0;
+const seatOf = j => ({ hero: HEROES.includes(j?.hero) ? j.hero : 'kon', main: weaponById(j?.main)?.id || 'r3', side: weaponById(j?.side)?.id || 'p1', blade: j?.blade === 'k2' ? 'k2' : 'k1' });
 export const pack = i => [+i.mx.toFixed(2), +i.my.toFixed(2), i.a === null ? 9 : +i.a.toFixed(3), i.fire ? 1 : 0, i.swap, i.nade, i.dash, i.load];
 export const unpack = d => { const o = rest(); if (!Array.isArray(d)) return o; o.mx = num(d[0], 1); o.my = num(d[1], 1); o.a = d[2] === 9 ? null : num(d[2], 7); o.fire = d[3] === 1; [o.swap, o.nade, o.dash, o.load] = d.slice(4, 8).map(v => num(v, 1e6)); return o; };
 

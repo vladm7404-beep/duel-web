@@ -7,7 +7,7 @@ import { WEAPONS } from './core.js';
 import { tr, trf } from './lang.js';
 
 const BLUE = '#3f8cff', REDT = '#ff4336', MINE = '#5fe03a', WHITE = '#f6f4ee', DIM = '#b1ada5', ACID = '#d6ff2e', HEAD = 'Head,"Avenir Next",Roboto,sans-serif', SANS = '-apple-system,system-ui,Roboto,sans-serif', TAU = Math.PI * 2, KY = .788, KZ = .616, TEAM = [BLUE, REDT];
-const FRONT = [14.6, 16.9, 20.5, 22.1, 32.7, 22.1, 29.6, 25.4, 50, 47.6, 50, 51.1, 52.1, 46.1, 67.1, 72.7, 40]; // от рукояти до дула, см
+const FRONT = [14.6, 16.9, 20.5, 22.1, 32.7, 22.1, 29.6, 25.4, 50, 47.6, 50, 51.1, 52.1, 46.1, 67.1, 72.7, 40, 40]; // от рукояти до дула, см
 const PM = 130, K = 36, LAMPS = [[[6, 12], [12.5, 13], [17, 5], [2, 20], [19, 17]], [[4, 16], [13, 18], [25, 9], [31, 17], [20, 26], [27, 28], [5, 33], [22, 41], [28, 2], [13, 27]]];
 const pics = {}; let atlas = null; const pic = n => { if (!pics[n]) { pics[n] = new Image(); pics[n].src = `art/${n}.webp`; } return pics[n]; }, ready = im => im.complete && im.naturalWidth > 0;
 let api, box, cv, g, light, lg, floors = {}, lamps = [], pools = [], drops = [], ghosts = {}, decals = null, dg, b = null, me = 0, link = null, raf = 0, last = 0, W = 0, H = 0, D = 1, S = 50, u = 1, safe = [0, 0, 0, 0], zones = [], paused = false, solo = false;
@@ -15,7 +15,7 @@ let cam = { x: 0, y: 0 }, shake = 0, bits = [], trails = [], nums = [], rings = 
 const pad = { move: null, aim: null, keys: new Set(), mouse: null }, FINGERS = navigator.maxTouchPoints > 0 || 'ontouchstart' in window, R0 = () => 48 * u;
 
 function preload() { if (!atlas) fetch('art/world.json').then(r => r.json()).then(j => atlas = j).catch(() => {}); for (const h of Object.keys(NAMES)) pic('w_' + h); pic('w_guns'); pic('w_yard'); pic('w_town'); pic('g_asphalt'); pic('g_slab'); pic('g_shop'); }
-const myHero = () => { const h = api.store.get('hero'); return NAMES[h] ? h : 'kon'; }, seat = () => { const [m, s] = api.kit(); return { team: 0, hero: myHero(), main: m.id, side: s.id }; };
+const myHero = () => { const h = api.store.get('hero'); return NAMES[h] ? h : 'kon'; }, seat = () => { const [m, s, k] = api.kit(); return { team: 0, hero: myHero(), main: m.id, side: s.id, blade: k.id }; };
 
 // ---------- меню и поиск ----------
 export function teamMenu(a) {
@@ -84,7 +84,7 @@ addEventListener('keydown', e => { if (!b || e.repeat) return; if (KEYS[e.code])
 addEventListener('keyup', e => pad.keys.delete(e.code)); addEventListener('blur', () => { if (b) { pad.keys.clear(); pad.move = pad.aim = null; } });
 function steer(m) {
   let mx = 0, my = 0, a = null, fire = false; if (pad.move) { mx = (pad.move.x - pad.move.x0) / R0(); my = (pad.move.y - pad.move.y0) / R0() / KY; if (Math.hypot(mx, my) < .16) mx = my = 0; } for (const k of pad.keys) { mx += KEYS[k][0]; my += KEYS[k][1]; } const l = Math.hypot(mx, my); if (l > 1) { mx /= l; my /= l; }
-  const reach = b.gun(m).w.cls === 'melee' ? 2.6 : RANGE; if (pad.aim) { fire = true; const s = pad.aim; if (s.far && Math.hypot(s.x - s.x0, s.y - s.y0) > 9 * u) { a = Math.atan2((s.y - s.y0) / KY, s.x - s.x0); const t = b.target(m, reach + 1, a, .17); if (t) a = t.a; } else { const t = b.target(m, reach); if (t) a = t.a; else if (s.far) a = m.a; } }
+  const reach = b.gun(m).w.cls === 'melee' ? b.gun(m).w.arm + 1 : RANGE; if (pad.aim) { fire = true; const s = pad.aim; if (s.far && Math.hypot(s.x - s.x0, s.y - s.y0) > 9 * u) { a = Math.atan2((s.y - s.y0) / KY, s.x - s.x0); const t = b.target(m, reach + 1, a, .17); if (t) a = t.a; } else { const t = b.target(m, reach); if (t) a = t.a; else if (s.far) a = m.a; } }
   else if (pad.mouse && (pad.mouse.on || !FINGERS)) { const [px, py] = at(m.x, m.y, .9); a = Math.atan2((pad.mouse.y - py) / KY, pad.mouse.x - px); fire = pad.mouse.on; }
   input.mx = mx; input.my = my; input.a = a; input.fire = fire;
 }
@@ -169,7 +169,7 @@ function unit(o, now) {
   const mine = o.id === me, col = mine ? MINE : TEAM[o.team]; g.fillStyle = 'rgba(0,0,0,.34)'; g.beginPath(); g.ellipse(x, y, S * .30, S * .20, 0, 0, TAU); g.fill(); g.strokeStyle = col; g.globalAlpha = mine ? .95 : .7; g.lineWidth = (mine ? 2.4 : 1.8) * u; g.beginPath(); g.ellipse(x, y, S * .40, S * .40 * KY, 0, 0, TAU); g.stroke(); g.globalAlpha = 1;
   for (const r of rings) if (r.id === o.id) { const t = (now - r.t) / 600; if (t < 1) { g.globalAlpha = 1 - t; g.strokeStyle = r.c; g.lineWidth = 3 * u; g.beginPath(); g.ellipse(x, y, S * (.4 + t * .8), S * (.4 + t * .8) * KY, 0, 0, TAU); g.stroke(); g.globalAlpha = 1; } } if (rings.length > 24) rings.splice(0, rings.length - 24);
   const left = Math.cos(o.a) < 0, a = left ? wrap(Math.PI - o.a) : o.a, d = Math.max(0, Math.min(8, Math.round((a * 180 / Math.PI + 90) / 22.5))), v = Math.hypot(o.vx, o.vy), back = v > .5 && Math.cos(Math.atan2(o.vy, o.vx) - o.a) < -.2, step = Math.floor(o.walk / 1.7 * 8) % 8, fr = v > .5 ? 1 + (back ? 7 - step : step) : 0; { const im = shade('w_' + o.hero); if (im) { g.save(); g.globalAlpha = .34; g.transform(1, 0, -.62, .42, x, y); if (left) g.scale(-1, 1); sprite('w_' + o.hero, `${d}_${fr}`, 0, 0, k, im); g.restore(); } }
-  const gn = b.gun(o), w = WEAPONS.findIndex(q => q.id === gn.w.id), blade = gn.w.cls === 'melee', since = now - (o.kick || -1e6), rec = !blade && since < 90 ? (1 - since / 90) * .07 : 0, sw = blade && since < 240 ? since / 240 : -1, dip = gn.reloading ? Math.sin(gn.progress(b.t) * Math.PI) * .14 : 0;
+  const gn = b.gun(o), w = WEAPONS.findIndex(q => q.id === gn.w.id), blade = gn.w.cls === 'melee', since = now - (o.kick || -1e6), rec = !blade && since < 90 ? (1 - since / 90) * .07 : 0, sw = blade && since < gn.w.swing * .38 ? since / (gn.w.swing * .38) : -1, dip = gn.reloading ? Math.sin(gn.progress(b.t) * Math.PI) * .14 : 0;
   g.save(); g.translate(x, y); if (left) g.scale(-1, 1); if (b.t < o.safe && Math.floor(now / 90) % 2) g.globalAlpha = .55; const e = (d * 22.5 - 90) * Math.PI / 180, fwd = .32 - rec, gx = (Math.cos(e) * fwd - Math.sin(e) * .06) * S, gy = ((Math.sin(e) * fwd + Math.cos(e) * .06) * KY - (1.18 - dip) * KZ) * S;
   const gunIt = () => { if (sw < 0) return sprite('w_guns', `${w}_${d}`, gx, gy, k); const s = e - 1.3 + 2.6 * sw; g.save(); g.translate(gx, gy); g.rotate(-1.2 + 2.4 * sw); sprite('w_guns', `${w}_${d}`, 0, 0, k); g.restore(); g.globalAlpha = .5 * (1 - sw); g.strokeStyle = '#fff'; g.lineWidth = 5 * u; g.beginPath(); g.ellipse(0, -S * .6, S * 1.05, S * 1.05 * KY, 0, s - .9, s + .2); g.stroke(); g.globalAlpha = 1; };
   if (Math.sin(e) < -.3) gunIt(); sprite('w_' + o.hero, `${d}_${fr}`, 0, 0, k); if (now - (o.hitAt || -1e6) < 80) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = .55; sprite('w_' + o.hero, `${d}_${fr}`, 0, 0, k); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; } if (Math.sin(e) >= -.3) gunIt(); g.restore();
