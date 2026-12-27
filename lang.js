@@ -159,7 +159,7 @@ const ROWS = [
   ['Торгрим', 'Thorgrim', 'Торгрім', 'Thorgrim', '托尔格林', 'Thorgrim', 'Thorgrim'],
   ['Зуза', 'Zuza', 'Зуза', 'Zouza', '祖扎', 'Zuza', 'Zuza'],
   ['ВАдос', 'Vados', 'ВАдос', 'Vados', '瓦多斯', 'Vados', 'Vados'],
-  ['Эль Санчо', 'El Sancho', 'Ель Санчо', 'El Sancho', '埃尔·桑乔', 'El Sancho', 'El Sancho'],
+  ['Элла Санчо', 'Ella Sancho', 'Елла Санчо', 'Ella Sancho', '埃拉·桑乔', 'Ella Sancho', 'Ella Sancho'],
   ['Патроны +{0}%', 'Ammo +{0}%', 'Набої +{0}%', 'Munitions +{0}%', '弹药 +{0}%', 'Munición +{0}%', 'Munição +{0}%'],
   ['Урон до +{0}%', 'Damage up to +{0}%', 'Шкода до +{0}%', "Dégâts jusqu'à +{0}%", '伤害最高 +{0}%', 'Daño hasta +{0}%', 'Dano até +{0}%'],
   ['Урон +{0}%', 'Damage +{0}%', 'Шкода +{0}%', 'Dégâts +{0}%', '伤害 +{0}%', 'Daño +{0}%', 'Dano +{0}%'],

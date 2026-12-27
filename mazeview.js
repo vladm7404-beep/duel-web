@@ -37,7 +37,7 @@ const pct = k => Math.round(Math.abs(k - 1) * 100), gift = () => GIFT[star()] ||
 const SKILL = { '': () => tr('Ваш костюм'), kon: () => trf('Здоровье {0}', FULL * GIFT.kon.hp), lulu: () => trf('Бег +{0}%', pct(GIFT.lulu.speed)), vik: () => trf('Вблизи +{0}%', pct(GIFT.vik.blade)), zuza: () => trf('Перезарядка −{0}%', pct(GIFT.zuza.reload)), vados: () => trf('Патроны +{0}%', pct(GIFT.vados.mag)), sancho: () => trf('Урон до +{0}%', GIFT.sancho.rage * 100) };
 export const voice = h => VOX[h] || 1;
 // Кем играть: свой боец в костюме или персонаж с характером.
-const CAST = [['', 'Боец'], ['kon', 'Константиныч'], ['lulu', 'Люлю'], ['vik', 'Торгрим'], ['zuza', 'Зуза'], ['vados', 'ВАдос'], ['sancho', 'Эль Санчо']], VOX = { lulu: 1.45, zuza: 1.32, sancho: 1.38, vik: .84, vados: .94 }; // высота голоса
+const CAST = [['', 'Боец'], ['kon', 'Константиныч'], ['lulu', 'Люлю'], ['vik', 'Торгрим'], ['zuza', 'Зуза'], ['vados', 'ВАдос'], ['sancho', 'Элла Санчо']], VOX = { lulu: 1.45, zuza: 1.32, sancho: 1.38, vik: .84, vados: .94 }; // высота голоса
 const star = () => { const h = api.store.get('hero') || ''; return CAST.some(c => c[0] === h) ? h : ''; }, who = () => star() || api.suit() || 'none';
 // Шторка под карточками: крупный портрет и характеристики рядом с обычным бойцом.
 const ABOUT = { kon: 'Выдерживает больше попаданий, чем остальные.', lulu: 'Быстрее всех добегает до укрытия и уходит из-под огня.', vik: 'Вблизи рубит топором и мачете в полтора раза сильнее.', zuza: 'Перезаряжает любое оружие быстрее остальных.', vados: 'В магазин помещается больше патронов.', sancho: 'Чем меньше здоровья, тем больнее бьёт.' };
