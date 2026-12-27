@@ -236,10 +236,10 @@ export class Run {
     return true;
   }
   /** Одна пуля или дробина: летит до стены, снайперская прошивает всех. Возвращает конец следа и раненых. */
-  bullet(a, damage, pierce = false) {
+  bullet(a, damage, pierce = false, boss = 1) {
     const wall = this.map.ray(this.x, this.y, a, 16), c = Math.cos(a), n = Math.sin(a), on = [];
     for (const f of this.foes) { if (f.dead || f.air) continue; const x = f.x - this.x, y = f.y - this.y, l = x * c + y * n, off = Math.abs(x * n - y * c), r = f.r + .08; if (l > 0 && off < r && l - Math.sqrt(r * r - off * off) < wall) on.push([l, f]); }
-    on.sort((p, q) => p[0] - q[0]); const list = pierce ? on : on.slice(0, 1); for (const [, f] of list) this.strike(f, damage); const box = (pierce || !list.length) && this.crack(this.x + c * (wall + .02), this.y + n * (wall + .02), damage);
+    on.sort((p, q) => p[0] - q[0]); const list = pierce ? on : on.slice(0, 1); for (const [, f] of list) this.strike(f, f.boss ? damage * boss : damage); const box = (pierce || !list.length) && this.crack(this.x + c * (wall + .02), this.y + n * (wall + .02), damage);
     return { len: pierce || !list.length ? wall : Math.max(0, list[0][0] - list[0][1].r * .5), hits: list.map(([, f]) => f), box };
   }
   /** Мачете: только один, ближайший, в пределах вытянутой руки. */

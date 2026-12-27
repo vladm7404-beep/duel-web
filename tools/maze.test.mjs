@@ -64,7 +64,7 @@ test('ярость Эль Санчо: плавно растёт, половин�
 });
 test('пулемёт в лабиринте перегревается: зажать огонь и стоять у босса мало', () => {
   for (const id of ['m1', 'm2']) {
-    const w = weaponById(id), run = q => { const g = new Gun(q), at = []; for (let t = 0; t < 12000; t += 16) if (g.tick(t, true) === 'shot') at.push(t); return { g, at }; };
+    const w = weaponById(id), run = q => { const g = new Gun(q), at = []; for (let t = 0; t < 16000; t += 16) if (g.tick(t, true) === 'shot') at.push(t); return { g, at }; };
     const hot = run({ ...w, ...w.hot }), cold = run(w); const gap = Math.max(...hot.at.slice(1).map((t, i) => t - hot.at[i])); assert.ok(gap >= w.hot.cool, `${id}: пауза ${gap}`); assert.ok(hot.at.indexOf(hot.at.find((t, i) => hot.at[i + 1] - t > 1000)) + 1 === w.hot.heat); assert.equal(cold.g.heat, 0);
     const g = new Gun({ ...w, ...w.hot }); let n = 0; for (let t = 0; t < 14000; t += 16) if (g.tick(t, t % 2600 < 1500) === 'shot') n++; assert.ok(!g.over, id + ': короткими очередями не перегревается'); assert.ok(n > 40);
   }
