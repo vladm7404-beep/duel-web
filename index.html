@@ -13,9 +13,15 @@
 <meta name="robots" content="noindex">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
+<link rel="preload" as="image" href="art/room.webp">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<button id="splash" type="button" aria-label="Дуэль в кадре">
+  <span class="room"><img src="art/room.webp" alt="" draggable="false"><i></i><svg id="tapes" viewBox="0 0 1344 756" aria-hidden="true"></svg></span>
+  <span class="logo"><b>ДУЭЛЬ</b><em>В КАДРЕ</em></span>
+  <span class="boot"><span id="tapme">Загрузка</span><span class="line"><i id="fill"></i></span></span>
+</button>
 <main id="menu">
   <section class="stage">
     <canvas id="hero" role="img"></canvas>

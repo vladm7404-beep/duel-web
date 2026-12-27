@@ -15,6 +15,7 @@ def wait(p, js, t=30, what=''):
         if p.evaluate(js): return
         p.wait_for_timeout(120)
     p.screenshot(path=f'{OUT}/fail.png'); raise SystemExit(f'НЕ ДОЖДАЛИСЬ {what or js}: {p.evaluate("duel.info")} {errs[-5:]}')
+def enter(p): p.locator('#splash.ready').click(timeout=20000); p.locator('#splash').wait_for(state='detached')
 with sync_playwright() as pw:
     b = pw.chromium.launch(args=['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', f'--use-file-for-fake-video-capture={VIDEO}', '--autoplay-policy=no-user-gesture-required', '--enable-unsafe-swiftshader', '--disable-features=WebRtcHideLocalIpsWithMdns'])
     cx = b.new_context(viewport={'width': 393, 'height': 695}, device_scale_factor=2, has_touch=True, is_mobile=True, locale='ru-RU', permissions=['camera'])
@@ -22,7 +23,7 @@ with sync_playwright() as pw:
         cx.route('**/vendor/vision_bundle.mjs', lambda r: r.fulfill(path=ROOT + '/tools/mock/vision.mjs', content_type='text/javascript'))
         cx.route('**/vendor/peerjs.min.js', lambda r: r.fulfill(path=ROOT + '/tools/mock/peer.js', content_type='text/javascript'))
     def page(n):
-        p = cx.new_page(); p.on('pageerror', lambda e: errs.append(f'{n}: {e}')); p.on('console', lambda m: errs.append(f'{n}: {m.text}') if m.type == 'error' else None); p.goto(URL); return p
+        p = cx.new_page(); p.on('pageerror', lambda e: errs.append(f'{n}: {e}')); p.on('console', lambda m: errs.append(f'{n}: {m.text}') if m.type == 'error' else None); p.goto(URL); enter(p); return p
     A = page('A'); shot = lambda p, n: p.screenshot(path=f'{OUT}/{n}.png')
     A.get_by_text('Понятно, к оружию').wait_for(); shot(A, '01-safety'); A.get_by_text('Понятно, к оружию').click()
     A.wait_for_timeout(400); shot(A, '02-menu')
@@ -111,5 +112,5 @@ with sync_playwright() as pw:
     for code, name, word in (('en', 'English', 'Create a duel'), ('uk', 'Українська', 'Створити бій'), ('fr', 'Français', 'Créer un duel'), ('es', 'Español', 'Crear duelo'), ('pt', 'Português', 'Criar duelo'), ('zh', '简体中文', '创建对战'), ('ru', 'Русский', 'Создать бой')):
         A.locator('#lang').click(); A.get_by_role('button', name=name).click(); A.get_by_role('button', name=word).wait_for(timeout=5000); shot(A, '50-lang-' + code)
     wait(A, 'duel.info.music', 20, 'мелодия меню'); A.locator('#gear').click(); A.get_by_role('button', name='Звук включён').click(); A.get_by_role('button', name='Звук выключен').wait_for(); shot(A, '51-settings'); assert A.evaluate("localStorage.getItem('duel.mute')") == '1'; A.get_by_role('button', name='Звук выключен').click(); A.get_by_role('button', name='Назад').click()
-    A.reload(); A.get_by_role('button', name='Создать бой').wait_for(timeout=20000); print('языки: семь, выбор запоминается')
+    A.reload(); enter(A); A.get_by_role('button', name='Создать бой').wait_for(timeout=20000); print('языки: семь, выбор запоминается')
     print('ошибки страницы:', [e for e in errs if 'favicon' not in e]); print('ВСЁ ПРОШЛО')

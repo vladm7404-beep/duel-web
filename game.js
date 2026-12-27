@@ -5,6 +5,7 @@ import { mazeMenu, wireMaze, mazeInfo, mazeRun, voice } from './mazeview.js';
 import { teamMenu, wireTeam, teamInfo, teamRun } from './teamview.js';
 import { feel, recoil, awake, share as shareIt, canShare, canFeel, setFeel, inApp } from './phone.js';
 import { Haunt, GHOSTS, REACH, touches, axes, axesDrag, heading, local, project, wrap } from './ghosts.js';
+import { HEROES, NAMES } from './team.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); for (const k of ['textContent', 'alt']) if (k in props) e[k] = tr(props[k]); e.append(...kids.map(tr)); return e; };
@@ -581,11 +582,30 @@ for (const t of ['pointerup', 'pointercancel']) hud.addEventListener(t, e => { i
 for (const t of ['touchstart', 'touchmove']) hud.addEventListener(t, e => e.preventDefault(), { passive: false });
 for (const t of ['gesturestart', 'contextmenu', 'dblclick']) document.addEventListener(t, e => { if (e.target.tagName !== 'INPUT') e.preventDefault(); });
 
+// ---------- заставка ----------
+// Нашивки с именами: середина, ширина, высота, поворот, наклон по картинке 1344x756.
+const TAPES = [['vik', 209, 337, 45, 10, 1, 0], ['vados', 405, 344, 34, 10, 1, 0], ['kon', 664, 427, 41, 8.5, 1, 0], ['zuza', 889, 371, 25, 8, 3, 0], ['sancho', 1046, 353, 30, 8, 2, 0], ['lulu', 1119, 361, 22, 8, 4, 0]];
+function splash(then) {
+  const box = $('splash'), text = $('tapme'), NS = 'http://www.w3.org/2000/svg', put = (up, tag, at) => { const n = document.createElementNS(NS, tag); for (const k in at) n.setAttribute(k, at[k]); return up.appendChild(n); };
+  box.querySelector('b').textContent = tr('ДУЭЛЬ'); box.querySelector('em').textContent = tr('В КАДРЕ'); box.setAttribute('aria-label', tr('Дуэль в кадре')); text.textContent = tr('Загрузка');
+  for (const [id, x, y, w, h, turn] of TAPES) {
+    const g = put($('tapes'), 'g', { transform: `translate(${x} ${y}) rotate(${turn})` }); put(g, 'rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: .8, fill: '#23251d', stroke: '#0c0c0a', 'stroke-width': .7 });
+    put(g, 'rect', { x: -w / 2 + .9, y: -h / 2 + .9, width: w - 1.8, height: h - 1.8, rx: .4, fill: 'none', stroke: '#8d8a6c', 'stroke-width': .3, 'stroke-dasharray': '1 .6' });
+    const t = put(g, 'text', { y: h * .3, 'text-anchor': 'middle', 'font-size': h * .84, fill: '#e9e3c4', class: 'tape' }); t.textContent = tr(NAMES[id]).toUpperCase(); const l = t.getComputedTextLength(); if (l > w - 3.4) { t.setAttribute('textLength', w - 3.4); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+  }
+  const pics = ['art/studio.webp', ...HEROES.map(h => `art/h_${h}.webp`), ...WEAPONS.map(w => art('icon', w))], files = ['snd/menu.mp3', ...SOUNDS.map(n => `snd/${n}.mp3`)];
+  let done = 0, ready = false, tapped = false; const all = pics.length + files.length, step = () => { $('fill').style.transform = `scaleX(${++done / all})`; };
+  const go = () => { if (box.classList.contains('go')) return; box.classList.add('go'); then(); setTimeout(() => box.remove(), 500); };
+  const jobs = [...pics.map(u => new Promise(r => { const im = new Image(); im.onload = im.onerror = r; im.src = u; }).then(step)), ...files.map(u => fetch(u).then(r => r.arrayBuffer()).catch(() => {}).then(step))];
+  Promise.race([Promise.all(jobs), new Promise(r => setTimeout(r, 9000))]).then(() => { ready = true; $('fill').style.transform = 'none'; box.classList.add('ready'); text.textContent = tr('Коснитесь экрана'); if (tapped) go(); });
+  box.onclick = () => { wakeAudio(); tapped = true; if (ready) go(); };
+}
+
 // ---------- старт ----------
 setLang(store.get('lang') || guess()); applyLang();
 const invite = /^\d{5}$/.exec(new URLSearchParams(location.search).get('c') || '')?.[0];
 const first = () => { if (invite) { history.replaceState(null, '', location.pathname); sheet(el('h2', { textContent: 'Вас зовут в бой' }), el('p', { textContent: trf('Код {0}. Оружие и костюм можно выбрать после соединения.', invite) }), row(btn('Войти в бой', () => begin(() => join(invite)), 'main'), btn('Не сейчас', closeSheet))); } };
-if (store.get('safe')) first(); else safety(first);
+splash(() => { if (store.get('safe')) first(); else safety(first); });
 loadModel().catch(e => console.warn('model', e));
 // Для автотестов: только чтение.
 const mazeApi = { $, el, tr, trf, btn, row, vox: voice, play, feel, recoil, awake, store, art, sheet, closeSheet, wake: wakeAudio, leave: t => leave(t), kit: () => [main, side, knife], skin: () => skin, suit: () => suit };

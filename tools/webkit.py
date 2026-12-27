@@ -8,7 +8,7 @@ H.extensions_map = {**H.extensions_map, '.mjs': 'text/javascript', '.wasm': 'app
 s = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=ROOT)); threading.Thread(target=s.serve_forever, daemon=True).start()
 with sync_playwright() as pw:
     b = pw.webkit.launch(); c = b.new_context(**pw.devices['iPhone 15 Pro'], locale='ru-RU'); p = c.new_page(); errs = []
-    p.on('pageerror', lambda e: errs.append(str(e))); p.goto(f'http://127.0.0.1:{s.server_port}/'); p.get_by_text('Понятно, к оружию').click(); p.get_by_role('button', name='Костюм').click(); p.get_by_role('button', name='Киборг').click(); p.wait_for_timeout(500); os.makedirs(ROOT + '/shots', exist_ok=True); p.screenshot(path=ROOT + '/shots/18-webkit.png')
+    p.on('pageerror', lambda e: errs.append(str(e))); p.goto(f'http://127.0.0.1:{s.server_port}/'); p.locator('#splash.ready').click(timeout=20000); p.get_by_text('Понятно, к оружию').click(); p.get_by_role('button', name='Костюм').click(); p.get_by_role('button', name='Киборг').click(); p.wait_for_timeout(500); os.makedirs(ROOT + '/shots', exist_ok=True); p.screenshot(path=ROOT + '/shots/18-webkit.png')
     fit = "() => { const m = document.getElementById('menu'), r = e => e.getBoundingClientRect(), f = r(document.getElementById('bar')); return m.scrollTop === 0 && scrollY === 0 && r(m).top === 0 && f.bottom <= innerHeight + 1 && [...document.querySelectorAll('.pick button')].every(b => !b.offsetParent || (r(b).height < 160 && r(b).bottom <= f.top + 1)); }"
     assert p.evaluate(fit), 'меню не помещается: костюмы'
     for tab in ('Раскраска', 'Оружие'):

@@ -5,6 +5,8 @@ const ROWS = [
   ['ДУЭЛЬ', 'DUEL', 'ДУЕЛЬ', 'DUEL', '对决', 'DUELO', 'DUELO'],
   ['В КАДРЕ', 'IN FRAME', 'У КАДРІ', 'EN CADRE', '镜头里', 'EN CUADRO', 'EM CENA'],
   ['Дуэль в кадре', 'Duel in Frame', 'Дуель у кадрі', 'Duel en cadre', '镜头对决', 'Duelo en cuadro', 'Duelo em cena'],
+  ['Загрузка', 'Loading', 'Завантаження', 'Chargement', '加载中', 'Cargando', 'Carregando'],
+  ['Коснитесь экрана', 'Tap to start', 'Торкніться екрана', "Touchez l'écran", '点击屏幕', 'Toca la pantalla', 'Toque na tela'],
   ['Язык', 'Language', 'Мова', 'Langue', '语言', 'Idioma', 'Idioma'],
   ['20 калибр', '20 gauge', '20 калібр', 'calibre 20', '20号', 'calibre 20', 'calibre 20'],
   ['12 калибр', '12 gauge', '12 калібр', 'calibre 12', '12号', 'calibre 12', 'calibre 12'],
