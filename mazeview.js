@@ -64,7 +64,30 @@ export function cast(a = api, bare = false) {
 export function arcadeMenu(a) {
   api = a; const { el, btn } = api, all = LEVELS.length, done = Math.min(all, +api.store.get('maze') || 0);
   const card = (cls, name, about, foot, act) => el('button', { type: 'button', className: 'mode ' + cls, disabled: !act, onclick: act || (() => {}) }, el('strong', { textContent: name }), el('b', { textContent: about }), el('span', { textContent: foot }));
-  api.sheet(el('h2', { textContent: 'Аркада' }), el('div', { className: 'modes' }, card('maze', 'Лабиринт', '10 комнат, в каждой свой босс', trf('Пройдено {0} из {1}', done, all), () => mazeMenu(api)), card('tower', 'Башня предела', 'Место, где проверяются возможности каждого', '100 этажей, скоро')), el('div', { className: 'row' }, btn('Назад', () => api.leave('')))); preload(Math.min(all, done + 1));
+  api.sheet(el('h2', { textContent: 'Аркада' }), el('div', { className: 'modes' }, card('maze', 'Лабиринт', '10 комнат, в каждой свой босс', trf('Пройдено {0} из {1}', done, all), () => mazeMenu(api)), card('tower', 'Башня предела', 'Место, где проверяются возможности каждого', '100 этажей, скоро', () => towerMenu(api))), el('div', { className: 'row' }, btn('Назад', () => api.leave('')))); preload(Math.min(all, done + 1));
+}
+/** Башня предела: пока витрина. Этаж: номер, название, о чём; у пятого и десятого ещё метка и имя. */
+const TOWER = [
+  ['Этажи 1–4. Забытые руины', 'Начальная зона. Знакомство с башней и её обитателями.', [
+    [1, 'Порог забвения', 'Разрушенные коридоры, старые факелы, скелеты и первые ловушки.'],
+    [2, 'Зал увядших корней', 'Подземные заросли, ядовитые растения, пауки и мутировавшие существа.'],
+    [3, 'Тюрьма безмолвия', 'Камеры заключённых, цепи, призраки и узкие проходы.'],
+    [4, 'Библиотека пепла', 'Заброшенные книги, магические ловушки и хранители знаний.']]],
+  ['Этаж 5. Первый босс', '', [[5, 'Гравен, палач забытых', 'Огромный рыцарь в ржавых доспехах. Вместо лица пустота с двумя красными глазами. Потеряв половину здоровья, двигается значительно быстрее.', 'Босс этажа']]],
+  ['Этажи 6–9. Пепельные глубины', 'Вторая зона. Башня начинает показывать свою настоящую природу.', [
+    [6, 'Пылающая расселина', 'Лавовые потоки, раскалённые мосты, огненные существа.'],
+    [7, 'Собор вечного льда', 'Ледяные залы, замороженные противники, опасные скользкие участки.'],
+    [8, 'Багровое болото', 'Кровавые воды, паразиты, мутировавшие твари.'],
+    [9, 'Механизм вечности', 'Гигантские шестерни, движущиеся стены, механические стражи.']]],
+  ['Этаж 10. Трон предела', '', [[10, 'Азраэль, первый хранитель', 'Башня назначила его первым хранителем, и он уже не помнит, сколько тысячелетий защищает десятый этаж. Его задача: не дать слабым подняться выше.', 'Хранитель этажа']]],
+];
+function towerMenu(a) {
+  api = a; const { el, btn } = api, img = n => el('img', { src: `art/t_${n}.webp`, alt: '', loading: 'lazy' });
+  const floor = ([n, name, about, tag]) => el('article', { className: tag ? 'floor boss' + (n % 10 ? '' : ' warden') : 'floor' }, img(n), el('div', {}, ...(tag ? [el('em', { textContent: tag })] : [el('i', { textContent: n })]), el('strong', { textContent: name }), el('span', { textContent: about })));
+  api.sheet(el('h2', { textContent: 'Башня предела' }), el('p', { textContent: 'Место, где проверяются возможности каждого' }),
+    ...TOWER.map(([zone, about, list]) => el('section', { className: 'zone' }, el('h3', { textContent: zone }), ...(about ? [el('p', { textContent: about })] : []), ...list.map(floor))),
+    el('p', { className: 'above', textContent: 'Этажи 11–100 ещё скрыты в облаках' }),
+    el('div', { className: 'row stick pair' }, el('button', { type: 'button', className: 'btn main', disabled: true, textContent: 'Скоро' }), btn('Назад', () => arcadeMenu(api))));
 }
 function mazeMenu(a) {
   api = a; const open = Math.min(LEVELS.length, 1 + (+api.store.get('maze') || 0)), { el, btn } = api;
