@@ -64,9 +64,9 @@ export function cast(a = api, bare = false) {
 export function arcadeMenu(a) {
   api = a; const { el, btn } = api, all = LEVELS.length, done = Math.min(all, +api.store.get('maze') || 0);
   const card = (cls, name, about, foot, act) => el('button', { type: 'button', className: 'mode ' + cls, disabled: !act, onclick: act || (() => {}) }, el('strong', { textContent: name }), el('b', { textContent: about }), el('span', { textContent: foot }));
-  api.sheet(el('h2', { textContent: 'Аркада' }), el('div', { className: 'modes' }, card('maze', 'Лабиринт', '10 комнат, в каждой свой босс', trf('Пройдено {0} из {1}', done, all), () => mazeMenu(api)), card('tower', 'Башня предела', 'Место, где проверяются возможности каждого', '100 этажей, скоро', () => towerMenu(api))), el('div', { className: 'row' }, btn('Назад', () => api.leave('')))); preload(Math.min(all, done + 1));
+  api.sheet(el('h2', { textContent: 'Аркада' }), el('div', { className: 'modes' }, card('maze', 'Лабиринт', '10 комнат, в каждой свой босс', trf('Пройдено {0} из {1}', done, all), () => mazeMenu(api)), card('tower', 'Башня предела', 'Место, где проверяются возможности каждого', '100 этажей, открыты первые 10', () => towerMenu(api))), el('div', { className: 'row' }, btn('Назад', () => api.leave('')))); preload(Math.min(all, done + 1));
 }
-/** Башня предела: пока витрина. Этаж: номер, название, о чём; у пятого и десятого ещё метка и имя. */
+/** Башня предела. Этаж: номер, название, о чём; у пятого и десятого ещё метка и имя. */
 const TOWER = [
   ['Этажи 1–4. Забытые руины', 'Начальная зона. Знакомство с башней и её обитателями.', [
     [1, 'Порог забвения', 'Разрушенные коридоры, старые факелы, скелеты и первые ловушки.'],
@@ -81,13 +81,28 @@ const TOWER = [
     [9, 'Механизм вечности', 'Гигантские шестерни, движущиеся стены, механические стражи.']]],
   ['Этаж 10. Трон предела', '', [[10, 'Азраэль, первый хранитель', 'Башня назначила его первым хранителем, и он уже не помнит, сколько тысячелетий защищает десятый этаж. Его задача: не дать слабым подняться выше.', 'Хранитель этажа']]],
 ];
+// Сама башня живёт в папке tower: объёмный движок, свой экран поверх меню. Герой и язык уходят в адресе.
+const CLIMB = { kon: 'kon', lulu: 'lulu', vik: 'torg', zuza: 'zuza', vados: 'vados', sancho: 'ella' };
+let tower = null; const climber = () => CLIMB[star()] ? star() : 'vik', times = () => { try { return JSON.parse(api.store.get('tower') || '{}'); } catch { return {}; } }, mmss = t => Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
+function climb(n) {
+  const old = tower; tower = api.el('iframe', { className: 'tower3d', title: trf('Этаж {0}', n), allow: 'autoplay', src: n === 10 ? 'tower/tron.html#' + CLIMB[climber()] : `tower/play.html#f${n}-${CLIMB[climber()]}` });
+  tower.onload = () => { try { tower?.contentWindow.focus(); } catch { /* окно уже закрыто */ } };
+  if (old) { old.src = 'about:blank'; old.remove(); } document.body.append(tower); api.$('menu').inert = true; api.awake(true);
+}
+function descend() { if (!tower) return; tower.src = 'about:blank'; tower.remove(); tower = null; api.$('menu').inert = false; api.awake(false); towerMenu(api); }
+addEventListener('message', e => {
+  if (!tower || e.source !== tower.contentWindow) return; const d = e.data || {};
+  if (d.win >= 1 && d.win <= 10) { const t = times(); t[d.win] = Math.min(t[d.win] || 1e9, Math.round(d.time) || 0); api.store.set('tower', JSON.stringify(t)); }
+  if (d.menu || d.go > 10) descend(); else if (d.go >= 1) climb(d.go | 0);
+});
 function towerMenu(a) {
-  api = a; const { el, btn } = api, img = n => el('img', { src: `art/t_${n}.webp`, alt: '', loading: 'lazy' });
-  const floor = ([n, name, about, tag]) => el('article', { className: tag ? 'floor boss' + (n % 10 ? '' : ' warden') : 'floor' }, img(n), el('div', {}, ...(tag ? [el('em', { textContent: tag })] : [el('i', { textContent: n })]), el('strong', { textContent: name }), el('span', { textContent: about })));
-  api.sheet(el('h2', { textContent: 'Башня предела' }), el('p', { textContent: 'Место, где проверяются возможности каждого' }),
+  api = a; const { el, btn } = api, done = times(), next = Math.min(10, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].find(n => !done[n]) || 10), img = n => el('img', { src: `art/t_${n}.webp`, alt: '', loading: 'lazy' });
+  const floor = ([n, name, about, tag]) => el('button', { type: 'button', className: tag ? 'floor boss' + (n % 10 ? '' : ' warden') : 'floor', onclick: () => climb(n) }, img(n), el('div', {}, ...(tag ? [el('em', { textContent: tag })] : [el('i', { textContent: n })]), el('strong', { textContent: name }), el('span', { textContent: about }), ...(done[n] ? [el('small', { textContent: trf('Пройден за {0}', mmss(done[n])) })] : [])));
+  const team = el('div', { className: 'climbers' }); for (const [k, name] of CAST) if (k) { const b = el('button', { type: 'button', onclick: () => { api.store.set('hero', k); for (const x of team.children) x.setAttribute('aria-pressed', x === b); api.play('mag_in', .6); } }, el('img', { src: `tower/art/h_${CLIMB[k]}.webp`, alt: '' }), el('b', { textContent: name })); b.setAttribute('aria-pressed', k === climber()); team.append(b); }
+  api.sheet(el('h2', { textContent: 'Башня предела' }), el('p', { textContent: 'Место, где проверяются возможности каждого' }), el('h3', { className: 'who', textContent: 'Кем пойдёте' }), team,
     ...TOWER.map(([zone, about, list]) => el('section', { className: 'zone' }, el('h3', { textContent: zone }), ...(about ? [el('p', { textContent: about })] : []), ...list.map(floor))),
     el('p', { className: 'above', textContent: 'Этажи 11–100 ещё скрыты в облаках' }),
-    el('div', { className: 'row stick pair' }, el('button', { type: 'button', className: 'btn main', disabled: true, textContent: 'Скоро' }), btn('Назад', () => arcadeMenu(api))));
+    el('div', { className: 'row stick pair' }, btn(trf('Играть этаж {0}', next), () => climb(next), 'main'), btn('Назад', () => arcadeMenu(api))));
 }
 function mazeMenu(a) {
   api = a; const open = Math.min(LEVELS.length, 1 + (+api.store.get('maze') || 0)), { el, btn } = api;

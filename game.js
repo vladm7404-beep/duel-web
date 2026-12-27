@@ -49,7 +49,7 @@ function play(n, vol = 1, rate = 1, side) {
 const LOOP = { boot: null, menu: [0.4000, 38.6447] }, tune = { on: store.get('nomusic') !== '1', key: '', buf: {}, src: null, vol: null, asked: {} };
 function music() {
   const x = audio.ctx, box = $('splash'); if (!x || x.state !== 'running') return;
-  const quiet = !tune.on || mute || document.hidden || playing() || mazeInfo() || teamInfo(), key = quiet ? '' : box && !box.classList.contains('go') ? 'boot' : 'menu';
+  const quiet = !tune.on || mute || document.hidden || playing() || mazeInfo() || teamInfo() || document.querySelector('.tower3d'), key = quiet ? '' : box && !box.classList.contains('go') ? 'boot' : 'menu';
   if (key) for (const k of key === 'boot' ? ['boot', 'menu'] : ['menu']) if (!tune.asked[k]) { tune.asked[k] = true; fetch(`snd/${k}.mp3`).then(r => r.arrayBuffer()).then(b => x.decodeAudioData(b)).then(b => { tune.buf[k] = b; music(); }).catch(() => { tune.asked[k] = false; }); }
   if (key === tune.key || (key && !tune.buf[key])) return;
   if (tune.src) { const { src, vol } = tune, t = key ? 1.1 : .45; tune.src = null; vol.gain.setValueAtTime(vol.gain.value, x.currentTime); vol.gain.linearRampToValueAtTime(0, x.currentTime + t); src.stop(x.currentTime + t + .05); }
