@@ -4,7 +4,7 @@ export const PLACES = ['Склад реквизита', 'Больница ужа
 export const BOSSES = { keeper: 'Привратник', duck: 'Мама-утка', toaster: 'Шеф-тостер', spider: 'Камера-паук', star: 'Морская звезда', slime: 'Радужный слизень', robot: 'Робот-громила', syringe: 'Доктор Шприц', ufo: 'Летающая тарелка', crab: 'Капитан Краб', jack: 'Клоун из коробки' };
 export const LEVELS = [
   // parts: замок из трёх частей. В каждой к старым монстрам добавляются новые, между частями двери под ключ.
-  { boss: 'keeper', place: 5, cols: 4, rows: 6, crowd: 2.6, parts: [['candle', 'toaster'], ['candle', 'toaster', 'carpet', 'moth', 'carpet', 'moth'], ['candle', 'toaster', 'carpet', 'moth', 'armor', 'armor', 'rack', 'rack']] },
+  { boss: 'keeper', place: 5, cols: 4, rows: 6, crowd: 2.6, tough: 1.65, parts: [['candle', 'toaster'], ['candle', 'toaster', 'carpet', 'moth', 'carpet', 'moth'], ['candle', 'toaster', 'carpet', 'moth', 'armor', 'armor', 'rack', 'rack']] },
   { boss: 'toaster', place: 1, cols: 3, rows: 3, crowd: 3.2, kinds: ['zombie', 'ghost', 'toaster'] },
   { boss: 'spider', place: 2, cols: 3, rows: 4, crowd: 3, kinds: ['ghost', 'cactus', 'toaster', 'zombie'] },
   { boss: 'star', place: 3, cols: 3, rows: 4, crowd: 3.2, kinds: ['crab', 'crab', 'bomb', 'zombie'] },
@@ -22,7 +22,7 @@ export const FOES = {
   crab: { hp: 80, speed: 2.1, r: .33, bite: 9 }, bomb: { hp: 40, speed: 2.35, r: .28, bite: 0 }, jack: { hp: 200, speed: 0, r: .4, bite: 10 },
   star: { hp: 200, speed: 1, r: .4, bite: 12 }, slime: { hp: 130, speed: 1.55, r: .42, bite: 8 }, robot: { hp: 200, speed: 1, r: .4, bite: 12 }, syringe: { hp: 200, speed: 1, r: .4, bite: 13 }, ufo: { hp: 200, speed: 1, r: .4, bite: 9 },
 };
-const BOSS = { keeper: { hp: 1500, r: .78, speed: 1.35, size: 1 }, duck: { hp: 800, r: .85, speed: 1.5, size: 2.6 }, toaster: { hp: 1000, r: .85, speed: 1, size: 2.6 }, spider: { hp: 1050, r: .8, speed: 1.15, size: 1.55 }, crab: { hp: 1100, r: .85, speed: 1.5, size: 1.55 }, jack: { hp: 1150, r: .8, speed: 0, size: 1.5 },
+const BOSS = { keeper: { hp: 4000, r: .78, speed: 1.75, size: 1 }, duck: { hp: 800, r: .85, speed: 1.5, size: 2.6 }, toaster: { hp: 1000, r: .85, speed: 1, size: 2.6 }, spider: { hp: 1050, r: .8, speed: 1.15, size: 1.55 }, crab: { hp: 1100, r: .85, speed: 1.5, size: 1.55 }, jack: { hp: 1150, r: .8, speed: 0, size: 1.5 },
   star: { hp: 1050, r: .8, speed: 1.2, size: 1.55 }, slime: { hp: 950, r: .85, speed: 0, size: 1.65 }, robot: { hp: 1200, r: .8, speed: .95, size: 1.6 }, syringe: { hp: 1100, r: .7, speed: 1.6, size: 1.6 }, ufo: { hp: 1150, r: .85, speed: 1.9, size: 1.65 } };
 export const BLAST = 1.5; // радиус взрыва бомбочки
 export const FLOOR = 0, WALL = 1, PROP = 2, DOOR = 3, PITCH = 8, REELS = 3, HERO_R = .29, SPEED = 3.3, FULL = 100, CRATE_HP = 40, POWER_MS = 15000, GUARD = 50;
@@ -30,7 +30,8 @@ export const FLOOR = 0, WALL = 1, PROP = 2, DOOR = 3, PITCH = 8, REELS = 3, HERO
 export const BUFFS = ['power', 'rico', 'pierce', 'shield', 'speed'];
 /** Оружие персонажей в лабиринте: основное и пистолет. Выбирать нельзя, каждый заточен под своё. */
 export const LOADOUT = { '': ['r1', 'p1'], kon: ['d2', 'p1'], lulu: ['s1', 'p1'], vik: ['k2', 'p1'], zuza: ['n1', 'p1'], vados: ['s5', 'p1'], sancho: ['r4', 'p1'] };
-const AIR = new Set(['moth', 'swarm']);
+/** Снайперка редкая, поэтому по боссу бьёт сильнее. */
+export const onBoss = w => w.hot?.boss || (w.cls === 'sniper' ? 1.7 : 1);
 export const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 /** Повторяемая случайность: тот же номер даёт тот же лабиринт. */
 export function dice(seed) { let s = seed >>> 0 || 1; return () => { s = s + 0x6d2b79f5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -168,7 +169,7 @@ export class Run {
   get hard() { return 1 + .055 * (this.no - 1); }
   #spot(q, mid = false) { if (mid && this.map.at(q.x + 3, q.y + 3) === FLOOR) return [q.x + 3.5, q.y + 3.5]; for (let i = 0; i < 200; i++) { const x = q.x + (this.rnd() * 7 | 0), y = q.y + (this.rnd() * 7 | 0); if (this.map.at(x, y) === FLOOR && !this.items.some(o => Math.hypot(o.x - x - .5, o.y - y - .5) < 1)) return [x + .5, y + .5]; } return [q.x + 3.5, q.y + 3.5]; }
   spawn(kind, x, y, boss = false, small = false) {
-    const k = FOES[kind], b = boss ? BOSS[kind] : null, hp = Math.round((b ? b.hp : k.hp * (small ? .4 : 1)) * (b ? 1 + .03 * (this.no - 1) : this.hard));
+    const k = FOES[kind], b = boss ? BOSS[kind] : null, hp = Math.round((b ? b.hp : k.hp * (small ? .4 : 1)) * (b ? 1 + .03 * (this.no - 1) : this.hard * (this.level.tough || 1)));
     const f = { id: ++this.id, kind, x, y, a: this.rnd() * 6.28, air: 0, hp, max: hp, r: b ? b.r : k.r * (small ? .7 : 1), size: b ? b.size : small ? .65 : 1, speed: (b ? b.speed : k.speed) * (.9 + this.rnd() * .2), bite: Math.round(k.bite * (boss ? 1.3 : small ? .5 : 1)), boss, awake: false, walk: this.rnd() * 6, cd: 800 + this.rnd() * 1200, mode: '', until: 0, hitAt: -1e6, biteAt: 0, dead: 0, n: 0 };
     this.foes.push(f); return f;
   }
@@ -276,38 +277,43 @@ export class Run {
     else if (f.kind === 'cactus' && open && d < 6) { for (let i = -1; i < 2; i++) this.shoot(f, a + i * .22, 5, 6, 'needle', .08); f.cd = 2100 + this.rnd() * 800; ev.push({ e: 'spike', f }); }
     else if (f.kind === 'spider' && open) { f.n++; if (f.n % 3 === 0 && this.foes.filter(o => !o.dead).length < 13) { ev.push({ e: 'flash', f }); for (const q of [-1, 1]) { const c = this.spawn('ghost', f.x + q * 1.2, f.y); c.awake = true; } f.cd = 1500; } else { f.mode = 'aim'; f.until = t + 850; ev.push({ e: 'aim', f }); } }
   }
+  /** Передышка между фазами: две аптечки по краям зала. */
+  #aid(B) { for (const q of [1, B.w - 1]) this.items.push({ kind: 'kit', x: B.x + q, y: B.y + B.h / 2 + 2, born: this.t }); }
   /** Привратник: доспехи, рой, огненный мотылёк. */
   #keeper(f, dt, s, t, dx, dy, d, a) {
     const m = this.map, B = m.boss, ev = this.ev, turn = (to, ms) => f.a = wrap(f.a + wrap(to - f.a) * (1 - Math.exp(-dt / ms)));
     const walk = (to, v) => { const x = f.x, y = f.y, hit = m.slide(f, Math.cos(to) * v * s, Math.sin(to) * v * s, .55); f.walk += Math.hypot(f.x - x, f.y - y); return hit; };
     const fly = (to, v) => { f.x = Math.max(B.x + .7, Math.min(B.x + B.w - .7, f.x + Math.cos(to) * v * s)); f.y = Math.max(B.y + .7, Math.min(B.y + B.h - .7, f.y + Math.sin(to) * v * s)); f.walk += v * s; };
     const bite = (n, r = .85) => { if (d < r && t >= f.biteAt) { f.biteAt = t + 700; this.hurt(n, f.x, f.y); ev.push({ e: 'bite', f }); } }, seek = (x, y, v) => { const l = Math.hypot(x - f.x, y - f.y); if (l > .05) fly(Math.atan2(y - f.y, x - f.x), Math.min(v, l / s)); };
-    if (f.kind === 'swarm') { const o = f.owner; if (o.dead || o.phase !== 2) { f.dead = t || 1; return; } if (f.mode === 'dash') { fly(f.to, 7.6); bite(9); } else if (f.mode === 'split') { const u = f.side; seek(this.x + Math.cos(u) * 3.6, this.y + Math.sin(u) * 3.6, 9); turn(a, 90); } else { seek(o.x, o.y, 6); if (Math.hypot(o.x - f.x, o.y - f.y) < .4) f.dead = t || 1; } return; }
+    if (f.kind === 'swarm') { const o = f.owner; if (o.dead || o.phase !== 2) { f.dead = t || 1; return; } if (f.mode === 'dash') { fly(f.to, 8.5); bite(9, .75); } else if (f.mode === 'split') { const u = f.side; seek(this.x + Math.cos(u) * 3.6, this.y + Math.sin(u) * 3.6, 9); turn(a, 90); } else { seek(o.x, o.y, 6); if (Math.hypot(o.x - f.x, o.y - f.y) < .4) f.dead = t || 1; } return; }
     f.phase ||= 1;
-    if (f.mode === 'break') { if (t >= f.until) { f.mode = 'orbit'; f.until = t + 1400; f.phase = 2; f.fly = true; f.r = .62; this.pile = { x: f.x, y: f.y }; ev.push({ e: 'phase', f, n: 2 }); } return; }
-    if (f.mode === 'ignite') { seek(B.x + B.w / 2, B.y + B.h / 2, 3); this.dark = f.until - t < 1000; if (t >= f.until) { f.mode = 'orbit'; f.until = t + 1200; f.phase = 3; f.n = 0; f.r = .7; ev.push({ e: 'phase', f, n: 3 }); } return; }
+    if (f.mode === 'break') { if (t >= f.until) { f.mode = 'orbit'; f.until = t + 900; f.phase = 2; f.n = 0; f.fly = true; f.r = .62; this.pile = { x: f.x, y: f.y }; this.#aid(B); ev.push({ e: 'phase', f, n: 2 }); } return; }
+    if (f.mode === 'ignite') { seek(B.x + B.w / 2, B.y + B.h / 2, 3); this.dark = f.until - t < 1000; if (t >= f.until) { f.mode = 'orbit'; f.until = t + 800; f.phase = 3; f.n = 0; f.r = .7; this.#aid(B); ev.push({ e: 'phase', f, n: 3 }); } return; }
     if (f.phase === 1) {
-      if (f.mode === 'raise') { if (f.until - t > 380) turn(a, 170); f.px = f.x + Math.cos(f.a) * 1.35; f.py = f.y + Math.sin(f.a) * 1.35; if (t >= f.until) { f.mode = 'smash'; f.until = t + 720; ev.push({ e: 'slam', f, x: f.px, y: f.py }); if (Math.hypot(this.x - f.px, this.y - f.py) < 1.6) this.hurt(18, f.x, f.y); for (let i = -3; i < 4; i++) this.shots.push({ x: f.px, y: f.py, vx: Math.cos(f.a + i * .3) * 4.2, vy: Math.sin(f.a + i * .3) * 4.2, r: .1, dmg: 7, kind: 'chip', t, a: f.a + i * .3 }); } return; }
-      if (f.mode === 'smash') { if (t >= f.until) { f.mode = ''; f.cd = 650; } return; }
-      if (f.mode === 'call') { if (t >= f.until) { f.mode = ''; f.cd = 900; for (const q of [-1, 1]) { const c = this.spawn('armor', B.x + B.w / 2 + q * (B.w / 2 - .7), B.y + 1.5 + this.rnd() * (B.h - 3), false, true); c.awake = c.called = true; ev.push({ e: 'born', f: c }); } } return; }
-      if (f.mode === 'wind') { turn(a, 150); if (t >= f.until) { f.mode = 'rush'; f.to = f.a; f.until = t + 950; ev.push({ e: 'rush', f }); } return; }
-      if (f.mode === 'rush') { bite(16, 1.05); if (walk(f.to, 6.4) || t >= f.until) { f.mode = 'rest'; f.until = t + 1000; ev.push({ e: 'slam', f, x: f.x, y: f.y }); } return; }
-      if (f.mode === 'rest') { if (t >= f.until) { f.mode = ''; f.cd = 400; } return; }
+      if (f.mode === 'raise') { if (f.until - t > 230) turn(a, 110); f.px = f.x + Math.cos(f.a) * 1.35; f.py = f.y + Math.sin(f.a) * 1.35; if (t >= f.until) { f.hitsLeft--; f.mode = 'smash'; f.until = t + (f.hitsLeft > 0 ? 260 : 620); ev.push({ e: 'slam', f, x: f.px, y: f.py }); if (Math.hypot(this.x - f.px, this.y - f.py) < 1.6) this.hurt(19, f.x, f.y);
+        const ring = f.hitsLeft <= 0, n = ring ? 14 : 7; for (let i = 0; i < n; i++) { const q = ring ? f.a + i * 2 * Math.PI / n : f.a + (i - 3) * .27; this.shots.push({ x: f.px, y: f.py, vx: Math.cos(q) * (ring ? 4 : 5.4), vy: Math.sin(q) * (ring ? 4 : 5.4), r: .1, dmg: 6, kind: 'chip', t, a: q }); } } return; }
+      if (f.mode === 'smash') { if (t >= f.until) { if (f.hitsLeft > 0) { f.mode = 'raise'; f.span = 480; f.until = t + 480; ev.push({ e: 'aim', f }); } else { f.mode = ''; f.cd = 380; } } return; }
+      if (f.mode === 'call') { if (t >= f.until) { f.mode = ''; f.cd = 300; for (const q of [-1, 1, this.rnd() < .5 ? -1 : 1]) { const c = this.spawn('armor', B.x + B.w / 2 + q * (B.w / 2 - .7), B.y + 1.5 + this.rnd() * (B.h - 3), false, true); c.speed *= 1.5; c.hp = c.max = 90; c.awake = c.called = true; ev.push({ e: 'born', f: c }); } } return; }
+      if (f.mode === 'wind') { turn(a, 90); if (t >= f.until) { f.mode = 'rush'; f.to = f.a; f.until = t + 900; ev.push({ e: 'rush', f }); } return; }
+      if (f.mode === 'rush') { bite(17, 1); if (walk(f.to, 7.9) || t >= f.until) { f.rushes--; if (f.rushes > 0) { f.mode = 'wind'; f.until = t + 380; } else { f.mode = 'rest'; f.until = t + 750; } ev.push({ e: 'slam', f, x: f.x, y: f.y }); } return; }
+      if (f.mode === 'rest') { if (t >= f.until) { f.mode = ''; f.cd = 200; } return; }
       turn(a, 220); bite(f.bite, 1); if (d > 1.2) walk(this.#toward(f), f.speed); f.cd -= dt; if (f.cd > 0) return;
-      const k = f.n % 4, few = this.foes.filter(o => !o.dead && o.called).length < 3; if (k === 2 && few) { f.n++; f.mode = 'call'; f.until = t + 800; ev.push({ e: 'call', f }); } else if (k === 3 || (d > 4.5 && k !== 2)) { f.n++; f.mode = 'wind'; f.until = t + 620; ev.push({ e: 'aim', f }); } else if (d < 4.2) { f.n++; f.mode = 'raise'; f.until = t + 820; ev.push({ e: 'aim', f }); } else if (k === 2) f.n++; return;
+      const k = f.n % 4, few = this.foes.filter(o => !o.dead && o.called).length < 3; if (k === 2 && few) { f.n++; f.mode = 'call'; f.until = t + 700; ev.push({ e: 'call', f }); } else if (k === 3 || (d > 4.5 && k !== 2)) { f.n++; f.rushes = f.hp < f.max * .75 ? 3 : 2; f.mode = 'wind'; f.until = t + 520; ev.push({ e: 'aim', f }); } else if (d < 4.6) { f.n++; f.hitsLeft = f.hp < f.max * .75 ? 3 : 2; f.mode = 'raise'; f.span = 680; f.until = t + 680; ev.push({ e: 'aim', f }); } else if (k === 2) f.n++; return;
     }
     const orbit = (r, v) => { f.ang = (f.ang ?? a + Math.PI) + 1.5 * s; seek(this.x + Math.cos(f.ang) * r, this.y + Math.sin(f.ang) * r, v); };
     if (f.phase === 2) {
-      if (f.mode === 'orbit') { orbit(2.9, 4.6); turn(a, 120); bite(6, .8); if (t >= f.until) { f.mode = 'split'; f.until = t + 760; f.side = this.rnd() * 6.28; const c = this.spawn('swarm', f.x, f.y); Object.assign(c, { owner: f, awake: true, called: true, fly: true, mode: 'split', side: f.side + Math.PI, a: f.a }); f.twin = c; ev.push({ e: 'split', f }); } return; }
-      if (f.mode === 'split') { seek(this.x + Math.cos(f.side) * 3.6, this.y + Math.sin(f.side) * 3.6, 9); turn(a, 90); if (t >= f.until) { f.mode = 'dash'; f.until = t + 800; for (const q of [f, f.twin]) if (q) { q.to = Math.atan2(this.y - q.y, this.x - q.x); q.a = q.to; q.mode = 'dash'; } ev.push({ e: 'rush', f }); } return; }
-      if (f.mode === 'dash') { fly(f.to, 7.6); bite(9); if (t >= f.until) { f.mode = 'rest'; f.until = t + 1300; if (f.twin) f.twin.mode = 'back'; } return; }
-      orbit(2.4, 1.4); turn(a, 200); bite(6, .8); if (t >= f.until) { f.mode = 'orbit'; f.until = t + 1500; } return;
+      const part = () => { f.mode = 'split'; f.until = t + (f.k ? 470 : 640); f.side = f.k ? f.side + 1.2 + this.rnd() * .8 : this.rnd() * 6.28; if (!f.twin || f.twin.dead) { const c = this.spawn('swarm', f.x, f.y); Object.assign(c, { owner: f, awake: true, called: true, fly: true, a: f.a }); f.twin = c; } f.twin.mode = 'split'; f.twin.side = f.side + Math.PI; ev.push({ e: 'split', f }); };
+      if (f.mode === 'orbit') { orbit(2.6, 5.4); turn(a, 120); bite(6, .8); if (t >= f.until) { f.k = 0; part(); } return; }
+      if (f.mode === 'split') { seek(this.x + Math.cos(f.side) * 3.4, this.y + Math.sin(f.side) * 3.4, 11); turn(a, 70); if (t >= f.until) { f.mode = 'dash'; f.until = t + 640; for (const q of [f, f.twin]) if (q) { q.to = Math.atan2(this.y + this.vy * .18 - q.y, this.x + this.vx * .18 - q.x); q.a = q.to; q.mode = 'dash'; } ev.push({ e: 'rush', f }); } return; }
+      if (f.mode === 'dash') { fly(f.to, 8.5); bite(9, .75); if (t >= f.until) { if (++f.k < 3) part(); else { f.mode = 'rest'; f.until = t + 1300; f.n++; if (f.twin) f.twin.mode = 'back'; if (this.foes.filter(o => !o.dead && o.kind === 'moth').length < 5) for (let i = 0; i < 3; i++) { const c = this.spawn('moth', f.x, f.y); c.awake = c.called = true; } } } return; }
+      orbit(2.4, 1.6); turn(a, 200); bite(6, .8); if (t >= f.until) { f.mode = 'orbit'; f.until = t + 800; } return;
     }
-    if (f.mode === 'orbit') { orbit(3.4, 4.4); turn(a, 110); bite(8); if (t >= f.until) { f.n++; if (f.n % 2) { f.mode = 'flap'; f.k = 0; f.tickAt = t + 350; f.until = t + 1500; ev.push({ e: 'aim', f }); } else { f.mode = 'aimdive'; f.until = t + 640; ev.push({ e: 'aim', f }); } } return; }
-    if (f.mode === 'flap') { turn(a, 160); if (t >= f.tickAt && f.k < 3) { f.tickAt = t + 400; f.k++; const n = f.k === 2 ? 4 : 5; for (let i = 0; i < n; i++) this.shoot(f, a + (i - (n - 1) / 2) * .24, 4.4, 8, 'spark', .13); ev.push({ e: 'flap', f }); } if (t >= f.until) { f.mode = 'orbit'; f.until = t + 1100; } return; }
-    if (f.mode === 'aimdive') { if (f.until - t > 260) turn(a, 70); if (t >= f.until) { f.mode = 'dive'; f.to = f.a; f.until = t + 760; f.dropAt = 0; ev.push({ e: 'rush', f }); } return; }
-    if (f.mode === 'dive') { const x = f.x, y = f.y; fly(f.to, 9.4); bite(16, 1); if (t >= f.dropAt) { f.dropAt = t + 62; this.fires.push({ x, y, t, ms: 3600, r: .42, dmg: 6, s: this.rnd() * 9 }); } if (t >= f.until || Math.hypot(f.x - x, f.y - y) < 9.4 * s * .3) { f.mode = 'sit'; f.until = t + 1250; ev.push({ e: 'slam', f, x: f.x, y: f.y }); } return; }
-    if (t >= f.until) { f.mode = 'orbit'; f.until = t + 1000; } // сидит на полу: самое время стрелять
+    const dive = ms => { f.mode = 'aimdive'; f.until = t + ms; ev.push({ e: 'aim', f }); };
+    if (f.mode === 'orbit') { orbit(3.2, 5.4); turn(a, 100); bite(8, .8); if (t >= f.until) { f.n++; if (f.n % 2) { f.mode = 'flap'; f.k = 0; f.tickAt = t + 260; f.until = t + 1750; ev.push({ e: 'aim', f }); } else { f.k = 0; dive(560); } } return; }
+    if (f.mode === 'flap') { turn(a, 130); orbit(3.4, 1.8); if (t >= f.tickAt && f.k < 4) { f.tickAt = t + 370; f.k++; const ring = f.k === 4, n = ring ? 16 : f.k % 2 ? 7 : 6; for (let i = 0; i < n; i++) this.shoot(f, ring ? a + i * 2 * Math.PI / n : a + (i - (n - 1) / 2) * .21, ring ? 3.8 : 5, 7, 'spark', .13); ev.push({ e: 'flap', f }); } if (t >= f.until) { f.mode = 'orbit'; f.until = t + 600; } return; }
+    if (f.mode === 'aimdive') { if (f.until - t > 190) turn(Math.atan2(dy + this.vy * .22, dx + this.vx * .22), 55); if (t >= f.until) { f.mode = 'dive'; f.to = f.a; f.until = t + 640; f.dropAt = 0; ev.push({ e: 'rush', f }); } return; }
+    if (f.mode === 'dive') { const x = f.x, y = f.y; fly(f.to, 10.6); bite(17, .9); if (t >= f.dropAt) { f.dropAt = t + 55; this.fires.push({ x, y, t, ms: 5200, r: .42, dmg: 5, s: this.rnd() * 9 }); } if (t >= f.until || Math.hypot(f.x - x, f.y - y) < 10.6 * s * .3) { ev.push({ e: 'slam', f, x: f.x, y: f.y }); if (++f.k < 3) dive(430); else { f.mode = 'sit'; f.until = t + 1300; } } return; }
+    if (t >= f.until) { f.mode = 'orbit'; f.until = t + 700; } // сидит на полу: самое время стрелять
   }
   strike(f, n) {
     if (f.dead || f.air) return false; if (f.owner) { f.hitAt = this.t; return this.strike(f.owner, n); }

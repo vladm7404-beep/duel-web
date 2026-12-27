@@ -1,5 +1,5 @@
 // Экран режима «Лабиринт»: вид сверху, свет фонаря, два джойстика.
-import { Run, LEVELS, PLACES, BOSSES, REELS, WALL, PROP, DOOR, FLOOR, PITCH, FULL, POWER_MS, GIFT, LOADOUT, BUFFS, GUARD, wrap } from './maze.js';
+import { Run, LEVELS, PLACES, BOSSES, REELS, WALL, PROP, DOOR, FLOOR, PITCH, FULL, POWER_MS, GIFT, LOADOUT, BUFFS, GUARD, onBoss, wrap } from './maze.js';
 import { castle, CASTLE_ART, inCastle } from './castleview.js';
 import { limb, loadSuit, drawFighter } from './suits.js';
 import { Gun, WEAPONS, weaponById } from './core.js';
@@ -135,7 +135,7 @@ function shoot(now) {
  const n = Math.round(w.cal.damage * run.power * run.gift.blade * run.fury), q = run.slash(n, w.slash, w.id === 'k2'); if (q?.box) hits++; else if (q) { hits++; const big = q.kill; num(q.f, n); for (const o of q.more || []) { num(o, n); spray(o, 8); } spray(q.f, big ? 0 : 8); setTimeout(() => run && api.play('chop', .8), 60); if (big && run.hp < run.full) { run.hp = Math.min(run.full, run.hp + w.heal); api.play('heal', .4); } } return; }
   api.feel(api.recoil(w)); api.play(w.cal.sound, .75, .97 + Math.random() * .06); if (w.rack) setTimeout(() => run && held() === w && api.play(w.rack, .6), 280); shake = Math.min(1, shake + .12 + w.cal.damage * w.pellets / 160);
   let any = false; const dmg = w.cal.damage * (w.hot?.dmg || 1) * run.power * run.fury, sum = new Map(), [mxp, myp] = muzzle();
-  for (let i = 0; i < w.pellets; i++) { const a = run.a + (Math.random() - .5) * 2 * (w.pellets > 1 ? .17 : gun().spread * 1.3), b = run.bullet(a, dmg, w.cls === 'sniper', w.hot?.boss); for (const f of b.hits) { any = true; sum.set(f, (sum.get(f) || 0) + dmg * (f.boss && w.hot?.boss || 1)); } let ex = 0, ey = 0; b.segs.forEach(([x, y, X, Y], j) => { ex = X; ey = Y; trails.push({ x: j ? x : mxp, y: j ? y : myp, ex, ey, t: now + j * 25, w: w.pellets > 1 ? 1 : 1 + w.cal.damage / 45, c: j ? '255,150,60' : run.has('pierce') ? '220,240,255' : null }); if (j) puff(x, y, now); }); if (b.box) any = true; if (!b.hits.length) puff(ex, ey, now); }
+  for (let i = 0; i < w.pellets; i++) { const a = run.a + (Math.random() - .5) * 2 * (w.pellets > 1 ? .17 : gun().spread * 1.3), b = run.bullet(a, dmg, w.cls === 'sniper', onBoss(w)); for (const f of b.hits) { any = true; sum.set(f, (sum.get(f) || 0) + dmg * (f.boss || f.owner ? onBoss(w) : 1)); } let ex = 0, ey = 0; b.segs.forEach(([x, y, X, Y], j) => { ex = X; ey = Y; trails.push({ x: j ? x : mxp, y: j ? y : myp, ex, ey, t: now + j * 25, w: w.pellets > 1 ? 1 : 1 + w.cal.damage / 45, c: j ? '255,150,60' : run.has('pierce') ? '220,240,255' : null }); if (j) puff(x, y, now); }); if (b.box) any = true; if (!b.hits.length) puff(ex, ey, now); }
   for (const [f, n] of sum) { num(f, n); spray(f, 5); } if (any) { hits++; api.play('hit', .35); }
 }
 function num(f, n) { const o = nums.find(o => o.f === f && performance.now() - o.t < 260 && o.hits < 6); if (o) { o.n += n; o.hits++; o.t = performance.now(); return; } nums.push({ f, hits: 1, x: f.x + (Math.random() - .5) * .3, y: f.y - f.r - .15, n, t: performance.now() }); }
