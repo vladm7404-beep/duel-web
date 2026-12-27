@@ -15,7 +15,7 @@ const LOOK = [
 const ROWS = { duck: 0, toaster: 1, cactus: 2, ghost: 3, crab: 4, bomb: 5 }, BITS = { duck: ['#ffd42a', '#fff1a8'], toaster: ['#c98a45', '#d9dcde'], cactus: ['#3f9a2f', '#ff77b7'], ghost: ['#9fdcff', '#ffffff'], zombie: ['#cfc4a2', '#7fa05a'], spider: ['#8d9196', '#ff4a30'], crab: ['#f0713a', '#ffd9a0'], bomb: ['#2b2c33', '#ffb03a'], jack: ['#e03a2a', '#ffd23a', '#3a7bd5', '#ffffff'], star: ['#ff9a6a', '#ffd9b0'], slime: ['#4fe08a', '#ff5fc0', '#3aa8ff', '#ffd23a', '#a45cff'], robot: ['#f0c52e', '#8d9196', '#ff5a3a'], syringe: ['#f4f4f0', '#2fc46a'], ufo: ['#aab0bd', '#7dffcf', '#ff8af0'] }, BOSS_ROW = { crab: 0, jack: 1, star: 2, slime: 3, robot: 4, syringe: 5, ufo: 6 }, GOO = ['#ff5fc0', '#3aa8ff', '#ffd23a', '#a45cff', '#4fe08a'];
 const PROPS = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [12, 13, 14], [15, 16, 17]];
 // Длина ствола по оси: от приклада до дула, в сантиметрах от рукояти.
-const AXIS = [[-5.4, 14.6], [-6.5, 16.9], [-5.3, 20.5], [-6.8, 22.1], [-21.3, 32.7], [-18.9, 22.1], [-22, 29.6], [-16.9, 25.4], [-21.2, 50], [-23.4, 47.6], [-25.8, 50], [-21.8, 51.1], [-24.3, 52.1], [-21.5, 46.1], [-24.6, 67.1], [-21.9, 72.7]];
+const AXIS = [[-5.4, 14.6], [-6.5, 16.9], [-5.3, 20.5], [-6.8, 22.1], [-21.3, 32.7], [-18.9, 22.1], [-22, 29.6], [-16.9, 25.4], [-21.2, 50], [-23.4, 47.6], [-25.8, 50], [-21.8, 51.1], [-24.3, 52.1], [-21.5, 46.1], [-24.6, 67.1], [-21.9, 72.7], [0, 40], [0, 40], [-21.9, 64.1], [-11.1, 60.2]];
 
 const pics = {}, white = {};
 function pic(n) { if (!pics[n]) { pics[n] = new Image(); pics[n].src = `art/${n}.webp`; } return pics[n]; }
@@ -117,9 +117,9 @@ function loop(now) {
     fire = true; const s = pad.aim; if (s.far) { const a = Math.atan2(s.y - s.y0, s.x - s.x0), t = run.target(near + 2, a, .17); aim = t ? t.a : a; if (Math.hypot(s.x - s.x0, s.y - s.y0) < 9 * u) aim = run.a; }
     else { const t = run.target(near) || run.box(blade() ? held().slash + .85 : 3.6); aim = t ? t.a : null; }
   } else if (pad.mouse && (pad.mouse.on || !FINGERS)) { const [px, py] = at(run.x, run.y); aim = Math.atan2(pad.mouse.y - py, pad.mouse.x - px); fire = pad.mouse.on; }
-  react(run.ev.splice(0), now); const ev = run.tick(dt, mx, my, aim); react(ev.splice(0), now);
+  react(run.ev.splice(0), now); run.load = held().slow || 1; const ev = run.tick(dt, mx, my, aim); react(ev.splice(0), now);
   if (run.state === 'play') {
-    const ok = fire && (aim === null || Math.abs(wrap(aim - run.a)) < .35), e = gun().tick(now, ok); if (e === 'shot') shoot(now); else if (e === 'loaded') api.play('mag_in', .7); else if (e === 'dry') { api.play('empty'); reload(); }
+    const ok = fire && (aim === null || Math.abs(wrap(aim - run.a)) < .35), e = gun().tick(now, ok); if (e === 'shot') shoot(now); else if (e === 'spin') api.play('spin', .6); else if (e === 'loaded') api.play('mag_in', .7); else if (e === 'dry') { api.play('empty'); reload(); }
     if (!gun().ammo && !gun().reloading && now - Math.max(shotAt, swapAt) > 300) reload(); react(run.ev.splice(0), now);
   }
   const look2 = pad.aim?.far || pad.mouse?.on ? 1.1 : .5; const cx = run.x + Math.cos(run.a) * look2 + run.vx * .12, cy = run.y + Math.sin(run.a) * look2 + run.vy * .12, k = 1 - Math.exp(-dt / 170); cam.x += (cx - cam.x) * k; cam.y += (cy - cam.y) * k; shake *= Math.exp(-dt / 90);
@@ -306,9 +306,9 @@ function sticks(now) {
 function slots(now, L, Rr, Bt) {
   const land = W > H, w = 58 * u, h = 34 * u, gap = 5 * u, n = kit.length, w0 = held(), gn = gun(), h0 = home(), y = land ? Bt - h : h0.y - R() - 24 * u - h, x = land ? W / 2 - (w * n + gap * (n - 1)) / 2 : Rr - w;
   kit.forEach((k, i) => { const px = land ? x + i * (w + gap) : x, py = land ? y : y - (n - 1 - i) * (h + gap), on = i === slot; chip(px, py, w, h, on ? ACID : 'rgba(220,217,208,.72)'); if (ready(k.ic)) { const s = Math.min((w - 8 * u) / k.ic.naturalWidth, (h - 9 * u) / k.ic.naturalHeight); g.drawImage(k.ic, px + w / 2 - k.ic.naturalWidth * s / 2, py + h / 2 - k.ic.naturalHeight * s / 2, k.ic.naturalWidth * s, k.ic.naturalHeight * s); } zones.push({ x: px + w / 2, y: py + h / 2, w: w / 2 + 3 * u, h: h / 2 + gap / 2, act: () => take(i) }); });
-  if (blade()) return; const ax = land ? x - 14 * u : L, ay = land ? Bt - 9 * u : y + h, low = gn.ammo <= w0.mag / 5, al = land ? 'right' : 'left'; // патроны: нажал и перезарядил
+  if (blade()) return; const ax = land ? x - 14 * u : L, ay = land ? Bt - 9 * u : y + h, low = gn.ammo <= gn.w.mag / 5, al = land ? 'right' : 'left'; // патроны: нажал и перезарядил
   if (gn.reloading) { const p = gn.progress(now), bw = 74 * u; chip(land ? ax - bw : ax, ay - 12 * u, bw, 9 * u, 'rgba(0,0,0,.6)'); g.save(); g.beginPath(); g.rect(land ? ax - bw : ax, ay - 12 * u, bw * p, 9 * u); g.clip(); chip(land ? ax - bw : ax, ay - 12 * u, bw, 9 * u, ACID); g.restore(); txt('Перезарядка', ax, ay - 18 * u, 12, WHITE, { align: al }); }
-  else { const s = String(gn.ammo); g.font = `900 ${30 * u}px ${HEAD}`; const sw = g.measureText(s).width; if (land) { const mw = txt('/' + w0.mag, ax, ay, 14, DIM, { align: 'right' }); txt(s, ax - mw - 3 * u, ay, 30, low ? RED : WHITE, { w: 900, face: HEAD, align: 'right' }); } else { txt(s, ax, ay, 30, low ? RED : WHITE, { w: 900, face: HEAD }); txt('/' + w0.mag, ax + sw + 4 * u, ay, 14, DIM); } }
+  else { const s = String(gn.ammo); g.font = `900 ${30 * u}px ${HEAD}`; const sw = g.measureText(s).width; if (land) { const mw = txt('/' + gn.w.mag, ax, ay, 14, DIM, { align: 'right' }); txt(s, ax - mw - 3 * u, ay, 30, low ? RED : WHITE, { w: 900, face: HEAD, align: 'right' }); } else { txt(s, ax, ay, 30, low ? RED : WHITE, { w: 900, face: HEAD }); txt('/' + gn.w.mag, ax + sw + 4 * u, ay, 14, DIM); } }
   zones.push({ x: land ? ax - 40 * u : ax + 40 * u, y: ay - 14 * u, w: 44 * u, h: 22 * u, act: reload });
 }
 function map(right, top, now) {

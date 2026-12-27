@@ -60,3 +60,9 @@ test('урон по местам: снайперские убивают в го�
   n.g.receive('T|1|r3|0|0|0|0', n.now); assert.equal(n.g.hp, 45);
   n.h.hitEnemy(weaponById('n1'), { head: 1 }); for (let i = 0; i < 6; i++) n.step(); assert.equal(n.g.hp, 0);
 });
+
+test('пулемёты: миниган сначала раскручивается, ручной стреляет сразу', () => {
+  const run = id => { const g = new Gun(weaponById(id)); let first = -1, n = 0, spins = 0; g.tick(0, false); for (let t = 16; t <= 3000; t += 16) { const e = g.tick(t, true); if (e === 'shot') { n++; if (first < 0) first = t; } if (e === 'spin') spins++; } return { first, n, spins, g }; };
+  const a = run('m1'), b = run('m2'); assert.ok(a.first < 40, a.first); assert.ok(b.first >= 700 && b.first < 760, b.first); assert.equal(b.spins, 1); assert.ok(b.n / (3000 - b.first) > a.n / 3000 * 1.3, `${a.n} ${b.n}`);
+  b.g.tick(3016, false); b.g.tick(3300, false); assert.ok(b.g.turn > .5 && b.g.turn < 1); assert.ok(weaponById('m2').slow < weaponById('m1').slow);
+});

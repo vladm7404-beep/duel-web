@@ -78,3 +78,4 @@ html[lang^=zh] h1{font-size:clamp(6rem,37vw,11rem);letter-spacing:0;transform:no
 @media (max-width:370px){.stat{grid-template-columns:5.2rem minmax(0,1fr) auto}}@media (prefers-reduced-motion:reduce){.curtain{transition:none}}
 .sheet .row.tight{grid-template-columns:repeat(3,minmax(0,1fr))}.row.tight .btn{padding-inline:.3rem;font-size:.84rem}.row.tight .btn.main{grid-column:1/-1;font-size:1rem}
 @media (orientation:landscape) and (max-height:520px){.sheet:has(.tight){gap:.6rem}.sheet:has(.tight)>*{max-width:44rem}.sheet:has(.tight)>p{display:none}.sheet .row.tight{grid-template-columns:1.5fr 1fr 1fr 1fr}.row.tight .btn.main{grid-column:auto}.picker{max-width:44rem}.curtain{scroll-margin-block:.4rem 5rem}.profile>img{min-height:12.5rem}.facts{padding-block:.5rem;gap:.3rem}}
+.cards b.long{font-size:.62rem;line-height:1.63}

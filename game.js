@@ -23,7 +23,7 @@ const art = (kind, w, s) => `art/${kind}_${w.id}${s ? '_' + s : ''}.webp`;
 
 // ---------- звук ----------
 const audio = { ctx: null, buf: {} };
-const SOUNDS = [...new Set(WEAPONS.map(w => w.cal.sound)), 'mag_out', 'mag_in', 'empty', 'hit', 'hurt', 'beep', 'go', 'win', 'lose', 'g1', 'g2', 'g3', 'bite', 'gdie', 'heal', 'pump', 'bolt', 'swap', 'swing', 'clap', 'chop', 'hak1', 'hak2', 'hak3', 'hak4', 'quack', 'pop', 'splat', 'reel', 'gate', 'beam', 'boss', 'groan', 'smash', 'power', 'boom', 'honk'];
+const SOUNDS = [...new Set(WEAPONS.map(w => w.cal.sound)), 'mag_out', 'mag_in', 'empty', 'hit', 'hurt', 'beep', 'go', 'win', 'lose', 'g1', 'g2', 'g3', 'bite', 'gdie', 'heal', 'pump', 'bolt', 'swap', 'swing', 'clap', 'chop', 'hak1', 'hak2', 'hak3', 'hak4', 'quack', 'pop', 'splat', 'reel', 'gate', 'beam', 'boss', 'groan', 'smash', 'power', 'boom', 'honk', 'spin'];
 function wakeAudio() {
   if (!audio.ctx) {
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
@@ -277,7 +277,7 @@ function say(t, bad = false) { note = t; warn = bad; drawBar(); }
 
 function drawMenu() {
   const w0 = shown, blade = isBlade(w0);
-  $('gname').textContent = tr(w0.name); $('gcal').textContent = tr(w0.cal.label);
+  $('gname').textContent = tr(w0.name); $('gcal').textContent = w0.slow ? trf('бег −{0}%', Math.round(100 - w0.slow * 100)) : tr(w0.cal.label);
   $('stats').replaceChildren(...(blade ? [['Урон', w0.cal.damage], ['Дальность', trf('{0} м', Math.round(w0.reach))], ['Темп', trf('{0} в мин', w0.rpm)], ['За призрака', trf('+{0} здоровья', w0.heal)]]
     : [['Голова/грудь/нога', ['head', 'body', 'leg'].map(z => Math.min(HP, damageTo(w0, z) * w0.pellets)).join('/')], ['Магазин', w0.mag], w0.cls === 'sniper' ? ['Прицел', w0.zoom + '×'] : ['Темп', w0.auto ? trf('{0} в мин', w0.rpm) : 'одиночный'], ['Перезарядка', trf('{0} с', decimal((w0.reload / 1000).toFixed(1)))]])
     .map(([k, v]) => el('div', {}, el('dt', { textContent: k }), el('dd', { textContent: v }))));
@@ -286,7 +286,7 @@ function drawMenu() {
   $('load').replaceChildren(...[[main, 'Основное'], [side, 'Пистолет'], [knife, 'Ближний бой']].map(([w, t]) => { const b = el('button', { type: 'button', onclick: () => { shown = w; tab = w.cls; panel = 'gun'; drawMenu(); } }, el('img', { src: art('icon', w, skin), alt: `${tr(t)}: ${tr(w.name)}` })); b.setAttribute('aria-pressed', w === shown); return b; }));
   $('tabs').replaceChildren(...CLASSES.map(([k, t]) => { const b = el('button', { type: 'button', textContent: t, onclick: () => { tab = k; drawMenu(); } }); b.setAttribute('aria-pressed', k === tab); return b; }));
   $('cards').replaceChildren(...WEAPONS.filter(w => w.cls === tab).map(w => {
-    const b = el('button', { type: 'button', onclick: () => choose(() => { shown = w; if (isSide(w)) { side = w; store.set('side', w.id); } else if (isMain(w)) { main = w; store.set('main', w.id); } else { knife = w; store.set('blade', w.id); } play(w.id === 'k1' ? 'clap' : isBlade(w) ? 'chop' : 'mag_in', .6); }) }, el('img', { src: art('icon', w, skin), alt: '' }), el('b', { textContent: w.name }), el('span', { textContent: w.cal.label }));
+    const b = el('button', { type: 'button', onclick: () => choose(() => { shown = w; if (isSide(w)) { side = w; store.set('side', w.id); } else if (isMain(w)) { main = w; store.set('main', w.id); } else { knife = w; store.set('blade', w.id); } play(w.id === 'k1' ? 'clap' : isBlade(w) ? 'chop' : 'mag_in', .6); }) }, el('img', { src: art('icon', w, skin), alt: '' }), el('b', { textContent: w.name, className: tr(w.name).length > 9 ? 'long' : '' }), el('span', { textContent: w.cal.label }));
     b.setAttribute('aria-pressed', w === main || w === side || w === knife); return b;
   }));
   $('skins').replaceChildren(...SKINS.map(([k, t]) => { const b = el('button', { type: 'button', onclick: () => choose(() => { skin = k; store.set('skin', k); }) }, el('img', { src: art('icon', w0, k), alt: '' }), el('b', { textContent: t })); b.setAttribute('aria-pressed', k === skin); return b; }));
@@ -446,7 +446,7 @@ function loop(now0) {
   const b = eye.body && now - eye.body.at < Body.STALE + eye.ms * 2 ? eye.body : null; if (!haunt) locked = !!b?.hit(0, 0);
   const t = gun.tick(now, trigger !== null && canShoot());
   if (!gun.ammo && !gun.reloading && now - Math.max(shotAt, drawnAt) > 350) doReload(now); // пустой магазин меняется сам
-  if (t === 'shot') fire(now, b); else if (t === 'dry') { play('empty'); doReload(now); } else if (t === 'loaded') play('mag_in');
+  if (t === 'shot') fire(now, b); else if (t === 'dry') { play('empty'); doReload(now); } else if (t === 'loaded') play('mag_in'); else if (t === 'spin') play('spin', .6);
   paint(now, b);
 }
 
@@ -536,7 +536,7 @@ function hands(now) {
   const [x, y, w, h, mx, my] = weapon.sprite, tall = CH > CW, G = tall ? Math.min(CH, CW * 1.25) : CH, since = now - shotAt;
   const kick = since < 160 ? (1 - since / 160) ** 2 : 0, pow = Math.min(2.1, .6 + weapon.cal.damage * weapon.pellets / 34), dip = Math.max(gun.reloading ? Math.sin(gun.progress(now) * Math.PI) : 0, 1 - (now - drawnAt) / 280);
   if (weapon === knife) return blade(im, now, since, Math.max(0, dip), G, tall);
-  const ox = CW / 2 + ((tall ? .0 : .07) + .004 * Math.sin(now / 900) + kick * .014 * pow) * G, oy = CH - G / 2 + (.10 + .005 * Math.sin(now / 640) + kick * .02 * pow + dip * .3) * G;
+  const ox = CW / 2 + ((tall ? .0 : .07) + .004 * Math.sin(now / 900) + .0022 * gun.turn * Math.sin(now / 7) + kick * .014 * pow) * G, oy = CH - G / 2 + (.10 + .005 * Math.sin(now / 640) + kick * .02 * pow + dip * .3) * G;
   g.save(); const px = ox + (x + w) * G, py = oy + (y + h) * G; g.translate(px, py); g.rotate((-kick * 1.6 * pow + dip * 14) * Math.PI / 180); g.translate(-px, -py);
   if (since < 60) flash(ox + mx * G, oy + my * G, .07 * pow * G * (1 - since / 120));
   g.drawImage(im, ox + x * G, oy + y * G, w * G, h * G); g.restore();

@@ -64,7 +64,7 @@ export class Battle {
   #over() { if (this.state !== 'play') return; this.state = 'over'; this.ev.push({ e: 'over' }); }
   /** Движение одного бойца: отдельно, чтобы свой телефон считал его сразу, не дожидаясь хозяина. */
   move(u, i, dt) {
-    const s = dt / 1000, l = Math.hypot(i.mx, i.my), k = l > 1 ? 1 / l : 1, v = SPEED * u.gift.speed, mx = i.mx * k * v, my = i.my * k * v, dash = this.t - u.dashAt < DASH_MS;
+    const s = dt / 1000, l = Math.hypot(i.mx, i.my), k = l > 1 ? 1 / l : 1, v = SPEED * u.gift.speed * (this.gun(u).w.slow || 1), mx = i.mx * k * v, my = i.my * k * v, dash = this.t - u.dashAt < DASH_MS;
     if (dash) { u.vx = u.dx * DASH_V; u.vy = u.dy * DASH_V; } else { const e = 1 - Math.exp(-dt / 60); u.vx += (mx - u.vx) * e; u.vy += (my - u.vy) * e; }
     this.map.slide(u, u.vx * s, u.vy * s, R); u.walk += Math.min(9, Math.hypot(u.vx, u.vy)) * s;
     const want = i.a ?? (l > .15 ? Math.atan2(i.my, i.mx) : u.a); u.a = wrap(u.a + wrap(want - u.a) * (1 - Math.exp(-dt / (i.a === null ? 95 : 32))));
@@ -79,7 +79,7 @@ export class Battle {
       if (i.load !== u.did.load) this.#reload(u);
       if (i.nade !== u.did.nade && u.nades > 0) this.#throw(u, i);
       u.did = { swap: i.swap, nade: i.nade, dash: i.dash, load: i.load }; this.move(u, i, dt);
-      const g = this.gun(u), ok = i.fire && (i.a === null || Math.abs(wrap(i.a - u.a)) < .4), e = g.tick(this.t, ok); if (e === 'shot') this.#fire(u, g.w); else if (e === 'loaded') this.ev.push({ e: 'loaded', id: u.id });
+      const g = this.gun(u), ok = i.fire && (i.a === null || Math.abs(wrap(i.a - u.a)) < .4), e = g.tick(this.t, ok); if (e === 'shot') this.#fire(u, g.w); else if (e === 'loaded') this.ev.push({ e: 'loaded', id: u.id }); else if (e === 'spin') this.ev.push({ e: 'spin', id: u.id });
       if (!g.ammo && !g.reloading && this.t - u.shotAt > 250) this.#reload(u);
       for (const k of this.kits) if (this.t >= k.at && u.hp < u.full && Math.hypot(k.x - u.x, k.y - u.y) < .8) { k.at = this.t + KIT_MS; u.hp = Math.min(u.full, u.hp + KIT_HP); this.ev.push({ e: 'kit', id: u.id }); }
     }

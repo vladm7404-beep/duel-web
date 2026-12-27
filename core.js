@@ -18,7 +18,7 @@ export const ZONES = { head: 2, body: 1, arm: .55, leg: .65 };
 export const damageTo = (w, zone) => Math.round(w.cal.damage * (ZONES[zone] ?? 1));
 /** Урон выстрела: parts = сколько пуль или дробин попало в каждое место. */
 export const damageOf = (w, parts) => Object.keys(ZONES).reduce((sum, z) => sum + damageTo(w, z) * (parts[z] || 0), 0);
-export const CLASSES = [['pistol', 'Пистолеты'], ['smg', 'Пистолеты-пулемёты'], ['rifle', 'Штурмовые винтовки'], ['shotgun', 'Дробовики'], ['sniper', 'Снайперские'], ['melee', 'Ближний бой']];
+export const CLASSES = [['pistol', 'Пистолеты'], ['smg', 'Пистолеты-пулемёты'], ['rifle', 'Штурмовые винтовки'], ['mg', 'Пулемёты'], ['shotgun', 'Дробовики'], ['sniper', 'Снайперские'], ['melee', 'Ближний бой']];
 
 // Спрайт: x, y, ширина, высота, дуло x, дуло y. Доли высоты кадра от центра.
 // pellets: дробин за выстрел (урон калибра у каждой), zoom: кратность прицела, hip: разброс снайперской без прицела.
@@ -44,6 +44,9 @@ export const WEAPONS = [
   // Ближний бой. Патронов нет, поэтому урон свой, не по калибру. pvp – урон в командном бою, arm и slash – на сколько клеток достаёт там и в лабиринте, swing – длительность взмаха, grip – где кулак на картинке.
   { id: 'k1', name: 'Дубль', cls: 'melee', cal: { label: 'мачете-хлопушка', damage: 40, sound: 'swing' }, mag: Infinity, rpm: 52, auto: true, reload: 0, spread: 0, bloom: 0, sprite: [0.0822, -0.4039, 0.4005, 0.9039, 0.1465, -0.2482], pellets: 1, zoom: 2, reach: 2.3, heal: 5, pvp: 60, arm: 1.6, slash: 1.25, swing: 640, grip: [.42, .97] },
   { id: 'k2', name: 'Рагнар', cls: 'melee', cal: { label: 'боевой топор', damage: 65, sound: 'swing' }, mag: Infinity, rpm: 36, auto: true, reload: 0, spread: 0, bloom: 0, sprite: [-0.125, -0.3715, 0.6076, 0.8715, 0.1465, -0.2482], pellets: 1, zoom: 2, reach: 2.9, heal: 8, pvp: 95, arm: 2, slash: 1.65, swing: 860, grip: [.618, .969] },
+  // Пулемёты. slow – во сколько раз медленнее бежит боец, spin – сколько раскручиваются стволы.
+  W('m1', 'Бучер', 'mg', 'c556', 100, 800, true, 5000, .009, .0042, [-0.1111, -0.0475, 0.8634, 0.5475, 0.0817, -0.0083], { slow: .85 }),
+  W('m2', 'Циркулярка', 'mg', 'c556', 200, 1200, true, 7000, .012, .0022, [-0.0023, -0.0428, 0.4606, 0.5428, 0.086, -0.0123], { slow: .6, spin: 700 }),
 ];
 export const weaponById = id => WEAPONS.find(w => w.id === id);
 
@@ -53,12 +56,12 @@ export const SUITS = [['', 'Без'], ['trooper', 'Спецназ'], ['robot', '
 
 /** Ствол в руках: патроны, темп, перезарядка, разброс. */
 export class Gun {
-  constructor(w) { this.w = w; this.refill(); this.next = 0; this.last = -1; }
+  constructor(w) { this.w = w; this.refill(); this.next = 0; this.last = -1; this.turn = 0; }
   refill() { this.ammo = this.w.mag; this.reloadAt = -1; this.bloom = 0; this.was = true; }
   get reloading() { return this.reloadAt >= 0; }
   get spread() { return this.w.spread + this.bloom; }
   /** Убрали в кобуру: перезарядка прерывается, достать новый ствол стоит времени. */
-  draw(now) { this.reloadAt = -1; this.was = true; this.next = Math.max(this.next, now + 300); }
+  draw(now) { this.reloadAt = -1; this.was = true; this.turn = 0; this.next = Math.max(this.next, now + 300); }
   progress(now) { return this.reloading ? Math.min(1, (now - this.reloadAt) / this.w.reload) : 0; }
   reload(now) {
     if (this.reloading || this.ammo === this.w.mag) return false;
@@ -67,13 +70,15 @@ export class Gun {
   tick(now, pressed) {
     const dt = this.last < 0 ? 0 : now - this.last; this.last = now;
     this.bloom = Math.max(0, this.bloom - .06 * dt / 1000);
-    const fresh = pressed && !this.was; this.was = pressed;
+    const fresh = pressed && !this.was; this.was = pressed; const spin = this.w.spin, still = this.turn === 0;
+    if (spin) this.turn = Math.min(1, Math.max(0, this.turn + (pressed && this.ammo && !this.reloading ? dt / spin : -dt / spin / 2.5)));
     if (this.reloading) {
       if (now - this.reloadAt < this.w.reload) return '';
       this.reloadAt = -1; this.ammo = this.w.mag; return 'loaded';
     }
     if (!(this.w.auto ? pressed : fresh) || now < this.next) return '';
     if (!this.ammo) return fresh ? 'dry' : '';
+    if (spin && this.turn < 1) return still && this.turn > 0 ? 'spin' : '';
     this.ammo--;
     this.bloom = Math.min(.055, this.bloom + this.w.bloom);
     const step = 60000 / this.w.rpm;
