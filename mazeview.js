@@ -1,5 +1,5 @@
 // Экран режима «Лабиринт»: вид сверху, свет фонаря, два джойстика.
-import { Run, LEVELS, PLACES, BOSSES, REELS, WALL, PROP, DOOR, FLOOR, PITCH, FULL, POWER_MS, GIFT, LOADOUT, BUFFS, GUARD, onBoss, wrap } from './maze.js';
+import { Run, LEVELS, BOSSES, REELS, WALL, PROP, DOOR, FLOOR, PITCH, FULL, POWER_MS, GIFT, LOADOUT, BUFFS, GUARD, onBoss, wrap } from './maze.js';
 import { castle, CASTLE_ART, inCastle } from './castleview.js';
 import { limb, loadSuit, drawFighter } from './suits.js';
 import { Gun, WEAPONS, weaponById } from './core.js';
@@ -61,7 +61,7 @@ export function cast(a = api, bare = false) {
 }
 export function mazeMenu(a) {
   api = a; const open = Math.min(LEVELS.length, 1 + (+api.store.get('maze') || 0)), { el, btn } = api;
-  const tile = (l, i) => { const n = i + 1, b = el('button', { type: 'button', className: 'scene p' + l.place, disabled: n > open, onclick: () => start(n) }, el('strong', { textContent: n }), el('b', { textContent: PLACES[l.place].name }), el('span', { textContent: n > open ? 'Закрыто' : n < open ? 'Пройдено' : trf('Босс: {0}', tr(BOSSES[l.boss])) })); return b; };
+  const tile = (l, i) => { const n = i + 1, b = el('button', { type: 'button', className: 'scene p' + l.place, disabled: n > open, onclick: () => start(n) }, el('strong', { textContent: n }), el('b', { textContent: l.name }), el('span', { textContent: n > open ? 'Закрыто' : n < open ? 'Пройдено' : trf('Босс: {0}', tr(BOSSES[l.boss])) })); return b; };
   api.sheet(el('h2', { textContent: 'Лабиринт' }), el('p', { textContent: 'Найдите ключи или плёнки, откройте зал босса и победите его. У каждого персонажа своё оружие.' }), cast(), el('div', { className: 'scenes' }, ...LEVELS.map(tile)), el('div', { className: 'row stick' }, btn(open > 1 ? trf('Играть сцену {0}', open) : 'Начать', () => start(open), 'main'), btn('Назад', () => api.leave(''))));
   preload(1);
 }
@@ -71,7 +71,7 @@ function start(n) {
   preload(n); api.closeSheet(); run = new Run(n, undefined, gift()); look = LOOK[run.level.place]; floor = null;
   K ||= castle({ pic, ready, flash, at, rise, W: () => W, H: () => H }); kit = arms().map(w => ({ w, gun: new Gun({ ...w, ...w.hot, auto: true, reload: w.reload * run.gift.reload, mag: Math.round(w.mag * run.gift.mag) }), ic: pic(`icon_${w.id}${api.skin() ? '_' + api.skin() : ''}`) })); slot = 0; shotAt = swingAt = -1e6; swapAt = 0; shake = 0; bits = []; marks = []; trails = []; nums = []; says = []; rings = []; blasts = []; shots = hits = 0; pad.move = pad.aim = null; pad.keys.clear();
   box = api.$('maze'); cv = api.$('mazecv'); g = cv.getContext('2d'); shade ||= document.createElement('canvas'); sg = shade.getContext('2d'); api.$('mazeover').hidden = true; box.hidden = false; api.$('menu').inert = true; size(); cam.x = run.x; cam.y = run.y;
-  tell(trf('Сцена {0}: {1}', n, tr(run.place.name)), old() ? 'Найдите ключ от двери' : 'Найдите три плёнки', 3600); api.play('clap', .8); api.awake(true); paused = false;
+  tell(trf('Сцена {0}: {1}', n, tr(run.level.name)), old() ? 'Найдите ключ от двери' : 'Найдите три плёнки', 3600); api.play('clap', .8); api.awake(true); paused = false;
   started = last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
 }
 let paused = false;

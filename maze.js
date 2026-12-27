@@ -4,16 +4,16 @@ export const PLACES = ['Склад реквизита', 'Больница ужа
 export const BOSSES = { keeper: 'Привратник', duck: 'Мама-утка', toaster: 'Шеф-тостер', spider: 'Камера-паук', star: 'Морская звезда', slime: 'Радужный слизень', robot: 'Робот-громила', syringe: 'Доктор Шприц', ufo: 'Летающая тарелка', crab: 'Капитан Краб', jack: 'Клоун из коробки' };
 export const LEVELS = [
   // parts: замок из трёх частей. В каждой к старым монстрам добавляются новые, между частями двери под ключ.
-  { boss: 'keeper', place: 5, cols: 4, rows: 6, crowd: 2.6, tough: 1.65, parts: [['candle', 'toaster'], ['candle', 'toaster', 'carpet', 'moth', 'carpet', 'moth'], ['candle', 'toaster', 'carpet', 'moth', 'armor', 'armor', 'rack', 'rack']] },
-  { boss: 'toaster', place: 1, cols: 3, rows: 3, crowd: 3.2, kinds: ['zombie', 'ghost', 'toaster'] },
-  { boss: 'spider', place: 2, cols: 3, rows: 4, crowd: 3, kinds: ['ghost', 'cactus', 'toaster', 'zombie'] },
-  { boss: 'star', place: 3, cols: 3, rows: 4, crowd: 3.2, kinds: ['crab', 'crab', 'bomb', 'zombie'] },
-  { boss: 'slime', place: 4, cols: 4, rows: 3, crowd: 3.3, kinds: ['bomb', 'duck', 'toaster', 'zombie'] },
-  { boss: 'robot', place: 0, cols: 4, rows: 3, crowd: 3.7, kinds: ['duck', 'zombie', 'cactus', 'toaster'] },
-  { boss: 'syringe', place: 1, cols: 4, rows: 4, crowd: 3.5, kinds: ['ghost', 'zombie', 'toaster', 'duck', 'cactus'] },
-  { boss: 'ufo', place: 2, cols: 4, rows: 4, crowd: 3.2, kinds: ['ghost', 'cactus', 'toaster', 'duck', 'zombie'] },
-  { boss: 'crab', place: 3, cols: 4, rows: 4, crowd: 3.7, kinds: ['crab', 'bomb', 'ghost', 'crab', 'cactus'] },
-  { boss: 'jack', place: 4, cols: 4, rows: 4, crowd: 3.8, kinds: ['bomb', 'crab', 'toaster', 'duck', 'ghost', 'cactus'] },
+  { name: 'Забытый коридор', boss: 'keeper', place: 5, cols: 4, rows: 6, crowd: 2.6, tough: 1.65, parts: [['candle', 'toaster'], ['candle', 'toaster', 'carpet', 'moth', 'carpet', 'moth'], ['candle', 'toaster', 'carpet', 'moth', 'armor', 'armor', 'rack', 'rack']] },
+  { name: 'Зал теней', boss: 'toaster', place: 1, cols: 3, rows: 3, crowd: 3.2, kinds: ['zombie', 'ghost', 'toaster'] },
+  { name: 'Кровавая камера', boss: 'spider', place: 2, cols: 3, rows: 4, crowd: 3, kinds: ['ghost', 'cactus', 'toaster', 'zombie'] },
+  { name: 'Комната без выхода', boss: 'star', place: 3, cols: 3, rows: 4, crowd: 3.2, kinds: ['crab', 'crab', 'bomb', 'zombie'] },
+  { name: 'Затерянная библиотека', boss: 'slime', place: 4, cols: 4, rows: 3, crowd: 3.3, kinds: ['bomb', 'duck', 'toaster', 'zombie'] },
+  { name: 'Логово призраков', boss: 'robot', place: 0, cols: 4, rows: 3, crowd: 3.7, kinds: ['duck', 'zombie', 'cactus', 'toaster'] },
+  { name: 'Зал древних механизмов', boss: 'syringe', place: 1, cols: 4, rows: 4, crowd: 3.5, kinds: ['ghost', 'zombie', 'toaster', 'duck', 'cactus'] },
+  { name: 'Проклятая часовня', boss: 'ufo', place: 2, cols: 4, rows: 4, crowd: 3.2, kinds: ['ghost', 'cactus', 'toaster', 'duck', 'zombie'] },
+  { name: 'Комната иллюзий', boss: 'crab', place: 3, cols: 4, rows: 4, crowd: 3.7, kinds: ['crab', 'bomb', 'ghost', 'crab', 'cactus'] },
+  { name: 'Последнее убежище', boss: 'jack', place: 4, cols: 4, rows: 4, crowd: 3.8, kinds: ['bomb', 'crab', 'toaster', 'duck', 'ghost', 'cactus'] },
 ];
 export const FOES = {
   candle: { hp: 60, speed: 1.15, r: .3, bite: 7 }, carpet: { hp: 85, speed: 1.5, r: .36, bite: 12 }, moth: { hp: 38, speed: 2.7, r: .27, bite: 6 }, armor: { hp: 140, speed: 1.25, r: .34, bite: 6 }, rack: { hp: 105, speed: 1.05, r: .34, bite: 8 }, keeper: { hp: 900, speed: 1.35, r: .55, bite: 12 }, swarm: { hp: 9999, speed: 3, r: .6, bite: 9 },
