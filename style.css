@@ -93,3 +93,4 @@ html[lang^=zh] h1{font-size:clamp(6rem,37vw,11rem);letter-spacing:0;transform:no
 @media (prefers-reduced-motion:reduce){.room{animation:none;left:calc((100vw - var(--h)*16/9)*.42)}.room i,.ready #tapme{animation:none}}
 .play #tapme{background:var(--acid);color:var(--tink);clip-path:var(--cut);padding:.85rem 2.6rem .9rem;font-size:1.3rem;font-weight:900;animation:none}.play .line{visibility:hidden}
 .cards.five{grid-template-columns:repeat(5,1fr);gap:.35rem}.cards.five button{padding:.45rem .3rem}.cards.five b{font-size:.62rem;line-height:1.63;letter-spacing:-.03em}
+.p5{background-image:url(art/c_tiles.webp);background-size:200%;background-position:100% 0}.own{color:var(--acid);font-weight:600}

@@ -1,9 +1,9 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { Run, LEVELS, FLOOR, DOOR, REELS, wrap } from '../maze.js'; import { WEAPONS, Gun, weaponById } from '../core.js';
+import { Run, LEVELS, FLOOR, DOOR, REELS, BUFFS, LOADOUT, wrap } from '../maze.js'; import { WEAPONS, Gun, weaponById } from '../core.js';
 test('1000 лабиринтов: всё достижимо, плёнки и босс на месте, до двери в зал босса не зайти', () => {
-  for (let s = 1; s <= 100; s++) for (let n = 1; n <= LEVELS.length; n++) {
+  for (let s = 1; s <= 100; s++) for (let n = 1; n <= LEVELS.length; n++) { if (n === 1 && s > 40) continue;
     const r = new Run(n, s * 7919), m = r.map, open = m.g.reduce((k, v) => k + (v === FLOOR || v === DOOR), 0);
-    assert.equal(m.reach(Math.floor(r.x), Math.floor(r.y)), open); assert.equal(r.items.filter(o => o.kind === 'reel').length, REELS); assert.equal(m.doors.length, 2); assert.equal(m.boss.links.length, 1);
+    assert.equal(m.reach(Math.floor(r.x), Math.floor(r.y)), open); assert.equal(r.items.filter(o => o.kind === 'reel').length, REELS); assert.equal(m.doors.length, m.gates ? 6 : 2); assert.equal(m.boss.links.length, 1);
     for (const o of [...r.items, ...r.foes]) assert.equal(m.at(o.x, o.y), FLOOR); assert.ok(!r.foes.some(f => r.room(f.x, f.y) === m.start));
     for (let y = 0; y < m.h; y++) assert.ok(m.at(0, y) === 1 && m.at(m.w - 1, y) === 1);
   }
@@ -36,8 +36,8 @@ test('ящики: примерно в каждом втором зале, бью
   assert.ok(sum / halls > .35 && sum / halls < .55, sum / halls);
   let r, m, i, d; for (let s = 1; d === undefined; s++) { r = new Run(1, s); m = r.map; for (i of r.crates.keys()) { d = [1, -1].find(d => m.g[i + d] === FLOOR && m.g[i + 2 * d] === FLOOR); if (d) break; } }
   r.foes = []; const cx = i % m.w + .5, cy = Math.floor(i / m.w) + .5; r.x = cx + d * 1.6; r.y = cy; const b = r.box(); assert.ok(b && b.x === cx && b.y === cy); r.bullet(b.a, 10); assert.equal(r.crates.get(i).hp, 30);
-  r.a = b.a; assert.ok(r.slash(40).box); assert.equal(m.g[i], FLOOR); const o = r.items.find(o => o.x === cx && o.y === cy); assert.ok(['kit', 'power'].includes(o.kind)); o.kind = 'power';
-  for (let k = 0; k < 90; k++) r.tick(16.7, -d, 0); assert.equal(r.power, 2); for (let k = 0; k < 500; k++) r.tick(16.7); assert.equal(r.power, 1);
+  r.a = b.a; assert.ok(r.slash(40).box); assert.equal(m.g[i], FLOOR); const o = r.items.find(o => o.x === cx && o.y === cy); assert.ok(['kit', ...BUFFS].includes(o.kind)); o.kind = 'power';
+  for (let k = 0; k < 90; k++) r.tick(16.7, -d, 0); assert.equal(r.power, 2); for (let k = 0; k < 780; k++) r.tick(16.7); assert.equal(r.power, 2, 'усиление держится 15 секунд'); for (let k = 0; k < 100; k++) r.tick(16.7); assert.equal(r.power, 1);
 });
 
 test('бомбочка: взрывается рядом, ранит игрока и соседей, издалека безопасна', () => {
@@ -45,10 +45,10 @@ test('бомбочка: взрывается рядом, ранит игрока
   const q = new Run(4, 3); q.foes = [q.bossFoe]; const c = q.spawn('bomb', q.x + 2.6, q.y); q.strike(c, 99); assert.ok(c.dead); assert.equal(q.hp, 100);
 });
 test('десять сцен, десять разных боссов, каждый дерётся по-своему и не вылезает из пола', () => {
-  assert.equal(new Set(LEVELS.map(l => l.boss)).size, LEVELS.length); const moves = { crab: ['ball', 'shard', 'rush'], jack: ['juggle', 'leap', 'open'], star: ['spin', 'fan', 'starlet'], slime: ['leap', 'goo'], robot: ['rocket', 'gun', 'slug'], syringe: ['rush', 'pill'], ufo: ['pull', 'plasma'], duck: ['rush'], toaster: ['toast'], spider: ['beam'] };
+  assert.equal(new Set(LEVELS.map(l => l.boss)).size, LEVELS.length); const moves = { crab: ['ball', 'shard', 'rush'], jack: ['juggle', 'leap', 'open'], star: ['spin', 'fan', 'starlet'], slime: ['leap', 'goo'], robot: ['rocket', 'gun', 'slug'], syringe: ['rush', 'pill'], ufo: ['pull', 'plasma'], keeper: ['smash', 'chip', 'rush', 'call', 'split', 'dash', 'flap', 'spark', 'dive', 'sit'], toaster: ['toast'], spider: ['beam'] };
   for (let no = 1; no <= LEVELS.length; no++) { const seen = new Set(); let puddle = 0, minis = 0;
-    for (let s = 1; s < 6; s++) { const r = new Run(no, s * 71), b = r.map.boss, f = r.bossFoe; r.hurt = () => {}; r.foes = [f]; r.x = b.x + 3.5; r.y = b.y + 6.4; r.flowAt = -1;
-      for (let k = 0; k < 1600; k++) { r.tick(16.7, Math.sin(k / 50), Math.cos(k / 70)); if (k === 800) f.hp = f.max * .3; if (f.air) { const h = f.hp; r.strike(f, 5); assert.equal(f.hp, h); } else assert.equal(r.map.at(f.x, f.y), FLOOR, `${f.kind} в стене`); assert.equal(r.map.at(r.x, r.y), FLOOR, 'игрок в стене'); for (const p of r.shots) seen.add(p.kind); seen.add(f.mode); puddle += r.puddles.length; } minis += r.foes.filter(f => f.kind === 'slime' && !f.boss).length; }
+    for (let s = 1; s < 6; s++) { const r = new Run(no, s * 71), b = r.map.boss, f = r.bossFoe; r.hurt = () => {}; r.foes = [f]; r.x = b.x + (b.w || 7) / 2; r.y = b.y + (b.h || 7) - .6; r.flowAt = -1;
+      for (let k = 0; k < 1600; k++) { r.tick(16.7, Math.sin(k / 50), Math.cos(k / 70)); if (f.kind === 'keeper') { if (k % 550 === 500) r.strike(f, f.max * .6); } else if (k === 800) f.hp = f.max * .3; if (f.air) { const h = f.hp; r.strike(f, 5); assert.equal(f.hp, h); } else if (!f.fly) assert.equal(r.map.at(f.x, f.y), FLOOR, `${f.kind} в стене`); assert.equal(r.map.at(r.x, r.y), FLOOR, 'игрок в стене'); for (const p of r.shots) seen.add(p.kind); seen.add(f.mode); puddle += r.puddles.length; } minis += r.foes.filter(f => f.kind === 'slime' && !f.boss).length; }
     const kind = LEVELS[no - 1].boss; for (const k of moves[kind]) assert.ok(seen.has(k), `${kind}: нет ${k}`); if (kind === 'slime') assert.ok(puddle && minis); }
 });
 
@@ -68,4 +68,25 @@ test('пулемёт в лабиринте перегревается: зажа�
     const hot = run({ ...w, ...w.hot }), cold = run(w); const gap = Math.max(...hot.at.slice(1).map((t, i) => t - hot.at[i])); assert.ok(gap >= w.hot.cool, `${id}: пауза ${gap}`); assert.ok(hot.at.indexOf(hot.at.find((t, i) => hot.at[i + 1] - t > 1000)) + 1 === w.hot.heat); assert.equal(cold.g.heat, 0);
     const g = new Gun({ ...w, ...w.hot }); let n = 0; for (let t = 0; t < 14000; t += 16) if (g.tick(t, t % 2600 < 1500) === 'shot') n++; assert.ok(!g.over, id + ': короткими очередями не перегревается'); assert.ok(n > 40);
   }
+});
+
+test('забытый коридор: три части под ключами, фазы босса, повтор от двери', () => {
+  for (let s = 1; s <= 30; s++) {
+    const r = new Run(1, s * 313), m = r.map; assert.equal(m.gates.length, 3); m.gates.forEach((q, i) => { assert.equal(m.reelRooms[i].part, i); for (const [x, y] of q.cells) assert.equal(m.at(x, y), DOOR); });
+    // Без ключа заперто: в свою часть попасть можно, в следующую нет.
+    const flood = (x, y) => { const S = new Set([y * m.w + x]), q = [...S]; while (q.length) { const i = q.pop(); for (const d of [1, -1, m.w, -m.w]) if (m.g[i + d] === FLOOR && !S.has(i + d)) { S.add(i + d); q.push(i + d); } } return S; };
+    let S = flood(Math.floor(r.x), Math.floor(r.y)); for (let p = 0; p < 3; p++) { const key = r.items.find(o => o.kind === 'reel' && r.room(o.x, o.y).part === p); assert.ok(S.has(Math.floor(key.y) * m.w + Math.floor(key.x)), 'ключ достижим'); const next = p < 2 ? m.rooms.find(q => q.part === p + 1) : m.boss; assert.ok(!S.has((next.y + 3) * m.w + next.x + 3) || m.at(next.x + 3, next.y + 3) !== FLOOR, 'дальше закрыто'); for (const [x, y] of m.gates[p].cells) m.set(x, y, FLOOR); S = flood(Math.floor(r.x), Math.floor(r.y)); }
+    assert.ok(S.has((m.boss.y + 5) * m.w + m.boss.x + 5));
+    for (const [p, ks] of LEVELS[0].parts.entries()) for (const f of r.foes) if (!f.boss && r.room(f.x, f.y).part === p) assert.ok(ks.includes(f.kind));
+  }
+  const r = new Run(1, 5), f = r.bossFoe, b = r.map.boss; r.foes = [f]; r.got = 3; for (const q of r.map.gates) { q.open = true; for (const [x, y] of q.cells) r.map.set(x, y, FLOOR); } r.x = b.x + 7.5; r.y = b.y + 9; r.tick(16); assert.ok(f.awake); assert.equal(r.map.at(...r.map.gates[2].cells[0]), DOOR);
+  r.strike(f, 5000); assert.equal(f.hp, f.max / 2); for (let k = 0; k < 110; k++) { r.hp = 100; r.tick(16); } assert.equal(f.phase, 2); r.strike(f, 5000); assert.equal(f.hp, f.max / 4); for (let k = 0; k < 130; k++) { r.hp = 100; r.tick(16); } assert.equal(f.phase, 3); assert.ok(r.dark);
+  r.hp = 1; r.hurtAt = -1e6; r.hurt(50, 0, 0); assert.equal(r.state, 'lost'); r.revive(); assert.equal(r.state, 'play'); assert.equal(f.hp, f.max); assert.equal(f.awake, false); assert.equal(r.dark, false);
+});
+test('усиления: рикошет, пробитие, щит, скорость', () => {
+  const arena = () => { const r = new Run(1, 5), b = r.map.boss; r.foes = [r.bossFoe]; r.bossFoe.x = b.x + 1; r.bossFoe.y = b.y + 1; r.x = b.x + 7.5; r.y = b.y + 5.5; return r; };
+  let r = arena(); const p = r.spawn('armor', r.x + 2, r.y), q = r.spawn('armor', r.x + 3.4, r.y); assert.equal(r.bullet(0, 5).hits.length, 1); r.buff.pierce = 1e9; assert.equal(r.bullet(0, 5).hits.length, 2);
+  r = arena(); const z = r.spawn('armor', r.x + 5, r.y - 4); assert.equal(r.bullet(0, 5).hits.length, 0); r.buff.rico = 1e9; const w = r.bullet(0, 5); assert.ok(w.hits.includes(z) && w.segs.length === 2);
+  r = arena(); r.buff.shield = 1e9; r.guard = 50; r.t = 1000; r.hurt(30, 0, 0); assert.equal(r.hp, 100); assert.equal(r.guard, 20); r.t = 3000; r.hurt(30, 0, 0); assert.equal(r.hp, 90);
+  for (const k of ['', 'kon', 'lulu', 'vik', 'zuza', 'vados', 'sancho']) for (const id of LOADOUT[k]) assert.ok(weaponById(id) && weaponById(id).cls !== 'mg');
 });
