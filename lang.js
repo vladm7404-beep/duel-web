@@ -107,6 +107,8 @@ const ROWS = [
   ['Не сворачивайте игру, пока он не войдёт.', 'Keep the game open until they join.', 'Не згортайте гру, поки він не увійде.', "Gardez le jeu ouvert jusqu'à son arrivée.", '在对方加入之前，请不要离开游戏。', 'No cierres ni minimices el juego hasta que entre.', 'Mantenha o jogo aberto até ele entrar.'],
   ['Камера запрещена. Откройте настройки телефона, найдите там эту игру и включите камеру.', 'Camera access is blocked. Open your phone settings, find this game and turn the camera on.', 'Камеру заборонено. Відкрийте налаштування телефона, знайдіть там цю гру й увімкніть камеру.', "L'accès à la caméra est bloqué. Ouvrez les réglages du téléphone, trouvez ce jeu et activez la caméra.", '相机权限已关闭。请打开手机设置，找到本游戏并开启相机。', 'La cámara está bloqueada. Abre los ajustes del teléfono, busca este juego y activa la cámara.', 'A câmera está bloqueada. Abra os ajustes do telefone, encontre este jogo e ative a câmera.'],
   ['Настройки', 'Settings', 'Налаштування', 'Réglages', '设置', 'Ajustes', 'Ajustes'],
+  ['Музыка включена', 'Music is on', 'Музику увімкнено', 'Musique activée', '音乐已开启', 'Música activada', 'Música ligada'],
+  ['Музыка выключена', 'Music is off', 'Музику вимкнено', 'Musique coupée', '音乐已关闭', 'Música desactivada', 'Música desligada'],
   ['Звук включён', 'Sound is on', 'Звук увімкнено', 'Son activé', '声音已开启', 'Sonido activado', 'Som ligado'],
   ['Звук выключен', 'Sound is off', 'Звук вимкнено', 'Son coupé', '声音已关闭', 'Sonido desactivado', 'Som desligado'],
   ['Вибрация включена', 'Vibration is on', 'Вібрацію увімкнено', 'Vibrations activées', '震动已开启', 'Vibración activada', 'Vibração ligada'],

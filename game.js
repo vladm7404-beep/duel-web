@@ -43,6 +43,17 @@ function play(n, vol = 1, rate = 1, side) {
   s.buffer = b; s.playbackRate.value = rate; g.gain.value = vol; s.connect(g); if (side && audio.ctx.createStereoPanner) { const p = audio.ctx.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, side)); g.connect(p).connect(audio.ctx.destination); } else g.connect(audio.ctx.destination); s.start();
 }
 
+// Мелодия меню: её записал автор игры. Вступление звучит один раз, дальше круг без шва. В бою затихает.
+const LOOP = [4.1363, 35.1972], tune = { on: store.get('nomusic') !== '1', buf: null, src: null, vol: null, asked: false };
+function music() {
+  const x = audio.ctx, want = tune.on && !mute && !document.hidden && !playing() && !mazeInfo() && !teamInfo();
+  if (!x || x.state !== 'running') return;
+  if (want && !tune.asked) { tune.asked = true; fetch('snd/menu.mp3').then(r => r.arrayBuffer()).then(b => x.decodeAudioData(b)).then(b => { tune.buf = b; }).catch(() => { tune.asked = false; }); }
+  if (want && tune.buf && !tune.src) { const s = tune.src = x.createBufferSource(), v = tune.vol = x.createGain(); s.buffer = tune.buf; s.loop = true; [s.loopStart, s.loopEnd] = LOOP; v.gain.value = .34; s.connect(v).connect(x.destination); s.start(); }
+  if (!want && tune.src) { const { src, vol } = tune; tune.src = null; vol.gain.setValueAtTime(vol.gain.value, x.currentTime); vol.gain.linearRampToValueAtTime(0, x.currentTime + .45); src.stop(x.currentTime + .5); }
+}
+setInterval(music, 250); document.addEventListener('visibilitychange', music);
+
 // ---------- камера и поиск человека ----------
 const cam = $('cam');
 const SCALES = [1, .6, .36, .22];
@@ -323,7 +334,7 @@ function askLang(back = closeSheet) {
 $('lang').onclick = () => askLang();
 function settings() {
   const flip = (k, was, yes, no, fn) => { const b = btn(was ? yes : no, () => { store.set(k, was ? '1' : '0'); fn(!was); settings(); }, was ? 'main' : ''); b.setAttribute('aria-pressed', was); return b; };
-  sheet(el('h2', { textContent: 'Настройки' }), el('div', { className: 'langs' }, flip('mute', !mute, 'Звук включён', 'Звук выключен', v => { mute = !v; play('clap', .6); }),
+  sheet(el('h2', { textContent: 'Настройки' }), el('div', { className: 'langs' }, flip('mute', !mute, 'Звук включён', 'Звук выключен', v => { mute = !v; play('clap', .6); }), flip('nomusic', tune.on, 'Музыка включена', 'Музыка выключена', v => { tune.on = v; music(); }),
     ...(canFeel() ? [flip('still', store.get('still') !== '1', 'Вибрация включена', 'Вибрация выключена', v => { setFeel(v); feel('heavy'); })] : []), btn('Язык', () => askLang(settings))), row(btn('Назад', closeSheet)));
 }
 $('gear').onclick = settings;
@@ -579,4 +590,4 @@ loadModel().catch(e => console.warn('model', e));
 // Для автотестов: только чтение.
 const mazeApi = { $, el, tr, trf, btn, row, vox: voice, play, feel, recoil, awake, store, art, sheet, closeSheet, wake: wakeAudio, leave: t => leave(t), kit: () => [main, side, knife], skin: () => skin, suit: () => suit };
 wireMaze($('mazecv')); wireTeam($('mazecv'));
-window.duel = { get team() { return teamInfo(); }, get battle() { return teamRun(); }, get maze() { return mazeInfo(); }, get run() { return mazeRun(); }, get info() { return { note, frozen, sounds: Object.keys(audio.buf).length, playing: playing(), locked, slot, held: weapon.id, ammo: gun?.ammo, aim, shots, hits, step: eye.step, ms: eye.ms, scale: eye.body?.scale, model: !!eye.model, code: net.code, enemySuit: enemy.suit, haunt: haunt && { wave: haunt.wave, state: haunt.state, hp: haunt.hp, kills: haunt.kills, heads, acc: accuracy(), left: haunt.left, tilt: tilt.on, near: haunt.list.filter(z => !z.dead).map(z => ({ id: z.id, d: z.d, el: z.el, off: wrap(z.az - heading(sight())) })) }, match: match && { state: match.state, hp: match.hp, enemyHp: match.enemyHp, my: match.my, enemy: match.enemy, round: match.round } }; } };
+window.duel = { get team() { return teamInfo(); }, get battle() { return teamRun(); }, get maze() { return mazeInfo(); }, get run() { return mazeRun(); }, get info() { return { note, frozen, sounds: Object.keys(audio.buf).length, music: !!tune.src, playing: playing(), locked, slot, held: weapon.id, ammo: gun?.ammo, aim, shots, hits, step: eye.step, ms: eye.ms, scale: eye.body?.scale, model: !!eye.model, code: net.code, enemySuit: enemy.suit, haunt: haunt && { wave: haunt.wave, state: haunt.state, hp: haunt.hp, kills: haunt.kills, heads, acc: accuracy(), left: haunt.left, tilt: tilt.on, near: haunt.list.filter(z => !z.dead).map(z => ({ id: z.id, d: z.d, el: z.el, off: wrap(z.az - heading(sight())) })) }, match: match && { state: match.state, hp: match.hp, enemyHp: match.enemyHp, my: match.my, enemy: match.enemy, round: match.round } }; } };
