@@ -12,14 +12,20 @@ def clip(n,times,home=1):
     h=A[:,K.index('Hips'),:3];p=h[i]*(1-f)+h[j]*f-H0
     return np.stack(q,1),p
 def join(a,b,n):
-    """Плавная склейка: последние n кадров a перетекают в первые n кадров b."""
-    s=np.arange(1,n+1)/(n+1);s=(s*s*(3-2*s))[:,None];qa,pa=a;qb,pb=b;x,y=qa[-n:],qb[:n].copy();y[(x*y).sum(2)<0]*=-1;m=x*(1-s[...,None])+y*s[...,None];m/=np.linalg.norm(m,axis=2,keepdims=True)
-    return np.concatenate([qa[:-n],m,qb[n:]]),np.concatenate([pa[:-n],pa[-n:]*(1-s)+pb[:n]*s,pb[n:]])
+    """Плавная склейка: последние n кадров a перетекают в первые n кадров b, без перескока поворота через 180."""
+    t=np.arange(1,n+1)/(n+1);t=t*t*(3-2*t);qa,pa=a;qb,pb=b;m=np.empty((n,)+qa.shape[1:])
+    for k in range(qa.shape[1]):
+        X=R.from_quat(qa[-n:,k]);d=(X.inv()*R.from_quat(qb[:n,k])).as_quat()
+        if d[0,3]<0:d[0]*=-1
+        for i in range(1,n):
+            if d[i]@d[i-1]<0:d[i]*=-1
+        w=np.clip(d[:,3],-1,1);an=2*np.arccos(w);ax=d[:,:3]/np.maximum(1e-9,np.linalg.norm(d[:,:3],axis=1,keepdims=True));m[:,k]=(X*R.from_rotvec(ax*(an*t)[:,None])).as_quat()
+    s=t[:,None];return np.concatenate([qa[:-n],m,qb[n:]]),np.concatenate([pa[:-n],pa[-n:]*(1-s)+pb[:n]*s,pb[n:]])
 r=lambda a,b,sp=1:np.arange(a,b,sp)
 ST=lambda n=40:clip('Idle_15',np.concatenate([r(165,205),r(204,165,-1)])[:n])
 sh=lambda c,d:(c[0],c[1]+np.array(d))
 G={}
-v=join(clip('Idle_15',np.concatenate([r(6,80),80+6*np.sin(np.linspace(0,3.14,22))])),clip('Draw_and_Shoot_Left',r(8,122)),16);G['vados']=join(v,ST(),18)
+v=join(clip('Idle_15',np.concatenate([r(6,80),80+6*np.sin(np.linspace(0,3.14,22))])),clip('Draw_and_Shoot_Left',r(8,102)),16);G['vados']=join(v,ST(),18)
 def turn(c,a):
     Y=R.from_euler('y',a);q=np.stack([(Y*R.from_quat(c[0][:,k])).as_quat() for k in range(c[0].shape[1])],1);return q,Y.apply(c[1])
 def AIM(n):
@@ -29,9 +35,9 @@ M={} # начало частей: печатается, чтобы ставит�
 t=sh(clip('Charged_Axe_Chop',np.concatenate([r(42,84),r(84,146)])),(.05,0,-.35));a=join(t,sh(clip('Charged_Axe_Chop',r(150,184)),(.05,0,-.35)),8)
 b=clip('Chest_Pound_Taunt',r(40,114));G['torg']=join(join(a,b,16),ST(20),16)
 k=join(ST(16),clip('Charged_Ground_Slam',r(6,90)),12);G['kon']=join(join(k,AIM(74),16),ST(24),18)
-e=sh(clip('Dive_Down_and_Land_2',np.concatenate([r(6,22),r(22,60)])),(0,0,-.2));e=join(e,sh(clip('Skill_02',r(0,39)),(0,0,-.1)),12);G['ella']=join(join(e,clip('Right_Hand_Sword_Slash',r(5,42)),9),ST(26),14)
-l=join(ST(16),clip('Backflip_Sweep_Kick_inplace',r(0,143,1.12)),12);G['lulu']=join(join(l,AIM(66),18),ST(24),18)
-s=np.linspace(0,1,40);zz=sh(clip('Upside_Down_Rope_Hang_2',np.concatenate([4+4*np.sin(s*9.42),r(8,36)])),(-.05,0,0));zz=join(zz,AIM(52),12);G['zuza']=join(zz,ST(58),16)
+e=sh(clip('Dive_Down_and_Land_2',np.concatenate([r(6,22),r(22,60)])),(0,0,-.2));e=join(e,sh(clip('Skill_02',r(0,38.6,.8)),(0,0,-.1)),12);G['ella']=join(join(e,clip('Right_Hand_Sword_Slash',r(5,42)),9),ST(26),14)
+l=join(ST(16),clip('Backflip_Sweep_Kick_inplace',r(0,143,1.12)),12);G['lulu']=join(join(l,AIM(74),18),ST(24),18)
+s=np.linspace(0,1,40);zz=sh(clip('Upside_Down_Rope_Hang_2',np.concatenate([4+3*np.sin(s*9.42),r(4,16,.6),r(16,36)])),(-.05,0,0));zz=join(zz,AIM(52),12);G['zuza']=join(zz,ST(58),16)
 out={};L=lambda c:{'n':len(c[0]),'p':c[1].round(3).ravel().tolist(),'q':(c[0]*1000).round().astype(int).ravel().tolist()}
 for k,c in {**G,'stand':ST(79)}.items():
     q=c[0]
