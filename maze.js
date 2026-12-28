@@ -29,8 +29,8 @@ export const BLAST = 1.5; // радиус взрыва бомбочки
 export const FLOOR = 0, WALL = 1, PROP = 2, DOOR = 3, PITCH = 8, REELS = 3, HERO_R = .29, SPEED = 3.3, FULL = 100, CRATE_HP = 40, POWER_MS = 15000, GUARD = 50;
 /** Усиления из ящиков: каждое действует сразу, 15 секунд. */
 export const BUFFS = ['power', 'rico', 'pierce', 'shield', 'speed'];
-/** Оружие персонажей в лабиринте: основное и пистолет. Выбирать нельзя, каждый заточен под своё. */
-export const LOADOUT = { '': ['r1', 'p1'], kon: ['d2', 'p1'], lulu: ['s1', 'p1'], vik: ['k2', 'p4'], zuza: ['n1', 'p1'], vados: ['s5', 'p1'], sancho: ['r4', 'k1'] };
+/** Оружие персонажей в лабиринте: основное и запасное, у ВАдоса только своя пара. Выбирать нельзя, каждый заточен под своё. */
+export const LOADOUT = { '': ['r1', 'p1'], kon: ['d2', 'p1'], lulu: ['s1', 'p1'], vik: ['k2', 'p4'], zuza: ['n1', 'p1'], vados: ['s5'], sancho: ['r4', 'k1'] };
 /** Как стреляет тень игрока: то же оружие, но слабее. */
 export const mineOf = w => w.cls === 'melee' ? { melee: true, every: 1250, dmg: 8 } : w.cls === 'shotgun' ? { n: 5, every: 1050, v: 6.2, dmg: 5, wide: .2, mag: 3, rest: 1800 } : w.cls === 'sniper' ? { n: 1, every: 1700, v: 10, dmg: 13, wide: .02, mag: 4, rest: 1900 } : { n: 1, every: Math.max(190, 130000 / w.rpm), v: 7.6, dmg: w.dual ? 4 : Math.max(4, Math.round(w.cal.damage * .4)), wide: w.dual ? .13 : .07, mag: w.dual ? 12 : 8, rest: 1500 };
 /** Снайперка редкая, поэтому по боссу бьёт сильнее. */

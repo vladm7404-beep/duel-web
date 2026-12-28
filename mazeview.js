@@ -35,7 +35,7 @@ const pad = { move: null, aim: null, keys: new Set(), mouse: null }, gun = () =>
 const old = () => !!run?.map.gates; let K = null; // K рисует замок
 // Парные клинки Эллы: быстрее мачете, каждый удар слабее.
 const TWIN = (w => ({ ...w, cal: { ...w.cal, damage: 28 }, rpm: 120, slash: 1.35, swing: 440, heal: 3 }))(weaponById('k1'));
-const arms = () => LOADOUT[star()].map(id => id === 'k1' && star() === 'sancho' ? TWIN : weaponById(id)), armed = () => trf('{0} и пистолет', tr(arms()[0].name));
+const arms = () => LOADOUT[star()].map(id => id === 'k1' && star() === 'sancho' ? TWIN : weaponById(id)), armed = () => ({ sancho: 'Винтовка и парные клинки', vados: 'Пара пистолетов' })[star()] || trf('{0} и пистолет', tr(arms()[0].name));
 const pct = k => Math.round(Math.abs(k - 1) * 100), gift = () => GIFT[star()] || {};
 const SKILL = { '': () => tr('Ваш костюм'), kon: () => trf('Здоровье {0}', FULL * GIFT.kon.hp), lulu: () => trf('Бег +{0}%', pct(GIFT.lulu.speed)), vik: () => trf('Вблизи +{0}%', pct(GIFT.vik.blade)), zuza: () => trf('Перезарядка −{0}%', pct(GIFT.zuza.reload)), vados: () => trf('Патроны +{0}%', pct(GIFT.vados.mag)), sancho: () => trf('Урон до +{0}%', GIFT.sancho.rage * 100) };
 export const voice = h => VOX[h] || 1;
@@ -109,6 +109,12 @@ const HERO = {
   vados: ['Лёд', '#8fe0ff', '#123a52', [5, 6, 9, 3, 5, 8, 4], 'Ледяная казнь', 'Замораживает самого сильного врага и роняет на него глыбу льда.', 'Спокоен даже в самом пекле. После аварии с ледяным ядром холод остался в нём навсегда. Хочет узнать, кто ставил эти опыты.'],
   sancho: ['Кровавое пламя', '#ff6a70', '#560f1c', [5, 6, 10, 4, 5, 5, 5], 'Алый охотник', 'Рывком налетает на сильного врага, бьёт и возвращает себе здоровье.', 'Всегда действует одна. Победила тварь, что питалась яростью, и частица кровавой магии осталась в ней.'],
 };
+/** Легенды оружия: имя, что это, откуда взялось. Остальным героям добавим, когда придумаем. */
+const RELIC = {
+  sancho: ['twin', 'Ангельский рёв', 'Парные клинки', 'Их выковал лучший дворф своего времени из костей падшего ангела. Говорят, в клинках до сих пор звучит его крик.'],
+  vik: ['waxe', 'Громобой', 'Боевой топор', 'Говорят, однажды Торгрим сел за стол с самим Маммоном, и на кону стоял топор, в котором спала гроза. Один бросок костей, и демон впервые узнал вкус проигрыша. С тех пор Маммон зовёт его на реванш всякий раз, когда подвернётся случай. А Торгрим лишь усмехается: дважды демона одной и той же уловкой не обыгрывают.'],
+};
+const relic = k => { const q = RELIC[k], { el } = api; return q ? [el('div', { className: 'relic' }, el('img', { src: `art/i3_${q[0]}.webp`, alt: '' }), el('div', {}, el('b', { textContent: q[1] }), el('small', { textContent: q[2] })), el('p', { textContent: q[3] }))] : []; };
 /** Чем герой силён в лабиринте: здесь характеристики настоящие, они уже действуют. */
 const ARM3 = { kon: 'Дробовик', lulu: 'Автомат', vik: 'Боевой топор', zuza: 'Снайперская винтовка', vados: 'Пара пистолетов', sancho: 'Винтовка' };
 const gifts = k => { const q = { hp: 1, speed: 1, blade: 1, reload: 1, mag: 1, rage: 0, ...GIFT[k] }, more = v => v > 1 ? `+${pct(v)}%` : '—', bar = v => Math.min(1, .5 + (v - 1)); return [['Здоровье', bar(q.hp), String(FULL * q.hp)], ['Бег', bar(q.speed), more(q.speed)], ['Урон', bar(1 + q.rage), q.rage ? trf('до +{0}%', q.rage * 100) : '—'], ['Вблизи', bar(q.blade), more(q.blade)], ['Перезарядка', bar(2 - q.reload), q.reload < 1 ? `−${pct(q.reload)}%` : '—'], ['Патроны', bar(q.mag), more(q.mag)]]; };
@@ -122,7 +128,7 @@ function stage(maze = false) {
   return { curtain, show(k) {
     if (shown === k) { shown = null; curtain.classList.remove('open'); return; } shown = k; const [elem, c, bg, st, skill, does, tale] = HERO[k]; inner.style.setProperty('--c', c); inner.style.setProperty('--bg', bg);
     facts.replaceChildren(el('strong', { textContent: CAST.find(x => x[0] === k)[1] }), el('em', { textContent: elem }), ...(maze ? gifts(k) : STATS.map((n, i) => [n, st[i] / 10, String(st[i])])).map(([n, v, t]) => { const d = el('div', { className: 'pip' }, el('span', { textContent: n }), el('i', {}), el('b', { textContent: t })); d.children[1].style.setProperty('--v', v); return d; }));
-    if (maze) story.replaceChildren(el('h4', {}, el('b', { textContent: k === 'sancho' ? 'Винтовка и парные клинки' : trf('{0} и пистолет', tr(ARM3[k])) })), el('p', { textContent: ABOUT[k] }), el('p', { className: 'tale', textContent: tale })); else story.replaceChildren(el('h4', {}, el('b', { textContent: skill }), el('small', { textContent: 'Скоро' })), el('p', { textContent: does }), el('p', { className: 'tale', textContent: tale }), el('p', { className: 'note', textContent: 'Способности и характеристики скоро заработают в башне.' }));
+    if (maze) story.replaceChildren(el('h4', {}, el('b', { textContent: k === 'sancho' ? 'Винтовка и парные клинки' : k === 'vados' ? ARM3[k] : trf('{0} и пистолет', tr(ARM3[k])) })), el('p', { textContent: ABOUT[k] }), ...relic(k), el('p', { className: 'tale', textContent: tale })); else story.replaceChildren(el('h4', {}, el('b', { textContent: skill }), el('small', { textContent: 'Скоро' })), el('p', { textContent: does }), ...relic(k), el('p', { className: 'tale', textContent: tale }), el('p', { className: 'note', textContent: 'Способности и характеристики скоро заработают в башне.' }));
     if (live) pic.contentWindow.postMessage({ show: CLIMB[k] }, '*'); else { live = true; pic.src = 'tower/pose.html#' + CLIMB[k]; }
     curtain.classList.add('open'); setTimeout(() => curtain.isConnected && curtain.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 340);
   } };
