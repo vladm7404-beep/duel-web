@@ -20,14 +20,20 @@ ST=lambda n=40:clip('Idle_15',np.concatenate([r(165,205),r(204,165,-1)])[:n])
 sh=lambda c,d:(c[0],c[1]+np.array(d))
 G={}
 v=join(clip('Idle_15',np.concatenate([r(6,80),80+6*np.sin(np.linspace(0,3.14,22))])),clip('Draw_and_Shoot_Left',r(8,122)),16);G['vados']=join(v,ST(),18)
-t=clip('Charged_Axe_Chop',np.concatenate([r(42,84),r(84,186)]));t=sh(t,(.05,0,-.35));G['torg']=t
-G['kon']=join(join(ST(20),clip('Charged_Ground_Slam',r(0,90)),12),ST(),18)
-e=sh(clip('Dive_Down_and_Land_2',np.concatenate([r(6,22),r(22,66)])),(0,0,-.2));G['ella']=join(join(e,sh(clip('Skill_02',r(0,39)),(0,0,-.1)),12),ST(),16)
-G['lulu']=join(join(ST(16),clip('Backflip_Sweep_Kick_inplace',r(0,143)),12),ST(),18)
-s=np.linspace(0,1,40);G['zuza']=join(sh(clip('Upside_Down_Rope_Hang_2',np.concatenate([4+4*np.sin(s*9.42),r(8,45)])),(-.05,0,0)),ST(),14)
+def turn(c,a):
+    Y=R.from_euler('y',a);q=np.stack([(Y*R.from_quat(c[0][:,k])).as_quat() for k in range(c[0].shape[1])],1);return q,Y.apply(c[1])
+def AIM(n):
+    q,p=clip('Combat_Stance',25-25*np.cos(np.arange(n)/14));p[:,0]*=0;p[:,2]*=0;return q,p
+def flat(c,n):c[1][-n:,[0,2]]*=np.linspace(1,0,n)[:,None];return c
+M={} # начало частей: печатается, чтобы ставить события
+t=sh(clip('Charged_Axe_Chop',np.concatenate([r(42,84),r(84,146)])),(.05,0,-.35));a=join(t,sh(clip('Charged_Axe_Chop',r(150,184)),(.05,0,-.35)),8)
+b=clip('Chest_Pound_Taunt',r(40,114));G['torg']=join(join(a,b,16),ST(20),16)
+k=join(ST(16),clip('Charged_Ground_Slam',r(6,90)),12);G['kon']=join(join(k,AIM(74),16),ST(24),18)
+e=sh(clip('Dive_Down_and_Land_2',np.concatenate([r(6,22),r(22,60)])),(0,0,-.2));e=join(e,sh(clip('Skill_02',r(0,39)),(0,0,-.1)),12);G['ella']=join(join(e,clip('Right_Hand_Sword_Slash',r(5,42)),9),ST(26),14)
+l=join(ST(16),clip('Backflip_Sweep_Kick_inplace',r(0,143,1.12)),12);G['lulu']=join(join(l,AIM(66),18),ST(24),18)
+s=np.linspace(0,1,40);zz=sh(clip('Upside_Down_Rope_Hang_2',np.concatenate([4+4*np.sin(s*9.42),r(8,36)])),(-.05,0,0));zz=join(zz,AIM(52),12);G['zuza']=join(zz,ST(58),16)
 out={};L=lambda c:{'n':len(c[0]),'p':c[1].round(3).ravel().tolist(),'q':(c[0]*1000).round().astype(int).ravel().tolist()}
-TS=sh(clip('Charged_Axe_Chop',np.concatenate([r(185,225),r(224,185,-1)])),(.05,0,-.35))
-for k,c in {**G,'stand':ST(79),'stand_torg':TS}.items():
+for k,c in {**G,'stand':ST(79)}.items():
     q=c[0]
     for i in range(1,len(q)):
         q[i][(q[i]*q[i-1]).sum(1)<0]*=-1

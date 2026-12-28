@@ -119,7 +119,7 @@ function stage() {
     curtain.classList.add('open'); setTimeout(() => curtain.isConnected && curtain.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 340);
   } };
 }
-const POSE_SND = new Set(['bolt', 'smash', 'swing', 'mag_in', 'shot_50', 'boom']);
+const POSE_SND = new Set(['bolt', 'smash', 'swing', 'mag_in', 'shot_50', 'boom', 'hit', 'pump', 'shot_12', 'swap', 'chop', 'spin', 'shot_57', 'shot_556', 'shot_762']);
 function towerMenu(a) {
   api = a; const { el, btn } = api, done = times(), next = Math.min(10, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].find(n => !done[n]) || 10), img = n => el('img', { src: `art/t_${n}.webp`, alt: '', loading: 'lazy' });
   const floor = ([n, name, about, tag]) => el('button', { type: 'button', className: tag ? 'floor boss' + (n % 10 ? '' : ' warden') : 'floor', onclick: () => climb(n) }, img(n), el('div', {}, ...(tag ? [el('em', { textContent: tag })] : [el('i', { textContent: n })]), el('strong', { textContent: name }), el('span', { textContent: about }), ...(done[n] ? [el('small', { textContent: trf('Пройден за {0}', mmss(done[n])) })] : [])));
