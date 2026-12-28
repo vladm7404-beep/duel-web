@@ -1,0 +1,43 @@
+# Запястье, пальцы и большой палец для героев. Из bashnya_src/nohands -> bashnya
+import importlib.util,numpy as np,json
+sp=importlib.util.spec_from_file_location('hio','/root/work/hand/io.py');h=importlib.util.module_from_spec(sp);sp.loader.exec_module(h)
+from scipy.sparse import coo_matrix,diags
+from scipy.sparse.csgraph import connected_components
+HD={'torg':[.565,.05,.08],'ella':[.515,.07,.06],'vados':[.595,.1,.07],'kon':[.565,.05,.08],'zuza':[.41,.03,.06],'lulu':[.55,.04,.06]}
+WR={'torg':.262,'ella':.236,'vados':.206,'kon':.262,'zuza':.216,'lulu':.255};KN={'torg':.345,'ella':.33,'vados':.31,'kon':.352,'zuza':.315,'lulu':.325}
+info={}
+for n in HD:
+    m=h.load(n,'/home/claude/bashnya_src/nohands/');P=m['P'].astype(float);nm=[b[0] for b in m['B']];info[n]={}
+    _,w=np.unique(np.round(P*4000).astype(int),axis=0,return_inverse=True);w=w.ravel();nw=w.max()+1;I=w[m['i']];E=np.unique(np.sort(np.r_[I[:,[0,1]],I[:,[1,2]],I[:,[2,0]]],1),axis=0)
+    PW=np.zeros((nw,3));PW[w]=P
+    for S,sd in(('R',-1),('L',1)):
+        fi=nm.index('fore'+S);F=np.array(m['B'][fi][2]);d=np.array(HD[n])*[sd,1,1]-F;d/=np.linalg.norm(d);fw=((m['j']==fi)*m['w'].astype(int)).sum(1)/255
+        a=np.cross(d,[0,0,1.]);a/=np.linalg.norm(a);b=np.cross(d,a);nn=-a if (-a)@[-sd,0,0]>0 else a;b=b if b[2]>0 else -b # nn ладонью к бедру, b к большому пальцу
+        s=(PW-F)@d;arm=np.zeros(nw,bool);arm[w]=fw>.5;hand=arm&(s>WR[n]-.05)
+        kn=KN[n];end=s[hand].max()
+        # большой палец: отдельная ветка выше развилки
+        best=None
+        for s0 in np.arange(WR[n]+.03,kn+.03,.004):
+            ok=hand&(s>s0);e=E[ok[E].all(1)];_,cc=connected_components(coo_matrix((np.ones(len(e)),e.T),(nw,nw)),directed=False);ids,cnt=np.unique(cc[ok],return_counts=True)
+            if len(ids)<2:continue
+            main=ids[np.argmax(cnt)];c=[(k,q) for k,q in zip(ids,cnt) if k!=main and q>25 and s[ok&(cc==k)].max()<end-.02 and ((PW[ok&(cc==k)]-F)@nn).mean()>((PW[ok&(cc==main)]-F)@nn).mean()]
+            if c:best=(s0,ok&(cc==max(c,key=lambda x:x[1])[0]));break
+        if best is None:print(n,S,'НЕТ большого пальца');continue
+        s0,th=best;q=(PW-F);tb=PW[th&(s<s0+.012)].mean(0);tt=PW[th&(s>s[th].max()-.012)].mean(0);td=(tt-tb)/np.linalg.norm(tt-tb);tl=np.linalg.norm(tt-tb);tr=tb-td*.035;tm=tb+td*tl*.32
+        # вес большого пальца стекает вниз по сетке
+        T=th.astype(float);A=coo_matrix((np.ones(len(E)*2),(np.r_[E[:,0],E[:,1]],np.r_[E[:,1],E[:,0]])),(nw,nw)).tocsr();A=diags(1/np.maximum(1,np.asarray(A.sum(1)).ravel()))@A
+        near=np.clip(1-np.linalg.norm(q-(tb-F)-((q-(tb-F))@td).clip(-.04,0)[:,None]*td,axis=1)/.034,0,1);T=np.where(th,1,np.where(s<s0+.006,near*np.clip(((PW-tr)@td)/.035,0,1),0))
+        for _ in range(4):T=np.where(th&(s>s0+.012),1,.5*T+.5*(A@T))
+        ln=end-kn;j2,j3=kn+ln*.42,kn+ln*.72;st=lambda x,c,r:np.clip((x-c)/(2*r)+.5,0,1)
+        ha=st(s,WR[n],.016);f1=st(s,kn,.014);f2=st(s,j2,.008);f3=st(s,j3,.007);t2=st((PW-tm)@td,0,.008)
+        # толщина ладони и точка хвата
+        pal=hand&(s>kn-.035)&(s<kn+.005)&~th;pn=np.percentile((q@nn)[pal],[8,92]);c0=np.median((q@b)[pal]);face=pn[1]
+        ps=lambda s_,n_,b_:(F+d*s_+nn*n_+b*b_)
+        B0=len(m['B']);mid=(pn[0]+pn[1])/2;fm=np.median((q@nn)[hand&(s>j3)&~th])
+        for name,par,pos in(('hand',fi,ps(WR[n],mid,c0)),('fa',B0,ps(kn,mid,c0)),('fb',B0+1,ps(j2,np.median((q@nn)[hand&~th&(abs(s-j2)<.008)]),c0)),('fc',B0+2,ps(j3,fm,c0)),('ta',B0,tr),('tb',B0+4,tm)):m['B'].append([name+S,par,np.round(pos,4).tolist()])
+        W=np.stack([1-ha,ha*(1-T)*(1-f1),ha*(1-T)*f1*(1-f2),(1-T)*f1*f2*(1-f3),(1-T)*f1*f2*f3,ha*T*(1-t2),ha*T*t2],1);W/=W.sum(1,keepdims=True);ids=np.array([fi,*range(B0,B0+6)])
+        sel=hand[w];Wv=W[w][sel];o=np.argsort(-Wv,1)[:,:4];wv=np.take_along_axis(Wv,o,1);wv/=wv.sum(1,keepdims=True);w8=np.round(wv*255).astype(int);w8[:,0]+=255-w8.sum(1);m['j'][sel]=np.where(w8>0,ids[o],0);m['w'][sel]=w8
+        info[n][S]={'d':d.round(4).tolist(),'n':nn.round(4).tolist(),'b':b.round(4).tolist(),'face':round(float(face-mid),4),'kn':round(float(kn-WR[n]),4),'td':td.round(4).tolist()}
+        print(n,S,'развилка %.3f'%s0,'палец',th.sum(),'длина пальца %.3f'%tl,'пальцы %.3f'%ln,'толщина ладони',pn.round(3),'центр b %.3f'%c0)
+    h.save(n,m)
+open('/home/claude/bashnya/hands.js','w').write('// Оси кистей: d к пальцам, n из ладони, b к большому пальцу; face до поверхности ладони, kn до костяшек. ~/work/hand/rig.py\nexport const HAND = %s;\n'%json.dumps(info))
