@@ -3,8 +3,9 @@ U='/mnt/user-data/uploads/';c,B=load(glob.glob(U+'c38ce548*')[0]);c.update({k:v 
 ROT=['hips','chest','head','legR','shinR','footR','legL','shinL','footL','armR','foreR','armL','foreL','handR'];LIMB=[('armR','foreR'),('foreR','handR'),('armL','foreL'),('foreL','LeftHand')]
 P=lambda k:B[MAP.get(k,k)][:3,3];u=lambda v:v/np.linalg.norm(v,axis=-1,keepdims=True)
 rest={k:u(P(b)-P(k)).round(4).tolist() for k,b in(('legR','shinR'),('shinR','footR'),('legL','shinL'),('shinL','footL'))+tuple(LIMB)};out={}
+c.update({'Roll_Dodge_1':load(glob.glob(U+'e89f9c15*')[0])[0]['Roll_Dodge_1']})
 # имя, источник, кадры, есть ли направления рук, поворот вокруг вертикали
-for name,src,fr,dirs,yaw,speed in(('charge','Rifle_Charge',range(15),1,0,0),('aim','Crouch_Walk_Left_with_Gun',range(0,38,38),1,-.44,0),('walk','Walking',range(31),0,0,1.35),('run','Running',range(19),0,0,5.5),('guard','Combat_Stance',range(0,50,5),0,0,0),('idle','Axe_Breathe_and_Look_Around',range(0,336,12),0,0,0),('smash','Attack',range(85),0,0,0),('slash','Weapon_Combo_1',range(0,44),0,0,0)):
+for name,src,fr,dirs,yaw,speed in(('charge','Rifle_Charge',range(15),1,0,0),('aim','Crouch_Walk_Left_with_Gun',range(0,38,38),1,-.44,0),('walk','Walking',range(31),0,0,1.35),('run','Running',range(19),0,0,5.5),('guard','Combat_Stance',range(0,50,5),0,0,0),('idle','Axe_Breathe_and_Look_Around',range(0,336,12),0,0,0),('smash','Attack',range(85),0,0,0),('slash','Weapon_Combo_1',range(0,44),0,0,0),('roll','Roll_Dodge_1',range(2,38),0,0,0)):
     C=c[src];W=C['W'];F=list(fr);h=W['Hips'][:,:3,3];Y=R.from_euler('y',yaw)
     q=np.stack([(Y*rot(W[MAP[k]][F])*rot(B[MAP[k]][None]).inv()).as_quat() for k in ROT],1)
     for i in range(q.shape[1]):

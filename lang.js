@@ -334,6 +334,8 @@ const ROWS = [
   ["В магазин помещается больше патронов.", "Fits more rounds in every magazine.", "У магазин вміщується більше набоїв.", "Ses chargeurs contiennent plus de balles.", "弹匣能装更多子弹。", "En su cargador caben más balas.", "Cabem mais balas no carregador."],
   ["Чем меньше здоровья, тем больнее бьёт.", "The lower the health, the harder the hits.", "Що менше здоров'я, то болючіше б'є.", "Moins il a de vie, plus il frappe fort.", "血越少，伤害越高。", "Cuanta menos vida tiene, más fuerte pega.", "Quanto menos vida, mais forte bate."],
   // Башня предела
+  ['Перекат', 'Roll', 'Перекид', 'Roulade', '翻滚', 'Voltereta', 'Rolamento'],
+  ['Кнопка со стрелкой: перекат, во время него вас не ранить.', 'The arrow button is a roll: you cannot be hurt during it.', 'Кнопка зі стрілкою: перекид, під час нього вас не поранити.', 'Le bouton fléché fait une roulade : rien ne vous blesse pendant ce temps.', '箭头按钮是翻滚，翻滚时不会受伤。', 'El botón de la flecha es una voltereta: nada te hiere mientras dura.', 'O botão da seta é um rolamento: nada fere você nesse tempo.'],
   ['Молния', 'Lightning', 'Блискавка', 'Éclair', '闪电', 'Rayo', 'Raio'],
   ['Начать этаж', 'Start the floor', 'Почати поверх', 'Commencer l’étage', '开始本层', 'Empezar el piso', 'Começar o andar'],
   ['Начать этаж сначала', 'Restart the floor', 'Почати поверх спочатку', 'Recommencer l’étage', '重新开始本层', 'Reiniciar el piso', 'Recomeçar o andar'],

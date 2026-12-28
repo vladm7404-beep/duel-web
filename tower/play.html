@@ -21,6 +21,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .act{position:absolute;pointer-events:auto;touch-action:none;border:0;padding:0;border-radius:50%;background:radial-gradient(circle at 35% 28%,#4a3c30e6,#150f0be6 72%);box-shadow:0 0 0 2px #1a130c,0 0 0 4px #a58a63aa;opacity:.62;transition:opacity .15s,transform .08s}.act.on,.act:active{opacity:1;transform:scale(.94)}.act svg{display:block;width:62%;margin:19%}
 #F{right:calc(env(safe-area-inset-right) + 24px);bottom:calc(env(safe-area-inset-bottom) + 24px);width:78px;height:78px}
 #Z{right:calc(env(safe-area-inset-right) + 112px);bottom:calc(env(safe-area-inset-bottom) + 20px);width:58px;height:58px;overflow:hidden;--k:0}#Z:after{content:"";position:absolute;inset:0;background:conic-gradient(#000c calc(var(--k)*360deg),#0000 0)}
+#D{right:calc(env(safe-area-inset-right) + 34px);bottom:calc(env(safe-area-inset-bottom) + 118px);width:58px;height:58px;overflow:hidden;--k:0}#D:after{content:"";position:absolute;inset:0;background:conic-gradient(#000c calc(var(--k)*360deg),#0000 0)}
 .num{position:fixed;left:0;top:0;font-weight:900;pointer-events:none;text-shadow:0 0 2px #000,0 2px 5px #000;white-space:nowrap;will-change:transform}
 #msg{position:absolute;left:0;right:0;top:19%;text-align:center;font-weight:900;font-size:clamp(22px,5.4vw,34px);text-shadow:0 3px 14px #000;opacity:0;transition:opacity .25s}
 #over{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px;text-align:center;padding:24px 22px calc(env(safe-area-inset-bottom) + 40px);background:linear-gradient(#07060a00 30%,#07060af2 78%)}
@@ -38,6 +39,7 @@ body:not(.ready) #go,body:not(.ready) #go2,body:not(.ready) #t2,.ready #bar{disp
 <div id="boss" hidden><span id="bossname"></span><div class="bar"><i id="bossbar"></i></div></div><div id="buff" hidden></div><div id="msg"></div>
 <div id="ZL"><div id="L"><b></b></div></div>
 <button class="act" id="Z" type="button" aria-label="Молния"><svg viewBox="0 0 24 24"><path d="M14 1 4 14h6l-2 9 12-14h-7z" fill="#a9d4ff" stroke="#2c5f9e" stroke-width="1"/></svg></button>
+<button class="act" id="D" type="button" aria-label="Перекат"><svg viewBox="0 0 24 24" fill="none" stroke="#d6ff2e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13a7 7 0 1 1 3 5.7"/><path d="M3 8.5 4 13l4.4-1.2"/><path d="M14 20h7M18.5 17.5 21 20l-2.5 2.5"/></svg></button>
 <button class="act" id="F" type="button" aria-label="Урон"><svg viewBox="0 0 24 24" fill="none" stroke="#ff6a4a" stroke-width="2"><circle cx="12" cy="12" r="6.5"/><path d="M12 1.5v6M12 16.5v6M1.5 12h6M16.5 12h6"/><circle cx="12" cy="12" r="1.6" fill="#ff6a4a" stroke="none"/></svg></button></div>
 <div id="load"><i></i></div>
 <div id="over"><h1 id="t1"></h1><p id="t2"></p><div id="bar"><b></b><span><u></u></span></div><button id="go" type="button">Начать этаж</button><button id="go2" class="b2" type="button" hidden>Начать этаж сначала</button><button id="go3" class="b2" type="button">В меню башни</button></div>
