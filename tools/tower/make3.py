@@ -1,0 +1,38 @@
+# Коронные жесты для шторки героя -> bashnya/gest.js. Берёт движения из запаса moves.npz, склеивает плавно и кончает стойкой.
+import json,re,numpy as np
+from scipy.spatial.transform import Rotation as R,Slerp
+P='/home/claude/duel-web/tools/tower/moves.npz';z=np.load(P);K=list(map(str,z['bones']));B=z['bind']
+MAP={'hips':'Hips','chest':'Spine2','head':'Head','legR':'RightUpLeg','shinR':'RightLeg','footR':'RightFoot','legL':'LeftUpLeg','shinL':'LeftLeg','footL':'LeftFoot','armR':'RightArm','foreR':'RightForeArm','armL':'LeftArm','foreL':'LeftForeArm','handR':'RightHand','handL':'LeftHand'}
+ROT=list(MAP);bq=[R.from_matrix(B[K.index(v)][:3,:3]/np.linalg.norm(B[K.index(v)][:3,:3],axis=0)) for v in MAP.values()];H0=B[K.index('Hips')][:3,3]
+def clip(n,times,home=1):
+    A=z[n].astype(float);N=len(A);t=np.clip(np.asarray(times,float),0,N-1);i=np.floor(t).astype(int);j=np.minimum(i+1,N-1);f=(t-i)[:,None]
+    q=[]
+    for k,b in zip(MAP.values(),bq):
+        r=(R.from_quat(A[:,K.index(k),3:]/np.linalg.norm(A[:,K.index(k),3:],axis=1,keepdims=True))*b.inv()).as_quat();a,c=r[i],r[j].copy();c[(a*c).sum(1)<0]*=-1;m=a*(1-f)+c*f;q.append(m/np.linalg.norm(m,axis=1,keepdims=True))
+    h=A[:,K.index('Hips'),:3];p=h[i]*(1-f)+h[j]*f-H0
+    return np.stack(q,1),p
+def join(a,b,n):
+    """Плавная склейка: последние n кадров a перетекают в первые n кадров b."""
+    s=np.arange(1,n+1)/(n+1);s=(s*s*(3-2*s))[:,None];qa,pa=a;qb,pb=b;x,y=qa[-n:],qb[:n].copy();y[(x*y).sum(2)<0]*=-1;m=x*(1-s[...,None])+y*s[...,None];m/=np.linalg.norm(m,axis=2,keepdims=True)
+    return np.concatenate([qa[:-n],m,qb[n:]]),np.concatenate([pa[:-n],pa[-n:]*(1-s)+pb[:n]*s,pb[n:]])
+r=lambda a,b,sp=1:np.arange(a,b,sp)
+ST=lambda n=40:clip('Idle_15',np.concatenate([r(165,205),r(204,165,-1)])[:n])
+sh=lambda c,d:(c[0],c[1]+np.array(d))
+G={}
+v=join(clip('Idle_15',np.concatenate([r(6,80),80+6*np.sin(np.linspace(0,3.14,22))])),clip('Draw_and_Shoot_Left',r(8,122)),16);G['vados']=join(v,ST(),18)
+t=clip('Charged_Axe_Chop',np.concatenate([r(42,84),r(84,186)]));t=sh(t,(.05,0,-.35));G['torg']=t
+G['kon']=join(join(ST(20),clip('Charged_Ground_Slam',r(0,90)),12),ST(),18)
+e=sh(clip('Dive_Down_and_Land_2',np.concatenate([r(6,22),r(22,66)])),(0,0,-.2));G['ella']=join(join(e,sh(clip('Skill_02',r(0,39)),(0,0,-.1)),12),ST(),16)
+G['lulu']=join(join(ST(16),clip('Backflip_Sweep_Kick_inplace',r(0,143)),12),ST(),18)
+s=np.linspace(0,1,40);G['zuza']=join(sh(clip('Upside_Down_Rope_Hang_2',np.concatenate([4+4*np.sin(s*9.42),r(8,45)])),(-.05,0,0)),ST(),14)
+out={};L=lambda c:{'n':len(c[0]),'p':c[1].round(3).ravel().tolist(),'q':(c[0]*1000).round().astype(int).ravel().tolist()}
+TS=sh(clip('Charged_Axe_Chop',np.concatenate([r(185,225),r(224,185,-1)])),(.05,0,-.35))
+for k,c in {**G,'stand':ST(79),'stand_torg':TS}.items():
+    q=c[0]
+    for i in range(1,len(q)):
+        q[i][(q[i]*q[i-1]).sum(1)<0]*=-1
+    out[k]=L(c);print(k,len(q),round(len(q)/30,1),'с')
+# куда смотрит кисть в момент выстрела: по ней ставится пистолет
+A=z['Draw_and_Shoot_Left'].astype(float);best=48;d=A[best,K.index('LeftHand'),:3]-A[best,K.index('LeftForeArm'),:3];print('выстрел кадр',best,'направление',d/np.linalg.norm(d))
+sh0=(R.from_quat(A[best,K.index('LeftHand'),3:])*bq[ROT.index('handL')].inv()).as_quat().round(4).tolist()
+open('/home/claude/bashnya/gest.js','w').write('// Коронные жесты героев для шторки: ~/work/anim/make3.py\nexport const BONES = %s, SHOT = %s, GEST = %s;\n'%(json.dumps(ROT),json.dumps(sh0),json.dumps(out,separators=(',',':'))))

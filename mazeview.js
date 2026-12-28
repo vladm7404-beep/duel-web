@@ -96,11 +96,35 @@ addEventListener('message', e => {
   if (d.win >= 1 && d.win <= 10) { const t = times(); t[d.win] = Math.min(t[d.win] || 1e9, Math.round(d.time) || 0); api.store.set('tower', JSON.stringify(t)); }
   if (d.menu || d.go > 10) descend(); else if (d.go >= 1) climb(d.go | 0);
 });
+// Герои башни: стихия, цвет шторки, характеристики (в сумме 40), способность и история.
+const STATS = ['Здоровье', 'Скорость', 'Урон', 'Ближний бой', 'Перезарядка', 'Патроны', 'Сила стихии'];
+const HERO = {
+  vik: ['Молния', '#7cc8ff', '#12325c', [6, 5, 7, 10, 4, 3, 5], 'Громовой раскол', 'Бьёт топором в землю: молния ранит и оглушает всех вокруг.', 'Бывший военный. В разрушенном храме коснулся древнего артефакта, и в него вошла сила грозы. Ищет хозяина башни, чтобы вернуться домой.'],
+  kon: ['Камень', '#e0b070', '#4a3520', [10, 3, 7, 6, 4, 5, 5], 'Каменная крепость', 'Одевается в камень: броня держит удары, а шипы ранят тех, кто рядом.', 'Привык решать дела без лишних слов. Выжил под обвалом в зале каменного титана, и сила камня проснулась вместе с ним.'],
+  lulu: ['Ветер', '#8ff5df', '#114a48', [5, 10, 5, 3, 6, 5, 6], 'Ветряной разрез', 'Лезвие из ветра летит вперёд сквозь всех врагов на пути.', 'Обычная девушка, которая никогда не воевала. После опыта с артефактом воздуха ветер стал её слушаться.'],
+  zuza: ['Огонь', '#ffa04a', '#5a2408', [6, 6, 8, 4, 8, 4, 4], 'Огненный шар', 'Бросает огненный шар: он взрывается в толпе и поджигает врагов.', 'Весёлая и немного безбашенная. Случайно включила древнее огненное устройство, и теперь башня для неё большое приключение.'],
+  vados: ['Лёд', '#8fe0ff', '#123a52', [5, 6, 9, 3, 5, 8, 4], 'Ледяная казнь', 'Замораживает самого сильного врага и роняет на него глыбу льда.', 'Спокоен даже в самом пекле. После аварии с ледяным ядром холод остался в нём навсегда. Хочет узнать, кто ставил эти опыты.'],
+  sancho: ['Кровавое пламя', '#ff6a70', '#560f1c', [5, 6, 10, 4, 5, 5, 5], 'Алый охотник', 'Рывком налетает на сильного врага, бьёт и возвращает себе здоровье.', 'Всегда действует одна. Победила тварь, что питалась яростью, и частица кровавой магии осталась в ней.'],
+};
+/** Шторка героя: слева живая модель с коронным жестом, справа характеристики, ниже способность и история. */
+function stage() {
+  const { el } = api, inner = el('div', { className: 'duo' }), curtain = el('div', { className: 'curtain' }, inner), pic = el('iframe', { className: 'pose', title: tr('Герой'), tabIndex: -1 }), facts = el('div', { className: 'facts' }), story = el('div', { className: 'story' }); let shown = null, live = false;
+  inner.append(el('div', { className: 'scene3' }, pic, facts), story);
+  const hear = e => { if (!pic.isConnected && live) { removeEventListener('message', hear); return; } if (e.source === pic.contentWindow && typeof e.data?.snd === 'string' && POSE_SND.has(e.data.snd)) api.play(e.data.snd, .55); }; addEventListener('message', hear);
+  return { curtain, show(k) {
+    if (shown === k) { shown = null; curtain.classList.remove('open'); return; } shown = k; const [elem, c, bg, st, skill, does, tale] = HERO[k]; inner.style.setProperty('--c', c); inner.style.setProperty('--bg', bg);
+    facts.replaceChildren(el('strong', { textContent: CAST.find(x => x[0] === k)[1] }), el('em', { textContent: elem }), ...STATS.map((n, i) => { const d = el('div', { className: 'pip' }, el('span', { textContent: n }), el('i', {}), el('b', { textContent: String(st[i]) })); d.children[1].style.setProperty('--v', st[i] / 10); return d; }));
+    story.replaceChildren(el('h4', {}, el('b', { textContent: skill }), el('small', { textContent: 'Скоро' })), el('p', { textContent: does }), el('p', { className: 'tale', textContent: tale }), el('p', { className: 'note', textContent: 'Способности и характеристики скоро заработают в башне.' }));
+    if (live) pic.contentWindow.postMessage({ show: CLIMB[k] }, '*'); else { live = true; pic.src = 'tower/pose.html#' + CLIMB[k]; }
+    curtain.classList.add('open'); setTimeout(() => curtain.isConnected && curtain.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 340);
+  } };
+}
+const POSE_SND = new Set(['bolt', 'smash', 'swing', 'mag_in', 'shot_50', 'boom']);
 function towerMenu(a) {
   api = a; const { el, btn } = api, done = times(), next = Math.min(10, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].find(n => !done[n]) || 10), img = n => el('img', { src: `art/t_${n}.webp`, alt: '', loading: 'lazy' });
   const floor = ([n, name, about, tag]) => el('button', { type: 'button', className: tag ? 'floor boss' + (n % 10 ? '' : ' warden') : 'floor', onclick: () => climb(n) }, img(n), el('div', {}, ...(tag ? [el('em', { textContent: tag })] : [el('i', { textContent: n })]), el('strong', { textContent: name }), el('span', { textContent: about }), ...(done[n] ? [el('small', { textContent: trf('Пройден за {0}', mmss(done[n])) })] : [])));
-  const team = el('div', { className: 'climbers' }); for (const [k, name] of CAST) if (k) { const b = el('button', { type: 'button', onclick: () => { api.store.set('hero', k); for (const x of team.children) x.setAttribute('aria-pressed', x === b); api.play('mag_in', .6); } }, el('img', { src: `tower/art/h_${CLIMB[k]}.webp`, alt: '' }), el('b', { textContent: name })); b.setAttribute('aria-pressed', k === climber()); team.append(b); }
-  api.sheet(el('h2', { textContent: 'Башня предела' }), el('p', { textContent: 'Место, где проверяются возможности каждого' }), el('h3', { className: 'who', textContent: 'Кем пойдёте' }), team,
+  const view = stage(), team = el('div', { className: 'climbers' }); for (const [k, name] of CAST) if (k) { const b = el('button', { type: 'button', onclick: () => { api.store.set('hero', k); for (const x of team.children) x.setAttribute('aria-pressed', x === b); api.play('mag_in', .6); view.show(k); } }, el('img', { src: `tower/art/h_${CLIMB[k]}.webp`, alt: '' }), el('b', { textContent: name })); b.setAttribute('aria-pressed', k === climber()); team.append(b); }
+  api.sheet(el('h2', { textContent: 'Башня предела' }), el('p', { textContent: 'Место, где проверяются возможности каждого' }), el('h3', { className: 'who', textContent: 'Кем пойдёте' }), el('div', { className: 'heroes' }, team, view.curtain),
     ...TOWER.map(([zone, about, list]) => el('section', { className: 'zone' }, el('h3', { textContent: zone }), ...(about ? [el('p', { textContent: about })] : []), ...list.map(floor))),
     el('p', { className: 'above', textContent: 'Этажи 11–100 ещё скрыты в облаках' }),
     el('div', { className: 'row stick pair' }, btn(trf('Играть этаж {0}', next), () => climb(next), 'main'), btn('Назад', () => arcadeMenu(api))));
