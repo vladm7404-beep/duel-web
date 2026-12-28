@@ -2,6 +2,8 @@ import numpy as np,base64,json
 from PIL import Image
 from scipy.sparse import coo_matrix,diags
 from scipy.sparse.csgraph import connected_components
+import os
+R_=float(os.environ.get('RAT','1'));TEX=json.loads(os.environ.get('TEX','null'))
 class Mod:
     def __init__(s,d):
         s.d=d;r=lambda n,t,k:np.fromfile(f'{d}/{n}_o.bin',t).reshape(-1,k)
@@ -12,6 +14,7 @@ class Mod:
     def comps(s):
         e=s.edges();_,cc=connected_components(coo_matrix((np.ones(len(e)),e.T),(s.n,s.n)),directed=False);return cc[s.wl]
     def islands(s,L,nb,lim=40,it=6):
+        if R_>1:lim=lim*R_;it=it*2
         l=np.zeros(s.n,int);l[s.wl]=L;E=s.edges()
         for _ in range(it):
             sm=l[E[:,0]]==l[E[:,1]];_,cc=connected_components(coo_matrix((np.ones(sm.sum()),E[sm].T),(s.n,s.n)),directed=False);small=np.bincount(cc)[cc]<lim;V=np.zeros((s.n,nb))
@@ -21,6 +24,7 @@ class Mod:
     def cut(s,L,bad):
         T=L[s.I];dr=bad[T[:,0],T[:,1]]|bad[T[:,1],T[:,2]]|bad[T[:,2],T[:,0]];print('разрезано',dr.sum());s.I=s.I[~dr]
     def smooth(s,W,k,f=.65):
+        k=round(k*R_)
         e=s.edges();A=coo_matrix((np.ones(len(e)*2),(np.r_[e[:,0],e[:,1]],np.r_[e[:,1],e[:,0]])),(s.n,s.n)).tocsr();A.data[:]=1;A=diags(1/np.maximum(1,np.asarray(A.sum(1)).ravel()))@A
         X=np.zeros((s.n,W.shape[1]));np.add.at(X,s.wl,W);X/=X.sum(1,keepdims=True)
         for _ in range(k):X=(1-f)*X+f*(A@X)
@@ -33,7 +37,8 @@ class Mod:
         b=b''.join([q(P,-1,1).tobytes(),q(U,0,1).tobytes(),np.round(N*127).astype('i1').tobytes(),o.astype('u1').tobytes(),w8.astype('u1').tobytes(),I.astype('<u2' if len(P)<65536 else '<u4').tobytes()]);O='/home/claude/bashnya/'
         open(O+name+'.js','w').write('// %s\nexport const V = %d, F = %d, BONES = %s;\nexport const DATA = "%s";\n'%(note,len(P),len(I),json.dumps(B),base64.b64encode(b).decode()));print(name,'v',len(P),'tri',len(I),'байт',len(b))
         im=Image.open(s.d+'/c_full.png').resize((1024,1024),Image.LANCZOS)
-        z=getattr(s,'big',None) or {'c':1024,'m':512,'n':512}
+        z=getattr(s,'big',None) or TEX or {'c':1024,'m':512,'n':512}
         for k in'cmn':Image.open(f'{s.d}/{k}_full.png').convert('RGB').resize((z[k],z[k]),Image.LANCZOS).save(f'{O}{name}_{k}.jpg',quality=90 if s.__dict__.get('big') else 86,subsampling=0 if s.__dict__.get('big') else 2)
         a=np.asarray(im.resize((512,512),Image.BOX)).astype(int);g=green(a[...,0],a[...,1],a[...,2]);print('светится',g.mean());Image.fromarray((a*g[...,None]).astype('u1')).save(f'{O}{name}_e.jpg',quality=80)
 def seg(P,a,b):a,b=np.array(a),np.array(b);d=b-a;t=np.clip(((P-a)@d)/(d@d),0,1);return np.linalg.norm(P-a-t[:,None]*d,axis=1)
+

@@ -1,7 +1,7 @@
 // Предметы башни из Meshy: колонна, бочка, сундук, люстра, факел. Одна геометрия на все копии.
 import * as T from './three.module.min.js';
 import { geometry } from './skin.js';
-const tex = async (f, c) => { const x = await new T.TextureLoader().loadAsync('./' + f + '.jpg'); x.flipY = false; x.anisotropy = 8; if (c) x.colorSpace = T.SRGBColorSpace; return x; };
+const tex = async (f, c) => { const x = await new T.TextureLoader().loadAsync('./' + f + '.jpg'); x.flipY = false; x.anisotropy = 16; if (c) x.colorSpace = T.SRGBColorSpace; return x; };
 const geo = async n => { const g = geometry(await import(`./${n}.js`)); g.deleteAttribute('skinIndex'); g.deleteAttribute('skinWeight'); return g; };
 const MAT = { colm: [1.55, .02], barr: [2, .2], ches: [2.4, .25], chan: [2.6, .3], tor: [1.5, .15], keg: [2.2, .2], port: [1.35, .15], pot: [1.3, .05], key: [2.2, .35], braz: [2.6, .3], crat: [2.2, .15], cage: [2.3, .25], stat: [1.5, .02], root: [1.8, .03], shel: [1.6, .05], tome: [2.2, .1], vulc: [1.8, .03], icec: [1.35, .03], dtree: [2.4, .03], gear: [2.4, .3], maw: [1.9, .03] }, ONLY = { cage: 'prison', stat: 'ruins', root: 'roots', shel: 'library', tome: 'library', vulc: 'lava', icec: 'ice', dtree: 'swamp', gear: 'gears' }, SEE = ['cage', 'chan'], FOOT = .952;
 /** Кладёт материалы предметов в M до того, как шейдеры получат вырез вокруг героя. */

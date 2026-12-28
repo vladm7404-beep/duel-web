@@ -2,7 +2,8 @@ from pack import *
 HZ=-9
 EX=None
 FOOT=None
-BIG={'c':2048,'m':1024,'n':2048}
+import os
+BIG=None if R_>1 else {'c':2048,'m':1024,'n':2048}
 def gutter(s,name):
     # вокруг кусков развёртки разливаем их же цвет, чтобы издали швы не сыпались точками
     import cv2
