@@ -1,0 +1,10 @@
+name: wk
+on: { push: { branches: [wk-debug] } }
+jobs:
+  wk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q --break-system-packages playwright && playwright install --with-deps webkit >/dev/null
+      - run: python3 tools/wkd.py
