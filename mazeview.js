@@ -95,9 +95,9 @@ function climb(n) {
 }
 /** Завязка: играет сама при первом входе в башню, потом по кнопке в её меню. */
 function saga() { api.store.set('saga', '1'); const old = tower; tower = api.el('iframe', { className: 'tower3d', title: tr('Башня предела'), allow: 'autoplay', src: 'tower/altar.html' }); if (old) old.remove(); document.body.append(tower); api.$('menu').inert = true; api.awake(true); }
-function descend() { if (!tower) return; tower.src = 'about:blank'; tower.remove(); tower = null; api.$('menu').inert = false; api.awake(false); towerMenu(api); }
+function descend() { console.log('D', !!tower); if (!tower) return; tower.src = 'about:blank'; tower.remove(); tower = null; api.$('menu').inert = false; api.awake(false); towerMenu(api); }
 addEventListener('message', e => {
-  if (!tower || e.source !== tower.contentWindow) return; const d = e.data || {};
+  console.log('H', !!tower, tower && e.source === tower.contentWindow, tower && tower.isConnected); if (!tower || e.source !== tower.contentWindow) return; const d = e.data || {};
   if (d.win >= 1 && d.win <= 10) { const t = times(); t[d.win] = Math.min(t[d.win] || 1e9, Math.round(d.time) || 0); api.store.set('tower', JSON.stringify(t)); }
   if (d.menu || d.go > 10) descend(); else if (d.go >= 1) climb(d.go | 0);
 });
