@@ -1,4 +1,4 @@
-L=open('old.js').read().split('\n')
+L=open('/home/claude/bashnya_src/old.js').read().split('\n')
 g=lambda a,b:'\n'.join(L[a-1:b])
 head=g(1,115);hero=g(164,175);grav=g(177,186);snd=g(188,191);game=g(193,205);mid=g(238,253);bossf=g(254,267);heros=g(268,273);tail='\n'.join(L[274:])
 def r(s,a,b,n=1):

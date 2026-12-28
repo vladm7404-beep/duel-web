@@ -83,9 +83,10 @@ const TOWER = [
 ];
 // Сама башня живёт в папке tower: объёмный движок, свой экран поверх меню. Герой и язык уходят в адресе.
 const CLIMB = { kon: 'kon', lulu: 'lulu', vik: 'torg', zuza: 'zuza', vados: 'vados', sancho: 'ella' };
+const HALL = ['Порог забвения', 'Зал увядших корней', 'Тюрьма безмолвия', 'Библиотека пепла', 'Логово палача', 'Пылающая расселина', 'Собор вечного льда', 'Багровое болото', 'Механизм вечности', 'Трон предела'];
 let tower = null; const climber = () => CLIMB[star()] ? star() : 'vik', times = () => { try { return JSON.parse(api.store.get('tower') || '{}'); } catch { return {}; } }, mmss = t => Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
 function climb(n) {
-  const old = tower; tower = api.el('iframe', { className: 'tower3d', title: trf('Этаж {0}', n), allow: 'autoplay', src: n === 10 ? 'tower/tron.html#' + CLIMB[climber()] : `tower/play.html#f${n}-${CLIMB[climber()]}` });
+  const old = tower; tower = api.el('iframe', { className: 'tower3d', title: trf('Этаж {0}', n), allow: 'autoplay', name: JSON.stringify({ title: trf('Этаж {0}. {1}', n, tr(HALL[n - 1])), wait: tr('Загружаю этаж…') }), src: n === 10 ? 'tower/tron.html#' + CLIMB[climber()] : `tower/play.html#f${n}-${CLIMB[climber()]}` });
   tower.onload = () => { try { tower?.contentWindow.focus(); } catch { /* окно уже закрыто */ } };
   if (old) { old.src = 'about:blank'; old.remove(); } document.body.append(tower); api.$('menu').inert = true; api.awake(true);
 }

@@ -328,7 +328,7 @@ const keys = {}, kb = () => { const x = (keys.KeyD || keys.ArrowRight ? 1 : 0) -
 $('c').onpointerdown = e => { if (e.pointerType === 'mouse') inp.fire = true; }; addEventListener('pointerup', e => { if (e.pointerType === 'mouse') inp.fire = false; });
 document.addEventListener('touchmove', e => e.preventDefault(), { passive: false }); document.addEventListener('gesturestart', e => e.preventDefault()); addEventListener('resize', size); document.addEventListener('visibilitychange', () => { inp.fire = false; last = 0; });
 
-let last = 0, frames = 0, sum = 0, avg = 60, lab = 0; reset(2); quality(2); for (const f of foes) f.rig.g.visible = true; gl.compile(scene, cam); for (const f of foes) f.rig.g.visible = false;
+let last = 0, frames = 0, sum = 0, avg = 60, lab = 0; reset(2); quality(2); for (const f of foes) f.rig.g.visible = true; gl.compile(scene, cam); for (const f of foes) f.rig.g.visible = false; requestAnimationFrame(() => document.body.classList.add('ready'));
 function loop(t) { requestAnimationFrame(loop); if (window.hold) return; const dt = last ? Math.min(.05, (t - last) / 1000) : .016; if (last && t - last < 400) { frames++; sum += t - last; avg = 1000 * frames / sum; } last = t; step(dt); gl.render(scene, cam); if ((lab += dt) > .5) { lab = 0; $('q').textContent = trf('Графика: {0}, {1} к/с', tr(QN[Q]), Math.round(avg)); } }
 requestAnimationFrame(loop);
 window.probe = { vec: V, step, draw: () => gl.render(scene, cam), get st() { return st; }, waves, zones, flask: flasks[0], inp, zap, hurtBoss, reset, begin, foes, free, hurtFoe, cp: () => cp, info: () => gl.info.render };
