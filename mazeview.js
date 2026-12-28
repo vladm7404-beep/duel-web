@@ -87,6 +87,8 @@ const TOWER = [
 // Сама башня живёт в папке tower: объёмный движок, свой экран поверх меню. Герой и язык уходят в адресе.
 const CLIMB = { kon: 'kon', lulu: 'lulu', vik: 'torg', zuza: 'zuza', vados: 'vados', sancho: 'ella' };
 const HALL = ['Порог забвения', 'Зал увядших корней', 'Тюрьма безмолвия', 'Библиотека пепла', 'Логово палача', 'Пылающая расселина', 'Собор вечного льда', 'Багровое болото', 'Механизм вечности', 'Трон предела'];
+/** Письмо от вложенного экрана. Safari на письмах из таймера ставит отправителем само окно, поэтому годится и оно, если адрес наш. */
+const sent = (e, frame) => e.source === frame.contentWindow || e.source === window && e.origin === location.origin;
 let tower = null; const climber = () => CLIMB[star()] ? star() : 'vik', times = () => { try { return JSON.parse(api.store.get('tower') || '{}'); } catch { return {}; } }, mmss = t => Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
 function climb(n) {
   const old = tower; tower = api.el('iframe', { className: 'tower3d', title: trf('Этаж {0}', n), allow: 'autoplay', name: JSON.stringify({ title: trf('Этаж {0}. {1}', n, tr(HALL[n - 1])), wait: tr('Загружаю этаж…') }), src: n === 10 ? 'tower/tron.html#' + CLIMB[climber()] : `tower/play.html#f${n}-${CLIMB[climber()]}` });
@@ -97,7 +99,7 @@ function climb(n) {
 function saga() { api.store.set('saga', '1'); const old = tower; tower = api.el('iframe', { className: 'tower3d', title: tr('Башня предела'), allow: 'autoplay', src: 'tower/altar.html' }); if (old) old.remove(); document.body.append(tower); api.$('menu').inert = true; api.awake(true); }
 function descend() { if (!tower) return; tower.src = 'about:blank'; tower.remove(); tower = null; api.$('menu').inert = false; api.awake(false); towerMenu(api); }
 addEventListener('message', e => {
-  if (!tower || e.source !== tower.contentWindow) return; const d = e.data || {};
+  if (!tower || !sent(e, tower)) return; const d = e.data || {};
   if (d.win >= 1 && d.win <= 10) { const t = times(); t[d.win] = Math.min(t[d.win] || 1e9, Math.round(d.time) || 0); api.store.set('tower', JSON.stringify(t)); }
   if (d.menu || d.go > 10) descend(); else if (d.go >= 1) climb(d.go | 0);
 });
@@ -126,7 +128,7 @@ function team3(maze) { const { el } = api, view = stage(maze), team = el('div', 
 function stage(maze = false) {
   const { el } = api, inner = el('div', { className: 'duo' }), curtain = el('div', { className: 'curtain' }, inner), pic = el('iframe', { className: 'pose', title: tr('Герой'), tabIndex: -1 }), facts = el('div', { className: 'facts' }), story = el('div', { className: 'story' }); let shown = null, live = false;
   inner.append(el('div', { className: 'scene3' }, pic, facts), story);
-  const hear = e => { if (!pic.isConnected && live) { removeEventListener('message', hear); return; } if (e.source === pic.contentWindow && typeof e.data?.snd === 'string' && POSE_SND.has(e.data.snd)) api.play(e.data.snd, .55); }; addEventListener('message', hear);
+  const hear = e => { if (!pic.isConnected && live) { removeEventListener('message', hear); return; } if (sent(e, pic) && typeof e.data?.snd === 'string' && POSE_SND.has(e.data.snd)) api.play(e.data.snd, .55); }; addEventListener('message', hear);
   return { curtain, show(k) {
     if (shown === k) { shown = null; curtain.classList.remove('open'); return; } shown = k; const [elem, c, bg, st, skill, does, tale] = HERO[k]; inner.style.setProperty('--c', c); inner.style.setProperty('--bg', bg);
     facts.replaceChildren(el('strong', { textContent: CAST.find(x => x[0] === k)[1] }), el('em', { textContent: elem }), ...(maze ? gifts(k) : STATS.map((n, i) => [n, st[i] / 10, String(st[i])])).map(([n, v, t]) => { const d = el('div', { className: 'pip' }, el('span', { textContent: n }), el('i', {}), el('b', { textContent: t })); d.children[1].style.setProperty('--v', v); return d; }));
