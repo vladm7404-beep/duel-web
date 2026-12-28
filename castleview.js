@@ -60,7 +60,7 @@ export function castle(v) {
       for (const c of m.carpets) if (on(c)) lay(g, c.w > c.h ? 'side' : 'carpet', c.x, c.y, c.w, c.h, c.x, c.y, T);
     },
     decals(g, run, now, T) {
-      for (const q of run.map.gates) if (q.open && !q.boss) for (const s of [-1, 1]) { const im = pic(theater ? 's_leaf' : 'c_plank'); if (!ready(im)) continue; const [x, y] = at(q.x + s * 1.02, q.y); if (theater) { g.save(); g.translate(x, y); g.scale(-s, 1); g.drawImage(im, -T * .2, -T * .95, T * .44, T * 1.8); g.restore(); continue; } g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(x - T * .1, y - T * .98, T * .26, T * 2); g.save(); g.translate(x, y); g.scale(s, 1); g.drawImage(im, -T * .14, -T, T * .28, T * 2); g.restore(); }
+      if (!document.getElementById('maze3')) for (const q of run.map.gates) if (q.open && !q.boss) for (const s of [-1, 1]) { const im = pic(theater ? 's_leaf' : 'c_plank'); if (!ready(im)) continue; const [x, y] = at(q.x + s * 1.02, q.y); if (theater) { g.save(); g.translate(x, y); g.scale(-s, 1); g.drawImage(im, -T * .2, -T * .95, T * .44, T * 1.8); g.restore(); continue; } g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(x - T * .1, y - T * .98, T * .26, T * 2); g.save(); g.translate(x, y); g.scale(s, 1); g.drawImage(im, -T * .14, -T, T * .28, T * 2); g.restore(); }
       if (run.pile) { const [x, y] = at(run.pile.x, run.pile.y); pose(g, 'c_swarm', 3, 400, 330, x - T * 1.1, y - T * .9, T * 2.2 / 400); }
       if (theater) stage(g, run, now, T);
       if (run.bossFoe.dead && !theater) { const [x, y] = at(run.bossFoe.x, run.bossFoe.y), a = Math.min(1, (run.t - run.bossFoe.dead) / 700); g.globalAlpha = a; pose(g, 'c_fire', 5, 430, 345, x - T * 1.3, y - T * 1.04, T * 2.6 / 430); g.globalAlpha = 1; }
