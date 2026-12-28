@@ -243,7 +243,7 @@ function floorStep(dt) { const p = st.p; runT += dt; for (const d of doors) { d.
   for (const q of flasks) { if (q.got) continue; q.g.position.y = .55 + Math.sin(time * 2.4) * .08; q.g.rotation.y = time; if (Math.hypot(p.x - q.x, p.z - q.z) < 1.05 && p.hp < 100) { q.got = true; q.g.visible = false; p.hp = Math.min(100, p.hp + 60); bars(); S.heal(); num(V(p.x, 2, p.z), '+60', '#8dff9a', 32); sparks(V(p.x, 1, p.z), 24, 4, [.4, 1, .5]); } }
   for (const f of foes) if (f.on) foeStep(f, dt); arrowsStep(dt); bonesStep(dt); }
 const TOUGH = chosen() === 'kon' ? .8 : 1, SWIFT = chosen() === 'lulu' ? 1.15 : 1; // черты: крепость и быстрые ноги
-function hurtHero(n, dx, dz) { const p = st.p; if (p.dead || p.inv > 0 || st.b.dead) return; n = Math.round(n * TOUGH); p.hp -= n; p.inv = .7; p.kx = dx * 9; p.kz = dz * 9; shake = .55; S.hurt(); num(V(p.x, 2, p.z), n, '#ff6a50', 34); sparks(V(p.x, 1.2, p.z), 24, 6, [1, .4, .2]); bars(); if (p.hp <= 0) { p.dead = .001; slow = .35; st.end = 2.6; msg('Вы пали', 2400); H.ring.visible = false; } }
+function hurtHero(n, dx, dz) { const p = st.p; if (p.dead || p.inv > 0 || st.b.dead) return; n = Math.round(n * TOUGH); p.hp -= n; p.ouch = 1; p.heavy = n >= 22; p.inv = .7; p.kx = dx * 9; p.kz = dz * 9; shake = .55; S.hurt(); num(V(p.x, 2, p.z), n, '#ff6a50', 34); sparks(V(p.x, 1.2, p.z), 24, 6, [1, .4, .2]); bars(); if (p.hp <= 0) { p.dead = .001; slow = .35; st.end = 2.6; msg('Вы пали', 2400); H.ring.visible = false; } }
 const muzzle = V(0, 0, 0), tmp = V(0, 0, 0);
 /** Луч пули: до чего долетит под углом a. */
 function trace(a) { const p = st.p, b = st.b; const dx = Math.sin(a), dz = Math.cos(a); let best = 40, what = '';
