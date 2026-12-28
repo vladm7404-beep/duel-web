@@ -34,7 +34,8 @@ def flat(c,n):c[1][-n:,[0,2]]*=np.linspace(1,0,n)[:,None];return c
 M={} # начало частей: печатается, чтобы ставить события
 t=sh(clip('Charged_Axe_Chop',np.concatenate([r(42,84),r(84,146)])),(.05,0,-.35));a=join(t,sh(clip('Charged_Axe_Chop',r(150,184)),(.05,0,-.35)),8)
 b=clip('Chest_Pound_Taunt',r(40,114));G['torg']=join(join(a,b,16),ST(20),16)
-k=join(ST(16),clip('Charged_Ground_Slam',r(6,90)),12);G['kon']=join(join(k,AIM(74),16),ST(24),18)
+u=np.arange(18)/18;k=clip('Charged_Ground_Slam',np.concatenate([34+18*u**1.7,r(52,62),r(62,70,.5)]));k[1][:18,1]+=3.3*(1-u**1.8) # падает сверху с занесённым кулаком, удар на кадре 18
+k=join(k,clip('mage_soell_cast_6',r(18,50)),8);G['kon']=join(join(k,AIM(78),14),ST(24),18) # рывок рукой вверх: шипы
 e=sh(clip('Dive_Down_and_Land_2',np.concatenate([r(6,22),r(22,60)])),(0,0,-.2));e=join(e,sh(clip('Skill_02',r(0,38.6,.8)),(0,0,-.1)),12);G['ella']=join(join(e,clip('Right_Hand_Sword_Slash',r(5,42)),9),ST(26),14)
 l=join(ST(16),clip('Backflip_Sweep_Kick_inplace',r(0,143,1.12)),12);G['lulu']=join(join(l,AIM(74),18),ST(24),18)
 s=np.linspace(0,1,40);zz=sh(clip('Upside_Down_Rope_Hang_2',np.concatenate([4+3*np.sin(s*9.42),r(4,16,.6),r(16,36)])),(-.05,0,0));zz=join(zz,AIM(52),12);G['zuza']=join(zz,ST(58),16)
