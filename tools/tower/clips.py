@@ -1,7 +1,7 @@
 # Движения из Meshy (скелет Mixamo) -> повороты костей относительно позы модели, в осях мира
 import struct,json,sys,glob,numpy as np
 from scipy.spatial.transform import Rotation as R
-MAP={'hips':'Hips','chest':'Spine2','head':'Head','armR':'RightArm','foreR':'RightForeArm','armL':'LeftArm','foreL':'LeftForeArm','legR':'RightUpLeg','shinR':'RightLeg','footR':'RightFoot','legL':'LeftUpLeg','shinL':'LeftLeg','footL':'LeftFoot'}
+MAP={'handR':'RightHand','hips':'Hips','chest':'Spine2','head':'Head','armR':'RightArm','foreR':'RightForeArm','armL':'LeftArm','foreL':'LeftForeArm','legR':'RightUpLeg','shinR':'RightLeg','footR':'RightFoot','legL':'LeftUpLeg','shinL':'LeftLeg','footL':'LeftFoot'}
 def load(f):
     d=open(f,'rb').read();n=struct.unpack('<I',d[12:16])[0];j=json.loads(d[20:20+n]);b=d[28+n:];A=j['accessors'];BV=j['bufferViews']
     def acc(i):
