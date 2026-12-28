@@ -41,7 +41,7 @@ export async function dress(H, ctx, who = chosen()) { const W = WHO[who], { mesh
   const magz = new T.Mesh(new T.BoxGeometry(.03, .15, .06), new T.MeshStandardMaterial({ color: '#23262b', roughness: .5, metalness: .5 })); magz.visible = false; magz.castShadow = true; if (!free) HN.fit('L', magz, 'knife'); // запасной магазин в левой руке
   if (!free) { HN.curl('R', HN.squeeze('gun')); HN.curl('L', HN.squeeze('fore')); }
   if (free) for (const k of free === 'axe' ? ['R'] : ['R', 'L']) { const g = bits.length ? own.clone() : own; g.userData = own.userData; HN.fit(k, g, KIND); bits.push(g); }
-  if (who === 'ella') H.aura = makeAura({ mesh: q.m, mat, blades: bits, tip: tipV, wide: .085 });
+  H.aura = makeAura({ mesh: q.m, mat, who, blades: free && free !== 'pair' ? bits : [], glow: own, tip: tipV, wide: .085 });
   /** Место дула, острия или ладони: side 0 правая рука, 1 левая. */
   H.muz = (v, side = 0) => { H.g.updateMatrixWorld(true); return free ? free === 'pair' ? bits[side].localToWorld(v.copy(tipV)) : bits[side].getWorldPosition(v) : own.localToWorld(v.copy(tipV)); };
   /** Копия оружия для полёта. */

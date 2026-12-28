@@ -6,7 +6,7 @@ import { tr, trf, muted } from './words.js';
 import * as SH from './shade.js';
 import * as SW from './sword.js';
 import { dress, ROLL, chosen } from './heroes.js';
-import { makeFight } from './fight.js';
+import { makeFight, ARM } from './fight.js';
 import { loadProps, makeProps } from './props.js';
 const $ = i => document.getElementById(i), V = (x, y, z) => new T.Vector3(x, y, z), R = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), PI = Math.PI, RAD = 17, GATE = PI * 1.25 - .39, BACK = PI * 1.25;
@@ -221,7 +221,7 @@ function spawn(type, x, z) { const f = foes.find(q => q.type === type && !q.on);
 function kill(f, dx, dz) { f.on = false; f.rig.g.visible = false; if (f.ring) f.ring.forEach(m => m.visible = false); if (f.type === 'brute') { for (let i = 0; i < 40; i++) violet(f.x + R(-.6, .6), R(.3, 3), f.z + R(-.6, .6), 1.4); shake = Math.max(shake, .4); S.smash(); } else { crumble(f.x, f.z, 11, dx, dz); dust(V(f.x, .6, f.z), 5, .4, .28, .5); S.bones(); } }
 function hurtFoe(f, n, dx = 0, dz = 0, col = '#fff', size = 20) { if (!f.on || f.s === 'rise') return; f.hp -= n; f.hit = 1; num(V(f.x, f.type === 'brute' ? 2.9 : 2.1, f.z), Math.round(n), col, size); if (f.type !== 'brute') { f.x += dx * .12; f.z += dz * .12; } if (f.hp <= 0) kill(f, dx, dz); }
 const boxed = (x, z) => ROOMS.findIndex(q => x > q[0] && x < q[1] && z > q[2] && z < q[3]);
-const target = () => { const p = st.p; let best = null, bd = 17; for (const f of foes) if (f.on && f.s !== 'rise') { const d = Math.hypot(f.x - p.x, f.z - p.z); if (d < bd) { bd = d; best = f; } } if (!best && st.phase === 'boss' && !st.b.dead && !st.b.gone) best = st.b; return best; };
+const target = () => { const p = st.p; let best = null, bd = ARM[chosen()].back ? ARM[chosen()].far : 17; for (const f of foes) if (f.on && f.s !== 'rise') { const d = Math.hypot(f.x - p.x, f.z - p.z); if (d < bd) { bd = d; best = f; } } if (!best && st.phase === 'boss' && !st.b.dead && !st.b.gone) best = st.b; return best; };
 function foeStep(f, dt) { const p = st.p, d = Math.hypot(p.x - f.x, p.z - f.z) || .01, ang = Math.atan2(p.x - f.x, p.z - f.z), G0 = f.rig, big = f.type === 'brute'; f.t -= dt; f.hit = Math.max(0, f.hit - dt * 6); let v = 0, ar = -.25 + Math.sin(f.w) * .3, tx = .06, sp = 12; const turn = k => f.f += clamp(wrap(ang - f.f), -k * dt, k * dt);
   if (f.s === 'rise') { const q = clamp(1 - f.t / f.dur, 0, 1); G0.g.position.set(f.x, -(big ? 2.6 : 2) * (1 - q) ** 2, f.z); if (R() < dt * 26) dust(V(f.x, .05, f.z), 1, .5, .25); if (f.t <= 0) { f.s = 'walk'; f.t = R(.2, .8); } return; }
   if (f.s === 'walk') { turn(big ? 2.6 : 6); if (!p.dead) { if (f.type === 'skel') { if (d > 1.35) v = 3.5; else if (f.t <= 0) { f.s = 'wind'; f.t = .42; } } else if (big) { if (d > 1.9) v = 3.6; if (d < 2.6 && f.t <= 0) { f.s = 'wind'; f.t = f.dur = .7; } } else { if (d > 8.5) v = 2.6; else if (d < 4.5) v = -2.4; else { const a = f.f + PI / 2 * f.side; f.x += Math.sin(a) * 1.3 * dt; f.z += Math.cos(a) * 1.3 * dt; f.w += dt * 6; if (R() < dt * .4) f.side *= -1; } if (f.t <= 0 && d < 12) { f.s = 'wind'; f.t = .7; } } } }
