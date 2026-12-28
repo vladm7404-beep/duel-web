@@ -30,9 +30,10 @@ class Mod:
         if W.shape[1]<4:W=np.pad(W,((0,0),(0,4-W.shape[1])))
         o=np.argsort(-W,1)[:,:4];w=np.take_along_axis(W,o,1);o=np.where(w>0,o,0);w/=w.sum(1,keepdims=True);w8=np.round(w*255).astype(int);w8[:,0]+=255-w8.sum(1)
         q=lambda a,lo,hi:np.round((a-lo)/(hi-lo)*65535).clip(0,65535).astype('<u2');U=U-np.floor(U.min(0));assert U.max()<=1.001,U.max();N=N/np.maximum(1e-9,np.linalg.norm(N,axis=1,keepdims=True))
-        b=b''.join([q(P,-1,1).tobytes(),q(U,0,1).tobytes(),np.round(N*127).astype('i1').tobytes(),o.astype('u1').tobytes(),w8.astype('u1').tobytes(),I.astype('<u2').tobytes()]);O='/home/claude/bashnya/'
+        b=b''.join([q(P,-1,1).tobytes(),q(U,0,1).tobytes(),np.round(N*127).astype('i1').tobytes(),o.astype('u1').tobytes(),w8.astype('u1').tobytes(),I.astype('<u2' if len(P)<65536 else '<u4').tobytes()]);O='/home/claude/bashnya/'
         open(O+name+'.js','w').write('// %s\nexport const V = %d, F = %d, BONES = %s;\nexport const DATA = "%s";\n'%(note,len(P),len(I),json.dumps(B),base64.b64encode(b).decode()));print(name,'v',len(P),'tri',len(I),'байт',len(b))
         im=Image.open(s.d+'/c_full.png').resize((1024,1024),Image.LANCZOS)
-        for k in'cmn':Image.open(f'{s.d}/{k}_full.png').resize((1024,1024) if k=='c' else (512,512),Image.LANCZOS).save(f'{O}{name}_{k}.jpg',quality=86)
+        z=getattr(s,'big',None) or {'c':1024,'m':512,'n':512}
+        for k in'cmn':Image.open(f'{s.d}/{k}_full.png').convert('RGB').resize((z[k],z[k]),Image.LANCZOS).save(f'{O}{name}_{k}.jpg',quality=90 if s.__dict__.get('big') else 86,subsampling=0 if s.__dict__.get('big') else 2)
         a=np.asarray(im.resize((512,512),Image.BOX)).astype(int);g=green(a[...,0],a[...,1],a[...,2]);print('светится',g.mean());Image.fromarray((a*g[...,None]).astype('u1')).save(f'{O}{name}_e.jpg',quality=80)
 def seg(P,a,b):a,b=np.array(a),np.array(b);d=b-a;t=np.clip(((P-a)@d)/(d@d),0,1);return np.linalg.norm(P-a-t[:,None]*d,axis=1)
