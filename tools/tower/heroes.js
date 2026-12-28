@@ -2,6 +2,7 @@
 import * as T from './three.module.min.js';
 import { geometry, skinned } from './skin.js';
 import { ROT, REST, CLIPS } from './clips.js';
+import { OWN, weapon } from './arms.js';
 export const WHO = { torg: { s: 1.02, foot: .951, bright: 2.1, metal: .12, hand: [.565, .05, .08], axe: 1, gun: ['#5c5140', '#9fe0ff'] },
   ella: { s: .97, foot: .951, bright: 1.5, metal: .1, hand: [.515, .07, .06], gun: ['#7c1c26', '#ff7a6a'], slim: 1 },
   vados: { s: 1, foot: .951, bright: 2.2, metal: .12, hand: [.595, .1, .07], gun: ['#39495c', '#8dff9a'], drum: 1 },
@@ -27,7 +28,9 @@ export async function dress(H, ctx, who = chosen()) { const W = WHO[who], { mesh
   const [B, c, m, nm, em] = await Promise.all([import(`./${who}.js`), tex(who + '_c', 1), tex(who + '_m'), tex(who + '_n'), tex(who + '_e', 1)]), mat = new T.MeshStandardMaterial({ map: c, metalnessMap: m, roughnessMap: m, normalMap: nm, emissiveMap: em, emissive: '#ffffff', emissiveIntensity: 1.7, metalness: W.metal, roughness: 1 }); mat.color.setScalar(W.bright);
   const q = skinned(geometry(B), B.BONES, mat), by = q.by, bone = k => { const i = B.BONES.findIndex(b => b[0] === k); return V(...B.BONES[i][2]); }, root = new T.Group(); q.m.scale.setScalar(W.s); q.m.position.y = W.foot * W.s; root.add(q.m); H.g.add(root); H.legs.forEach(l => l.visible = false); H.b.visible = false;
   const mount = new T.Group(); H.g.add(mount); mount.add(H.gun); H.gun.position.set(0, 0, 0); H.gun.rotation.set(0, 0, 0); rifle(H.gun, H.f, ctx, W); H.f.position.z = .74;
-  if (W.axe) { const h = axe(ctx); h.position.set(.02, .22, -.235); h.rotation.set(.06, 0, .72); by.chest.add(h); }
+  // своё оружие: дробовик, винтовка и автомат стреляют в бою, топор Торгрима за спиной; остальные пока с общим автоматом
+  const own = who === 'ella' || who === 'vados' ? null : await weapon(OWN[who]).catch(() => null), LH = V(.006, -.03, .27); if (own && !W.axe) { for (const m of [...H.gun.children]) if (m !== H.f) H.gun.remove(m); own.position.set(-.012, -.085, -.085); H.gun.add(own); LH.copy(own.userData.fore).add(own.position); H.f.position.z = own.userData.tip.z - .055; H.f.position.y = own.userData.tip.y - .085; }
+  if (W.axe) { const h = own || axe(ctx); h.position.set(.02, .22, -.235); h.rotation.set(.06, 0, .72); by.chest.add(h); }
   const ch = bone('chest'), arms = ['R', 'L'].map(k => { const S = bone('arm' + k), E = bone('fore' + k), P = V((k === 'R' ? -1 : 1) * W.hand[0], W.hand[1], W.hand[2]); return { a: by['arm' + k], f: by['fore' + k], S: S.clone().sub(ch), E0: E.clone().sub(S), H0: P.sub(E), pole: k === 'R' ? V(-.55, -1, -.25) : V(.5, -1, .1) }; }), to = V(), y0 = by.hips.position.y, a = { up: 0, yaw: 0, age: 0, ph: 0, v: 0, bp: 0 }; let RL = CLIPS.roll;
   // Поза считается в осях героя: Q это поворот кости целиком, а местный поворот получается делением на родителя
   const Q = Object.fromEntries(ROT.slice(0, 9).map(k => [k, new T.Quaternion()])), fix = Object.fromEntries(Object.entries(REST).filter(([k]) => /leg|shin/.test(k)).map(([k, d]) => [k, new T.Quaternion().setFromUnitVectors(bone(k === 'legR' ? 'shinR' : k === 'legL' ? 'shinL' : k === 'shinR' ? 'footR' : 'footL').sub(bone(k)).normalize(), V(...d))]));
@@ -49,5 +52,5 @@ export async function dress(H, ctx, who = chosen()) { const W = WHO[who], { mesh
     root.worldToLocal(by.chest.getWorldPosition(gP)); for (const h of hand) h.multiplyScalar(W.s).add(gP); aimP.copy(gP);
     vz.copy(hand[1]).sub(hand[0]).normalize(); vx.crossVectors(up, vz).normalize(); vy.crossVectors(vz, vx); gQ.setFromRotationMatrix(m4.makeBasis(vx, vy, vz)); gP.set(-.012, -.07, -.085).applyQuaternion(gQ).negate().add(hand[0]);
     const aim = 1 - run * (1 - u) * (1 - calm); mount.position.set(.005, 1.235 * W.s + br * .005 + (by.hips.position.y - y0) * W.s, .2); vy.copy(arms[0].S).applyQuaternion(Q.chest).multiplyScalar(W.s).add(aimP); vy.x += .1; vy.y += .035; vy.z += .37 - (p.kick || 0) * .055; mount.position.lerp(vy, u); mount.rotation.set((1 - u) * .52, (1 - u) * .62, (1 - u) * -.12); mount.position.lerp(gP, 1 - aim); mount.quaternion.slerp(gQ, 1 - aim); if (a.rl) { vy.set(-.02, .16, .23).applyQuaternion(Q.chest).multiplyScalar(W.s).add(aimP); mount.position.lerp(vy, a.rl); gQ.setFromEuler(e.set(-.5, .95, 0, 'YXZ')).premultiply(Q.chest); mount.quaternion.slerp(gQ, a.rl); }
-    H.g.updateMatrixWorld(true); q1.copy(Q.chest).invert(); arms.forEach((r, i) => { to.set(i ? .006 : -.012, i ? -.03 : -.085, i ? .27 : -.085); H.gun.localToWorld(to); by.chest.worldToLocal(to); vx.copy(elb[i]).applyQuaternion(q1).lerp(vy.copy(r.pole).lerp(vz.copy(ed[i]).applyQuaternion(q1), u * .7), aim); reach(r.a, r.f, r.S, r.E0, r.H0, to, vx); }); };
+    H.g.updateMatrixWorld(true); q1.copy(Q.chest).invert(); arms.forEach((r, i) => { i ? to.copy(LH) : to.set(-.012, -.085, -.085); H.gun.localToWorld(to); by.chest.worldToLocal(to); vx.copy(elb[i]).applyQuaternion(q1).lerp(vy.copy(r.pole).lerp(vz.copy(ed[i]).applyQuaternion(q1), u * .7), aim); reach(r.a, r.f, r.S, r.E0, r.H0, to, vx); }); };
   H.tick({ v: 0, w: 0 }, .01, 0, 0, false); return true; } catch (e) { console.warn('герой', e); return false; } }

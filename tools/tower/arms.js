@@ -1,0 +1,8 @@
+// Оружие героев из Meshy: у стволов дуло вдоль +z, у клинков остриё вдоль +y, начало координат в хвате.
+import * as T from './three.module.min.js';
+import { plain, crisp } from './skin.js';
+export const OWN = { torg: 'waxe', ella: 'wdag', vados: 'wvad', kon: 'wsho', zuza: 'wrif', lulu: 'wsmg' };
+const LOOK = { waxe: [1.5, .35, 2.4], wdag: [1.5, .35, 2.2], wvad: [1.5, .35, 1.8], wsho: [1.9, .25, 2.4], wrif: [1.7, .25, 2.2], wsmg: [1, .15, 1.8] };
+const pic = async (f, c) => { const x = await new T.TextureLoader().loadAsync('./' + f + '.jpg'); x.flipY = false; x.anisotropy = 8; if (c) x.colorSpace = T.SRGBColorSpace; return x; };
+export async function weapon(n) { const [B, c, m, b, e] = await Promise.all([import(`./${n}.js`), pic(n + '_c', 1), pic(n + '_m'), pic(n + '_n'), pic(n + '_e', 1)]), [bright, metal, lit] = LOOK[n], g = new T.Group(), q = plain(B, new T.MeshStandardMaterial({ map: c, metalnessMap: m, roughnessMap: m, normalMap: b, emissiveMap: e, emissive: '#ffffff', emissiveIntensity: lit, metalness: metal, roughness: .9, side: T.DoubleSide })); q.material.color.setScalar(bright); crisp(q.material); g.add(q);
+  const v = a => a && new T.Vector3(...a); g.userData = { tip: v(B.TIP), fore: v(B.FORE), tex: [c, m, b, e], q }; return g; }
