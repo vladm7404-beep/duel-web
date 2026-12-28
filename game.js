@@ -1,6 +1,6 @@
 import { WEAPONS, CLASSES, SKINS, SUITS, HP, ROUND_MS, weaponById, Gun, Body, Match, damageOf, damageTo } from './core.js';
 import { LANGS, guess, setLang, lang, tr, trf, decimal } from './lang.js';
-import { drawFighter, drawSuit, loadSuit, mannequin } from './suits.js';
+import { drawSuit, loadSuit, mannequin } from './suits.js';
 import { arcadeMenu, wireMaze, mazeInfo, mazeRun, voice } from './mazeview.js';
 import { teamMenu, wireTeam, teamInfo, teamRun } from './teamview.js';
 import { feel, recoil, awake, share as shareIt, canShare, canFeel, setFeel, inApp } from './phone.js';
@@ -313,25 +313,12 @@ function drawMenu() {
   }
   for (const b of $('suits').children) b.setAttribute('aria-pressed', b.dataset.k === suit);
   const on = [...$('tabs').children].find(b => b.getAttribute('aria-pressed') === 'true'); if (on) $('tabs').scrollLeft = on.offsetLeft - ($('tabs').clientWidth - on.offsetWidth) / 2;
-  drawHero();
 }
 
-/** Боец в студии: выбранный костюм и выбранное оружие. Перерисовывается только при смене выбора или размера. */
-let heroKey = '';
-function drawHero() {
-  const c = $('hero'), W = c.clientWidth, H = c.clientHeight, d = Math.min(devicePixelRatio || 1, 3), w0 = shown, key = [w0.id, skin, suit, W, H, d].join(); if (!W || key === heroKey) return;
-  const fresh = heroKey && heroKey.split(',').slice(0, 3).join() !== [w0.id, skin, suit].join(); heroKey = key; c.setAttribute('aria-label', `${tr(suit ? SUITS.find(q => q[0] === suit)[1] : 'Боец')}, ${tr(w0.name)}`);
-  const img = new Image(); img.onload = () => loadSuit(suit || 'none', () => {
-    if (key !== heroKey) return; c.width = W * d; c.height = H * d; const g = c.getContext('2d'); g.scale(d, d); g.imageSmoothingQuality = 'high';
-    const top = document.querySelector('h1').offsetTop, k = Math.min((H - top) / 132, W / 122); drawFighter(g, suit, w0.id, img, W * .46, top + k * 63, k);
-    if (fresh && c.animate && !matchMedia('(prefers-reduced-motion:reduce)').matches) c.animate([{ filter: 'brightness(1.9)', transform: 'scale(1.015)' }, { filter: 'brightness(1)', transform: 'none' }], { duration: 260, easing: 'ease-out' });
-  }); img.src = art(w0.dual ? 'one' : 'icon', w0, skin);
-}
-new ResizeObserver(() => { if (!$('menu').hidden) drawHero(); }).observe($('hero'));
 /** Выбор языка: сразу переводит всё, что на экране. */
 function applyLang() {
   document.documentElement.lang = lang() === 'zh' ? 'zh-Hans' : lang(); document.title = tr('Дуэль в кадре'); const h = document.querySelector('h1'); h.textContent = tr('ДУЭЛЬ'); h.setAttribute('aria-label', tr('Дуэль в кадре')); document.querySelector('.tag').textContent = tr('В КАДРЕ');
-  $('lang').lastChild.textContent = LANGS.find(l => l[0] === lang())[2]; $('gear').setAttribute('aria-label', tr('Настройки')); $('lang').setAttribute('aria-label', `${tr('Язык')}: ${LANGS.find(l => l[0] === lang())[1]}`); heroKey = ''; $('suits').replaceChildren(); drawMenu(); drawBar();
+  $('lang').lastChild.textContent = LANGS.find(l => l[0] === lang())[2]; $('gear').setAttribute('aria-label', tr('Настройки')); $('lang').setAttribute('aria-label', `${tr('Язык')}: ${LANGS.find(l => l[0] === lang())[1]}`);  $('suits').replaceChildren(); drawMenu(); drawBar();
 }
 function askLang(back = closeSheet) {
   sheet(el('h2', { textContent: 'Язык' }), el('div', { className: 'langs' }, ...LANGS.map(([k, name]) => { const b = el('button', { type: 'button', className: 'btn' + (k === lang() ? ' main' : ''), textContent: name, lang: k, onclick: () => { store.set('lang', k); setLang(k); applyLang(); back(); } }); b.setAttribute('aria-pressed', k === lang()); return b; })), row(btn('Назад', () => back())));
@@ -590,7 +577,7 @@ for (const t of ['gesturestart', 'contextmenu', 'dblclick']) document.addEventLi
 function splash(then) {
   const box = $('splash'), text = $('tapme');
   box.querySelector('b').textContent = tr('ДУЭЛЬ'); box.querySelector('em').textContent = tr('В КАДРЕ'); box.setAttribute('aria-label', tr('Дуэль в кадре')); text.textContent = tr('Загрузка');
-  const pics = ['art/studio.webp', ...HEROES.map(h => `art/h_${h}.webp`), ...WEAPONS.map(w => art('icon', w))], files = ['snd/boot.mp3', 'snd/menu.mp3', ...SOUNDS.map(n => `snd/${n}.mp3`)];
+  const pics = ['art/menu.webp', ...HEROES.map(h => `art/h_${h}.webp`), ...WEAPONS.map(w => art('icon', w))], files = ['snd/boot.mp3', 'snd/menu.mp3', ...SOUNDS.map(n => `snd/${n}.mp3`)];
   let done = 0, ready = false, tapped = false; const all = pics.length + files.length, step = () => { $('fill').style.transform = `scaleX(${++done / all})`; };
   const go = () => { if (box.classList.contains('go')) return; box.classList.add('go'); then(); setTimeout(() => box.remove(), 500); };
   const jobs = [...pics.map(u => new Promise(r => { const im = new Image(); im.onload = im.onerror = r; im.src = u; }).then(step)), ...files.map(u => fetch(u).then(r => r.arrayBuffer()).catch(() => {}).then(step))];
