@@ -116,7 +116,7 @@ with sync_playwright() as pw:
         g.keyboard.down(key); g.wait_for_timeout(1500); g.keyboard.up(key)
         if h.evaluate(f"!!duel.team.seen[{n}]&&Math.abs(duel.team.seen[{n}][0]-{x0})>.8"): break
     else: raise SystemExit(f"хозяин не видит гостя: x0={x0} {h.evaluate('duel.team')} / {g.evaluate('[duel.team,document.hasFocus(),document.hidden]')} {errs[-5:]}")
-     shot(g, '63-team-guest'); h.evaluate(f"duel.battle.hurt(duel.battle.units[{n}],9999,duel.battle.units[(({n})+1)%2])"); wait(g, 'duel.team.deaths||duel.team.dead||duel.team.score[0]+duel.team.score[1]>0', 10, 'счёт у гостя')
+    shot(g, '63-team-guest'); h.evaluate(f"duel.battle.hurt(duel.battle.units[{n}],9999,duel.battle.units[(({n})+1)%2])"); wait(g, 'duel.team.deaths||duel.team.dead||duel.team.score[0]+duel.team.score[1]>0', 10, 'счёт у гостя')
     T.close(); A.bring_to_front(); wait(A, "duel.team.people===1||duel.team.net===''", 20, 'второй вышел'); A.evaluate("duel.battle.t=1e9"); A.get_by_role('button', name='Ещё бой').wait_for(timeout=15000); shot(A, '64-team-over'); A.get_by_role('button', name='Выйти').click(); A.evaluate("localStorage.removeItem('duel.teamtag')")
     for code, name, word in (('en', 'English', 'Create a duel'), ('uk', 'Українська', 'Створити бій'), ('fr', 'Français', 'Créer un duel'), ('es', 'Español', 'Crear duelo'), ('pt', 'Português', 'Criar duelo'), ('zh', '简体中文', '创建对战'), ('ru', 'Русский', 'Создать бой')):
         A.locator('#lang').click(); A.get_by_role('button', name=name).click(); A.get_by_role('button', name=word).wait_for(timeout=5000); shot(A, '50-lang-' + code)
