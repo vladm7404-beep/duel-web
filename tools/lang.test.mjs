@@ -15,6 +15,6 @@ test('в коде нет надписей мимо словаря', () => {
 test('язык телефона', () => { assert.equal(guess(['uk-UA', 'en']), 'uk'); assert.equal(guess(['zh-Hans-CN']), 'zh'); assert.equal(guess(['de-DE', 'fr-FR']), 'fr'); assert.equal(guess(['ja']), 'en'); assert.equal(guess(['pt-BR']), 'pt'); assert.equal(guess(['es-MX']), 'es'); setLang('en'); assert.equal(tr('Готов'), 'Ready'); assert.equal(trf('Волна {0}', 3), 'Wave 3'); assert.equal(tr('9×19'), '9×19'); setLang('ru'); assert.equal(tr('Готов'), 'Готов'); });
 test('надписи башни тоже в словаре', () => {
   const have = new Set(rows.map(r => r[0])), dir = new URL('../tower/', import.meta.url);
-  for (const f of ['play.js', 'tron.js', 'levels.js']) for (const m of fs.readFileSync(new URL(f, dir), 'utf8').matchAll(/(?:tr|trf|name:|hint:|eliteName:)\(?\s?'([^']*[А-Яа-яЁё][^']*)'/g)) assert.ok(have.has(m[1]), `${f}: ${m[1]}`);
-  for (const f of ['play.html', 'tron.html']) for (const m of fs.readFileSync(new URL(f, dir), 'utf8').matchAll(/(?:<(?:h1|p|button|span)[^>]*>|aria-label=")([^<"]*[А-Яа-яЁё][^<"]*)/g)) assert.ok(have.has(m[1]), `${f}: ${m[1]}`);
+  for (const f of ['play.js', 'tron.js', 'levels.js', 'altar.js']) for (const m of fs.readFileSync(new URL(f, dir), 'utf8').matchAll(/(?:tr|trf|name:|hint:|eliteName:|text:|who:)\(?\s?'([^']*[А-Яа-яЁё][^']*)'/g)) assert.ok(have.has(m[1]), `${f}: ${m[1]}`);
+  for (const f of ['play.html', 'tron.html', 'altar.html']) for (const m of fs.readFileSync(new URL(f, dir), 'utf8').matchAll(/(?:<(?:h1|p|button|span)[^>]*>|aria-label=")([^<"]*[А-Яа-яЁё][^<"]*)/g)) assert.ok(have.has(m[1]), `${f}: ${m[1]}`);
 });

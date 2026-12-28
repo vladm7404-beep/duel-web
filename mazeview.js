@@ -67,7 +67,7 @@ export function cast(a = api, bare = false) {
 export function arcadeMenu(a) {
   api = a; const { el, btn } = api, all = LEVELS.length, done = Math.min(all, +api.store.get('maze') || 0);
   const card = (cls, name, about, foot, act) => el('button', { type: 'button', className: 'mode ' + cls, disabled: !act, onclick: act || (() => {}) }, el('strong', { textContent: name }), el('b', { textContent: about }), el('span', { textContent: foot }));
-  api.sheet(el('h2', { textContent: 'Аркада' }), el('div', { className: 'modes' }, card('maze', 'Лабиринт', '10 комнат, в каждой свой босс', trf('Пройдено {0} из {1}', done, all), () => mazeMenu(api)), card('tower', 'Башня предела', 'Место, где проверяются возможности каждого', '100 этажей, открыты первые 10', () => towerMenu(api))), el('div', { className: 'row' }, btn('Назад', () => api.leave('')))); preload(Math.min(all, done + 1));
+  api.sheet(el('h2', { textContent: 'Аркада' }), el('div', { className: 'modes' }, card('tower', 'Башня предела', 'Место, где проверяются возможности каждого', '100 этажей, открыты первые 10', () => api.store.get('saga') ? towerMenu(api) : saga()), api.store.get('labs') ? card('maze', 'Лабиринт', '10 комнат, в каждой свой босс', trf('Пройдено {0} из {1}', done, all), () => mazeMenu(api)) : card('maze', 'Лабиринт', 'Временно недоступно', 'Ведутся технические работы')), el('div', { className: 'row' }, btn('Назад', () => api.leave('')))); preload(Math.min(all, done + 1));
 }
 /** Башня предела. Этаж: номер, название, о чём; у пятого и десятого ещё метка и имя. */
 const TOWER = [
@@ -93,6 +93,8 @@ function climb(n) {
   tower.onload = () => { try { tower?.contentWindow.focus(); } catch { /* окно уже закрыто */ } };
   if (old) { old.src = 'about:blank'; old.remove(); } document.body.append(tower); api.$('menu').inert = true; api.awake(true);
 }
+/** Завязка: играет сама при первом входе в башню, потом по кнопке в её меню. */
+function saga() { api.store.set('saga', '1'); const old = tower; tower = api.el('iframe', { className: 'tower3d', title: tr('Башня предела'), allow: 'autoplay', src: 'tower/altar.html' }); if (old) old.remove(); document.body.append(tower); api.$('menu').inert = true; api.awake(true); }
 function descend() { if (!tower) return; tower.src = 'about:blank'; tower.remove(); tower = null; api.$('menu').inert = false; api.awake(false); towerMenu(api); }
 addEventListener('message', e => {
   if (!tower || e.source !== tower.contentWindow) return; const d = e.data || {};
@@ -137,7 +139,7 @@ const POSE_SND = new Set(['bolt', 'smash', 'swing', 'mag_in', 'shot_50', 'boom',
 function towerMenu(a) {
   api = a; const { el, btn } = api, done = times(), next = Math.min(10, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].find(n => !done[n]) || 10), img = n => el('img', { src: `art/t_${n}.webp`, alt: '', loading: 'lazy' });
   const floor = ([n, name, about, tag]) => el('button', { type: 'button', className: tag ? 'floor boss' + (n % 10 ? '' : ' warden') : 'floor', onclick: () => climb(n) }, img(n), el('div', {}, ...(tag ? [el('em', { textContent: tag })] : [el('i', { textContent: n })]), el('strong', { textContent: name }), el('span', { textContent: about }), ...(done[n] ? [el('small', { textContent: trf('Пройден за {0}', mmss(done[n])) })] : [])));
-  api.sheet(el('h2', { textContent: 'Башня предела' }), el('p', { textContent: 'Место, где проверяются возможности каждого' }), ...team3(false),
+  api.sheet(el('h2', { textContent: 'Башня предела' }), el('p', { textContent: 'Место, где проверяются возможности каждого' }), btn('Как всё началось', saga, 'tale3'), ...team3(false),
     ...TOWER.map(([zone, about, list]) => el('section', { className: 'zone' }, el('h3', { textContent: zone }), ...(about ? [el('p', { textContent: about })] : []), ...list.map(floor))),
     el('p', { className: 'above', textContent: 'Этажи 11–100 ещё скрыты в облаках' }),
     el('div', { className: 'row stick pair' }, btn(trf('Играть этаж {0}', next), () => climb(next), 'main'), btn('Назад', () => arcadeMenu(api))));
