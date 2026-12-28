@@ -5,6 +5,7 @@ import { ROT, REST, CLIPS } from './clips.js';
 import { OWN, weapon } from './arms.js';
 import { UP, MOVE } from './moves.js';
 import { makeHands } from './grip.js';
+import { makeAura } from './aura.js';
 export const WHO = { torg: { s: 1.02, foot: .951, bright: 2.1, metal: .12, hand: [.565, .05, .08], axe: 1, gun: ['#5c5140', '#9fe0ff'] },
   ella: { s: .97, foot: .951, bright: 1.5, metal: .1, hand: [.515, .07, .06], gun: ['#7c1c26', '#ff7a6a'], slim: 1 },
   vados: { s: 1, foot: .951, bright: 2.2, metal: .12, hand: [.595, .1, .07], gun: ['#39495c', '#8dff9a'], drum: 1 },
@@ -40,6 +41,7 @@ export async function dress(H, ctx, who = chosen()) { const W = WHO[who], { mesh
   const magz = new T.Mesh(new T.BoxGeometry(.03, .15, .06), new T.MeshStandardMaterial({ color: '#23262b', roughness: .5, metalness: .5 })); magz.visible = false; magz.castShadow = true; if (!free) HN.fit('L', magz, 'knife'); // запасной магазин в левой руке
   if (!free) { HN.curl('R', HN.squeeze('gun')); HN.curl('L', HN.squeeze('fore')); }
   if (free) for (const k of free === 'axe' ? ['R'] : ['R', 'L']) { const g = bits.length ? own.clone() : own; g.userData = own.userData; HN.fit(k, g, KIND); bits.push(g); }
+  if (who === 'ella') H.aura = makeAura({ mesh: q.m, mat, blades: bits, tip: tipV, wide: .085 });
   /** Место дула, острия или ладони: side 0 правая рука, 1 левая. */
   H.muz = (v, side = 0) => { H.g.updateMatrixWorld(true); return free ? free === 'pair' ? bits[side].localToWorld(v.copy(tipV)) : bits[side].getWorldPosition(v) : own.localToWorld(v.copy(tipV)); };
   /** Копия оружия для полёта. */
