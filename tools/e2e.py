@@ -60,6 +60,7 @@ with sync_playwright() as pw:
         A.wait_for_timeout(100)
     A.mouse.up(); wait(B, "duel.info.match.state==='over'"); A.wait_for_timeout(300); shot(A, '14-over'); shot(B, '14-over-B'); a, b2 = A.evaluate('duel.info.match'), B.evaluate('duel.info.match'); print('итог', a, b2); assert a['my'] == 3 == b2['enemy']
     A.get_by_role('button', name='Ещё бой').click(); B.get_by_role('button', name='Ещё бой').click(); A.get_by_role('button', name='Готов').click(); B.get_by_role('button', name='Готов').click(); wait(A, "duel.info.match.state==='count'&&duel.info.match.round===1"); wait(B, "duel.info.match.my===0&&duel.info.playing")
+    B.evaluate('new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))')  # крестик появляется с первым кадром боя, на сервере он идёт больше секунды
     B.mouse.click(393 - 26 * u, 26 * u); wait(B, '!duel.info.match', 15, 'выход нажался'); wait(A, '!duel.info.match && !duel.info.playing', 40, 'выход соперника'); A.wait_for_timeout(200); shot(A, '15-left')
     # неверный код и альбомная ориентация
     B.get_by_role('button', name='По коду').click(); B.get_by_label('Код боя').fill('00001'); B.get_by_role('button', name='Войти', exact=True).click(); B.get_by_text('Боя с таким кодом нет').wait_for(timeout=25000); print('неверный код: сообщение есть')
