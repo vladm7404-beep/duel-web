@@ -7,7 +7,7 @@ import * as SW from './sword.js';
 import { dress, ROLL, chosen } from './heroes.js';
 import { makeFight, ARM } from './fight.js';
 import { loadProps, makeProps } from './props.js';
-import { makeTalk } from './talk.js';
+import { makeTalk, loadVoices } from './talk.js';
 import { tr, trf } from './words.js';
 const $ = i => document.getElementById(i), V = (x, y, z) => new T.Vector3(x, y, z), R = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), PI = Math.PI, RAD = 17, GATE = PI * 1.25 - .39, BACK = PI * 1.25;
@@ -202,19 +202,26 @@ const S = { rise() { noise(.5, .22, 300); }, bones() { for (let i = 0; i < 4; i+
 let st = {}, cp = 0, runT = 0, time = 0, slow = 1, shake = 0, zoom = 1, on = false; const MAX = 3600, inp = { mx: 0, mz: 0, fire: false };
 /** Торгрима Азраэль пропускает без боя: достоин тот, кто обыграл демона. */
 const FRIEND = chosen() === 'torg'; let talk = null;
-const AN = 'Азраэль', TG = 'Торгрим', VI = '#c9a2ff', BL = '#8fd4ff', HA = () => { [0, .2, .4, .62, .86, 1.12].forEach((q, i) => setTimeout(() => { tone(150 - i * 7, 82 - i * 4, .17, .34, 'sawtooth'); tone(76, 48, .2, .3); noise(.13, .12, 700, 1.5, 'bandpass'); }, q * 1000)); };
+const AN = 'Азраэль', TG = 'Торгрим', VI = '#c9a2ff', BL = '#8fd4ff';
 const TALK = [
   { d: 3.2, shot: 'walk', mood: 'idle', on() { S.roar(); } },
-  { who: AN, c: VI, text: 'Откуда у тебя этот топор?', shot: 'az', mood: 'ask' },
+  { who: AN, c: VI, text: 'Так, так, так.', shot: 'az', mood: 'idle', voice: 'voice/az1.mp3', d: 2.1 },
+  { who: AN, c: VI, text: 'Проходи, коль пожаловал.', shot: 'two', mood: 'ask', voice: 'voice/az2.mp3', d: 2.9 },
+  { who: AN, c: VI, text: 'И кто это у нас тут на сей раз?', shot: 'two2', mood: 'idle', voice: 'voice/az3.mp3', d: 3.3 },
+  { who: AN, c: VI, text: 'Откуда у тебя этот топор, человек?', shot: 'az', mood: 'ask', voice: 'voice/az4.mp3', d: 4.6 },
   { who: TG, c: BL, text: 'Этот? Выиграл в кости.', shot: 'axe', mood: 'idle', on() { fight.cast('skill', 2.6); } },
   { who: TG, c: BL, text: 'Ещё внизу подсел ко мне один в дорогом плаще. Всех обобрал до нитки.', shot: 'tg', mood: 'idle' },
   { who: TG, c: BL, text: 'Один бросок, и топор мой. А потом мне сказали, что это был сам Мамоа.', shot: 'two', mood: 'idle' },
   { d: 1.5, shot: 'az', mood: 'idle' },
-  { who: AN, c: VI, text: 'Ха-ха-ха! Мамоа! Ты обыграл самого Мамоа!', shot: 'laugh', mood: 'laugh', on: HA },
+  { who: AN, c: VI, text: 'Ха-ха-ха-ха!', shot: 'laugh', mood: 'laugh', voice: 'voice/az5.mp3', d: 3.7 },
+  { who: AN, c: VI, text: 'Самого Мамоа обыграл!', shot: 'az', mood: 'ask', voice: 'voice/az6.mp3', d: 3.4 },
+  { who: AN, c: VI, text: 'Ха-ха-ха!', shot: 'laugh2', mood: 'laugh', voice: 'voice/az7.mp3', d: 3.4 },
   { who: TG, c: BL, text: 'До сих пор зовёт на реванш. А я не иду: дважды демона одной уловкой не обыграешь.', shot: 'tg', mood: 'idle' },
-  { who: AN, c: VI, text: 'Ха-ха! Давно я так не смеялся.', shot: 'laugh2', mood: 'laugh', on: HA },
-  { who: AN, c: VI, text: 'Я пропускаю только достойных. Незачем нам с тобой драться, человек.', shot: 'two2', mood: 'ask' },
-  { who: AN, c: VI, text: 'Можешь проходить.', shot: 'bow', mood: 'bow', on() { S.open(); } }];
+  { who: AN, c: VI, text: 'Насмешил, человек.', shot: 'laugh2', mood: 'idle', voice: 'voice/az8.mp3', d: 3.2 },
+  { who: AN, c: VI, text: 'Есть в тебе что-то интересное.', shot: 'two2', mood: 'ask', voice: 'voice/az9.mp3', d: 3.9 },
+  { who: AN, c: VI, text: 'Можешь проходить. Ты явно не слаб.', shot: 'bow', mood: 'bow', voice: 'voice/az10.mp3', d: 3.5, on() { S.open(); } },
+  { who: AN, c: VI, text: 'Слабый никогда бы не смог обыграть Мамоа.', shot: 'az', mood: 'idle', voice: 'voice/az11.mp3', d: 4.6 }];
+if (FRIEND) loadVoices(TALK);
 /** Кадры диалога: место камеры, куда смотрит, поле зрения. Оси: u от Азраэля к герою, v вбок. */
 function shot(k, w, tall) { const b = st.b, p = st.p, u = V(p.x - b.x, 0, p.z - b.z).normalize(), v = V(u.z, 0, -u.x), A = V(b.x, 0, b.z), P = V(p.x, 0, p.z), M = A.clone().lerp(P, .5), at = (o, a, c, y) => o.clone().addScaledVector(u, a).addScaledVector(v, c).setY(y), e = w * .5, hd = H.muz(V(0, 0, 0), 0); const q = { over: [at(P, 2.7 - e * .5, -1.5, 1.95), at(A, .9, 0, 2.05), 36], walk: [at(A, 6 - e, -3.2, 1.5), at(A, .8, 0, 2.1), 44], az: [at(P, .9, .95 - e * .2, 1.95), at(A, .2, 0, 2.8), 33 - e * 4], axe: [at(P, -1.3, 1.5 - e * .3, 1.35), at(P, .1, .1, 1.1).lerp(hd, .55), 34 - e * 5], tg: [at(P, -1.75 + e * .3, 1.25, 1.75), at(P, 0, 0, 1.62), 30 - e * 4], two: [at(M, .6, -6.6 + e, 1.9), at(M, 0, 0, 1.95), 43], laugh: [at(A, 2.6 - e * .4, 1.5, 1.75), at(A, 0, 0, 2.75), 38], laugh2: [at(A, 2.4, -1.5 + e * .3, 2.2), at(A, 0, 0, 2.7), 36], two2: [at(P, 1.9 - e * .3, -1.1, 2.1), at(A, .4, 0, 2.35), 36], bow: [at(M, .8, -6 - e, 2.1), at(M, 0, 0, 1.85), 43] }[tall > 1 && (k === 'two' || k === 'bow') ? 'over' : k]; cam.position.copy(q[0]); cam.lookAt(q[1]); return q[2] * tall; }
 function resetBoss() { talk?.stop(); talk = null; for (const q of balls) scene.remove(q.core, q.halo); balls.length = burns.length = 0; clearAz(); Object.assign(st, { b: { x: -7.2, z: -7.2, open: 0, flap: 0, gone: 0, n: 0, last: '', f: BACK - PI, hp: MAX, s: 'walk', t: 1.6, kind: '', w: 0, stun: 0, rage: false, dead: 0, ar: -.15, az: 0, el: -.25, ty: 0, tx: .06, tz: 0, hit: 0 }, soak: 0, end: 0 }); slow = 1; zoom = 1; B.g.rotation.set(0, 0, 0); B.g.position.y = 0; tele.visible = teleR.visible = lane.visible = false; inp.fire = false; bars(); }
@@ -255,7 +262,7 @@ function shut(d, v) { if (d.shut === v) return; d.shut = v; S.gate(); shake = Ma
 function floorStep(dt) { const p = st.p; runT += dt; for (const d of doors) { d.y = damp(d.y, d.shut ? 0 : 3.05, d.shut ? 13 : 3, dt); d.g.position.y = d.y; d.g.visible = d.y < 2.9; }
   for (let k = 0; k < 0; k++) { const q = ROOMS[k + 1]; if (!cleared[k] && st.room !== k && st.phase === 'walk' && p.z < q[3] - 2 && p.z > q[2] && p.x > q[0] && p.x < q[1]) { st.room = k; st.rt = 0; wave.push(...WAVES[k].map(w => [...w])); shut(k ? D.c : D.a, true); msg(k ? 'Темница' : 'Зал стражи'); } }
   if (st.room >= 0) { st.rt += dt; const alive = foes.filter(f => f.on).length; if (!alive && wave.length && wave[0][0] - st.rt > .8) st.rt = wave[0][0] - .8; while (wave.length && wave[0][0] <= st.rt) { const [, t, x, z] = wave.shift(); spawn(t, x, z); } if (!wave.length && !foes.some(f => f.on)) { cleared[st.room] = true; cp = Math.max(cp, st.room + 1); shut(st.room ? D.d : D.b, false); shut(st.room ? D.c : D.a, false); msg(st.room ? 'Ворота к Гравену открыты' : 'Путь открыт'); S.open(); st.room = -1; } }
-  if (FRIEND && st.phase === 'walk' && p.z < 14.2) { st.phase = 'talk'; shut(D.e, true); inp.fire = false; $('hud').hidden = true; talk = makeTalk(TALK, () => { st.phase = 'done'; finish(true); }); }
+  if (FRIEND && st.phase === 'walk' && p.z < 14.2) { st.phase = 'talk'; shut(D.e, true); inp.fire = false; $('hud').hidden = true; talk = makeTalk(TALK, () => { st.phase = 'done'; finish(true); }, ac); }
   if (st.phase === 'talk') { talk?.step(dt); if (!on) return; }
   if (st.phase === 'walk' && p.z < 14.2) { st.phase = 'intro'; st.it = 3; shut(D.e, true); inp.fire = false; st.b.f = Math.atan2(p.x - st.b.x, p.z - st.b.z); S.roar(); msg('Азраэль, первый хранитель', 2600); }
   if (st.phase === 'intro') { st.it -= dt; if (st.it <= 0) { st.phase = 'boss'; st.b.t = 1; $('boss').hidden = false; bars(); } }
