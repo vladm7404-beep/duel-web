@@ -317,6 +317,8 @@ const ROWS = [
   ['Земля выбрала его…', 'The earth has chosen him…', 'Земля обрала його…', 'La terre l’a choisi…', '大地选中了他……', 'La tierra lo ha elegido…', 'A terra o escolheu…'],
   ['Ну, давайте уже!', 'Oh, come on already!', 'Ну, давайте вже!', 'Bon, allez, finissons-en !', '行了，快点吧！', '¡Venga ya, vamos!', 'Ah, vamos logo com isso!'],
   ['Морвен', 'Morwen', 'Морвен', 'Morwen', '莫尔文', 'Morwen', 'Morwen'],
+  ['Враги видят только перед собой', 'Enemies only see what is in front of them', 'Вороги бачать лише перед собою', 'Les ennemis ne voient que devant eux', '敌人只能看到前方', 'Los enemigos solo ven lo que tienen delante', 'Os inimigos só veem o que está à frente'],
+  ['Зал взят тихо', 'Room taken silently', 'Залу взято тихо', 'Salle prise en silence', '悄然肃清大厅', 'Sala tomada en silencio', 'Sala tomada em silêncio'],
   ['Зал призвания', 'Hall of Calling', 'Зала покликання', 'Salle de l’Appel', '天职大厅', 'Sala de la Vocación', 'Salão da Vocação'],
   ['За пятым этажом открылся зал, которого не было на карте.', 'Beyond the fifth floor, a hall that was on no map.', 'За п’ятим поверхом відкрилася зала, якої не було на карті.', 'Après le cinquième étage s’ouvre une salle absente de toute carte.', '第五层之后，出现了一座地图上没有的大厅。', 'Tras el quinto piso se abrió una sala que no estaba en ningún mapa.', 'Depois do quinto andar, abriu-se um salão que não estava em nenhum mapa.'],
   ['Башня уже выбрала. Но решать вам.', 'The tower has already chosen. But the decision is yours.', 'Вежа вже обрала. Але вирішувати вам.', 'La tour a déjà choisi. Mais la décision vous revient.', '高塔已经选定，但决定权在你。', 'La torre ya ha elegido. Pero la decisión es tuya.', 'A torre já escolheu. Mas a decisão é sua.'],
