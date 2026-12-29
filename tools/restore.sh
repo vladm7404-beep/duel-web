@@ -1,0 +1,23 @@
+#!/bin/bash
+# Разложить передачу из DuelCam (ветка handoff) по местам на новой машине.
+# Запуск: bash tools/restore.sh /путь/к/duelcam     Уже существующие файлы не перезаписывает.
+set -e
+DC=$(cd "${1:?укажите папку репозитория DuelCam}" && pwd); WEB=$(cd "$(dirname "$0")/.." && pwd)
+pip install -q playwright==1.63.0 numpy scipy pillow opencv-python-headless matplotlib
+git -C "$DC" fetch -q origin handoff
+T=$(mktemp -d); git -C "$DC" archive FETCH_HEAD handoff | tar x -C "$T"
+mkdir -p /root/work /home/claude
+cp -r --update=none "$T/handoff/root/work/." /root/work/
+cp -r --update=none "$T/handoff/home/claude/." /home/claude/
+[ -e /home/claude/duel-web ] || ln -s "$WEB" /home/claude/duel-web
+# записи: flac -> wav
+find /root/work -name '*.flac' -print0 | xargs -0 -P8 -I{} sh -c 'o="${1%.flac}.wav"; [ -e "$o" ] || ffmpeg -v error -nostdin -i "$1" "$o"' _ {}
+# этих папок в передаче нет, их скрипты лежат в tools/tower
+S="$WEB/tools/tower"; mkdir -p /root/work/{glb,anim,hand,pist}
+cp --update=none "$S"/{hum,pack,respeck}.py /root/work/glb/
+cp --update=none "$S"/{clips,make,make2,make3,make4,make5,make6,add}.py /root/work/anim/
+cp --update=none "$S/rig.py" /root/work/hand/; [ -e /root/work/hand/io.py ] || cp "$S/hand_io.py" /root/work/hand/io.py
+cp --update=none "$S/pist_pk.py" /root/work/pist/
+[ -e /tmp/s.py ] || cp /home/claude/bashnya_src/s.py /tmp/s.py
+rm -rf "$T"
+echo "flac: $(find /root/work -name '*.flac' | wc -l), wav: $(find /root/work -name '*.wav' | wc -l)"

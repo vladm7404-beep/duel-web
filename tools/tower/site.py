@@ -27,14 +27,14 @@ patch('play.js',[("import { LEVELS } from './levels.js';","import { LEVELS } fro
  ("win ? `Этаж ${FL} пройден` : 'Вы пали'","win ? trf('Этаж {0} пройден', FL) : tr('Вы пали')"),
  ("`${HALL ? 'Гравен повержен. ' : ''}Время: ${mmss(runT)}. В среднем ${Math.round(avg)} кадров в секунду.`","trf('Время: {0}', mmss(runT))"),
  ("`${LV.hint} В среднем ${Math.round(avg)} кадров в секунду.`","tr(LV.hint)"),
- ("$('t1').textContent = `Этаж ${FL}. ${LV.name}`; $('t2').textContent = LV.hint;","$('t1').textContent = trf('Этаж {0}. {1}', FL, tr(LV.name)); $('t2').textContent = (FL === 1 ? tr('Слева ведите пальцем, чтобы идти, справа держите прицел.') + ' ' : '') + tr(LV.hint);"),
+ ("$('t1').textContent = `Этаж ${FL}. ${LV.name}`; $('t2').textContent = LV.hint;","$('t1').textContent = trf('Этаж {0}. {1}', FL, tr(LV.name)); $('t2').textContent = (FL === 1 ? tr('Слева ведите пальцем, чтобы идти, справа держите прицел.') + ' ' + tr('Кнопка со стрелкой: перекат, во время него вас не ранить.') + ' ' : '') + tr(LV.hint);"),
  ("'Пауза'; $('t2').textContent = LV.hint;","tr('Пауза'); $('t2').textContent = tr(LV.hint);"),
  ("$('go').textContent = 'Продолжить';","$('go').textContent = tr('Продолжить');"),
  ("win ? 'Пройти ещё раз' : 'Начать этаж сначала'","tr(win ? 'Пройти ещё раз' : 'Начать этаж сначала')")])
 s=open(B+'play.js').read()
 for a in re.findall(r"\$\('go2?'\)\.textContent = win \? [^;]{0,120};",s):print(a)
 print(re.findall(r".{60}BUFFS\b.{160}",s)[:3])
-patch('tron.js',[("import * as AZ from './azrael.js';","import * as AZ from './azrael.js';\nimport { tr, trf } from './words.js';"),msg,lab,
+patch('tron.js',[msg,lab,
  ("$('go').textContent = 'Загружаю Азраэля…'","$('go').textContent = tr('Загружаю этаж…')"),("$('go').textContent = 'Войти к трону'","$('go').textContent = tr('Войти к трону')"),
  ("win ? 'Азраэль склонил голову' : 'Вы пали'","tr(win ? 'Азраэль склонил голову' : 'Вы пали')"),
  ("`«Вы достойны идти выше». Время: ${mmss(runT)}. В среднем ${Math.round(avg)} кадров в секунду.`","tr('Вы достойны идти выше') + '. ' + trf('Время: {0}', mmss(runT))"),
