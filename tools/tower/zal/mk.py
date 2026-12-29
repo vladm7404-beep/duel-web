@@ -4,7 +4,11 @@ head=g(1,42).replace("// Завязка башни: Белый разлом, в�
 cr=[l for l in L if l.startswith('const crack = ')][0]
 sp=[l for l in L if l.startswith('const speck = ')][0]
 bp=g(83,84).replace('turn = 0) {','turn = 0, arms = null, hold = null, grab = null) {').replace('  q.m.position.y = .951;','  if (grab) grab(by, B); q.m.position.y = .951;').replace("by.hips.position.copy(y0)","if (arms) for (const [k, d] of Object.entries(arms)) if (by[k]) { const v = NEXT[k] && by[NEXT[k]] ? at0(NEXT[k]).sub(at0(k)) : tip[k].clone().sub(at0(k)); Q[k] = new T.Quaternion().setFromUnitVectors(v.normalize(), V(...d).normalize()); } by.hips.position.copy(y0)",1).replace('q.m.skeleton.update();','q.m.skeleton.update(); if (hold) for (const s of "RL") hold[s] = by["fore" + s].localToWorld(tip["fore" + s].clone().sub(at0("fore" + s)).multiplyScalar(1.12));')
-act=g(90,119).replace("if (who === 'torg') {","if (false) {").replace("y = r < 2.55 ? .2 : r < 3.15 ? .1 : 0; if","y = 0; if").replace("z * z + x * x < 9.6 ? .1 : 0","0").replace("const GEST = {","const GEST = { show: { R: [[.9, -.12, .3], [.8, .12, .55], 0, -1.2] },")
+act=g(90,119).replace("if (who === 'torg') {","if (false) {").replace("y = r < 2.55 ? .2 : r < 3.15 ? .1 : 0; if","y = 0; if").replace("z * z + x * x < 9.6 ? .1 : 0","0").replace("const GEST = {","const GEST = { show: { R: [[.9, -.12, .3], [.8, .12, .55], 0, -1.2] }, lock: { R: [[.1, -.82, .55], [-.6, .8, .02], 0, .5] }, key: { R: [[.2, -.97, .1], [-.86, .3, .46], 0, .4], L: [[.25, -.95, .15], [-.75, -.2, .6], 0, 0] }, back: { R: [[.32, -.93, -.2], [-.72, -.3, -.62], 0, 0], L: [[.32, -.93, -.2], [-.72, -.42, -.55], 0, 0] }, offer: { R: [[.3, -.5, .8], [.05, .45, .9], 0, -.9] },")
+act=act.replace("if (A.nod) Q.head.premultiply","A.lean = damp(A.lean || 0, A.leanTo || 0, 4, dt); if (A.lean > .005) for (const b of ['chest', 'head', 'armR', 'armL', 'foreR', 'foreL', 'handR', 'handL']) Q[b].premultiply(qb.setFromAxisAngle(V(1, 0, 0), A.lean)); if (A.nod) Q.head.premultiply",1)
+assert 'A.lean = damp' in act
+act=act.replace("const d = GEST[A.gk][S], z","const d = GEST[A.gn][S], z",1).replace("A.gest = damp(A.gest, A.gestTo, 3.2, dt);","A.gn ??= A.gk; if (A.gn !== A.gk) { A.gest = damp(A.gest, 0, 6, dt); if (A.gest < .06) A.gn = A.gk; } else A.gest = damp(A.gest, A.gestTo, 3.2, dt);",1)
+assert 'GEST[A.gn]' in act and 'A.gn ??=' in act
 npc=g(75,80)
 beg=g(223,224)
 sh=g(231,231); tail=g(233,237)
