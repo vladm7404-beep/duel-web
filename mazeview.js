@@ -90,8 +90,13 @@ const HALL = ['Порог забвения', 'Зал увядших корней
 /** Письмо от вложенного экрана. Safari на письмах из таймера ставит отправителем само окно, поэтому годится и оно, если адрес наш. */
 const sent = (e, frame) => e.source === frame.contentWindow || e.source === window && e.origin === location.origin;
 let tower = null; const climber = () => CLIMB[star()] ? star() : 'vik', times = () => { try { return JSON.parse(api.store.get('tower') || '{}'); } catch { return {}; } }, mmss = t => Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
+/** Класс героя из Зала призвания: у каждого свой, хранится по имени. */
+const paths = () => { try { return JSON.parse(api.store.get('paths') || '{}'); } catch { return {}; } }, PATH = { fight: 'Боец', kill: 'Убийца', mage: 'Маг', shot: 'Стрелок', ward: 'Страж' }; let after = 0;
+/** Зал призвания: сам открывается перед шестым этажом, пока у героя нет класса. */
+function calling(n = 0) { after = n; const old = tower; tower = api.el('iframe', { className: 'tower3d', title: tr('Зал призвания'), allow: 'autoplay', src: 'tower/zal.html#' + CLIMB[climber()] }); tower.onload = () => { try { tower?.contentWindow.focus(); } catch { /* окно уже закрыто */ } }; if (old) { old.src = 'about:blank'; old.remove(); } document.body.append(tower); api.$('menu').inert = true; api.awake(true); }
 function climb(n) {
-  const old = tower; tower = api.el('iframe', { className: 'tower3d', title: trf('Этаж {0}', n), allow: 'autoplay', name: JSON.stringify({ title: trf('Этаж {0}. {1}', n, tr(HALL[n - 1])), wait: tr('Загружаю этаж…') }), src: n === 10 ? 'tower/tron.html#' + CLIMB[climber()] : `tower/play.html#f${n}-${CLIMB[climber()]}` });
+  const way = paths()[climber()]; if (n >= 6 && !way) { calling(n); return; } const hero = CLIMB[climber()] + (way ? '-' + way : '');
+  const old = tower; tower = api.el('iframe', { className: 'tower3d', title: trf('Этаж {0}', n), allow: 'autoplay', name: JSON.stringify({ title: trf('Этаж {0}. {1}', n, tr(HALL[n - 1])), wait: tr('Загружаю этаж…') }), src: n === 10 ? 'tower/tron.html#' + hero : `tower/play.html#f${n}-${hero}` });
   tower.onload = () => { try { tower?.contentWindow.focus(); } catch { /* окно уже закрыто */ } };
   if (old) { old.src = 'about:blank'; old.remove(); } document.body.append(tower); api.$('menu').inert = true; api.awake(true);
 }
@@ -101,6 +106,7 @@ function descend() { if (!tower) return; tower.src = 'about:blank'; tower.remove
 addEventListener('message', e => {
   if (!tower || !sent(e, tower)) return; const d = e.data || {};
   if (d.win >= 1 && d.win <= 10) { const t = times(); t[d.win] = Math.min(t[d.win] || 1e9, Math.round(d.time) || 0); api.store.set('tower', JSON.stringify(t)); }
+  if (PATH[d.cls]) { const q = paths(); q[climber()] = d.cls + (d.gift ? '-gift' : ''); api.store.set('paths', JSON.stringify(q)); if (after) climb(after); else descend(); return; }
   if (d.menu || d.go > 10) descend(); else if (d.go >= 1) climb(d.go | 0);
 });
 // Герои башни: стихия, цвет шторки, характеристики (в сумме 40), способность и история.
@@ -141,8 +147,9 @@ const POSE_SND = new Set(['bolt', 'smash', 'swing', 'mag_in', 'shot_50', 'boom',
 function towerMenu(a) {
   api = a; const { el, btn } = api, done = times(), next = Math.min(10, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].find(n => !done[n]) || 10), img = n => el('img', { src: `art/t_${n}.webp`, alt: '', loading: 'lazy' });
   const floor = ([n, name, about, tag]) => el('button', { type: 'button', className: tag ? 'floor boss' + (n % 10 ? '' : ' warden') : 'floor', onclick: () => climb(n) }, img(n), el('div', {}, ...(tag ? [el('em', { textContent: tag })] : [el('i', { textContent: n })]), el('strong', { textContent: name }), el('span', { textContent: about }), ...(done[n] ? [el('small', { textContent: trf('Пройден за {0}', mmss(done[n])) })] : [])));
+  const way = paths()[climber()]?.split('-')[0], hallCard = () => el('button', { type: 'button', className: 'floor boss calling', disabled: !done[5] && !way, onclick: () => calling() }, el('img', { src: 'art/t_zal.webp', alt: '', loading: 'lazy' }), el('div', {}, el('em', { textContent: way ? trf('Ваш класс: {0}', tr(PATH[way])) : done[5] ? 'Коснуться статуи' : 'Откроется после пятого этажа' }), el('strong', { textContent: 'Зал призвания' }), el('span', { textContent: 'Пять статуй и пять путей. Герой касается одной и получает класс.' })));
   api.sheet(el('h2', { textContent: 'Башня предела' }), el('p', { textContent: 'Место, где проверяются возможности каждого' }), btn('Как всё началось', saga, 'tale3'), ...team3(false),
-    ...TOWER.map(([zone, about, list]) => el('section', { className: 'zone' }, el('h3', { textContent: zone }), ...(about ? [el('p', { textContent: about })] : []), ...list.map(floor))),
+    ...TOWER.map(([zone, about, list]) => el('section', { className: 'zone' }, el('h3', { textContent: zone }), ...(about ? [el('p', { textContent: about })] : []), ...list.map(floor), ...(list[0][0] === 5 ? [hallCard()] : []))),
     el('p', { className: 'above', textContent: 'Этажи 11–100 ещё скрыты в облаках' }),
     el('div', { className: 'row stick pair' }, btn(trf('Играть этаж {0}', next), () => climb(next), 'main'), btn('Назад', () => arcadeMenu(api))));
 }
