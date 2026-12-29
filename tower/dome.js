@@ -1,7 +1,10 @@
 // Большой зал башни: восемь колонн под куполом, вокруг ярусы галерей с огнями, свет падает из круглого окна.
 import * as T from './three.module.min.js';
+import { geometry } from './skin.js';
 export const WALL = 17, COL = 13, TOPY = 30;
 const PI = Math.PI, V = (x, y, z) => new T.Vector3(x, y, z), m4 = new T.Matrix4(), q4 = new T.Quaternion(), UP = V(0, 1, 0);
+/** Предмет из Meshy: геометрия и три картинки. */
+const model = async (n, o = {}) => { const tx = async (k, c) => { const x = await new T.TextureLoader().loadAsync(`./${n}_${k}.jpg`); x.flipY = false; x.anisotropy = 16; if (c) x.colorSpace = T.SRGBColorSpace; return x; }; const [B, c, m, nn] = await Promise.all([import(`./${n}.js`), tx('c', 1), tx('m'), tx('n')]), g = geometry(B); g.deleteAttribute('skinIndex'); g.deleteAttribute('skinWeight'); return [g, new T.MeshStandardMaterial({ map: c, metalnessMap: m, roughnessMap: m, normalMap: nn, metalness: .1, roughness: 1, ...o })]; };
 const load = async (n, c) => { const t = await new T.TextureLoader().loadAsync('./tx/' + n + '.jpg'); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 16; if (c) t.colorSpace = T.SRGBColorSpace; return t; };
 /** Стена с арочным проёмом: ширина, высота, проём, высота до изгиба, толщина. */
 function arch(w, h, o, sp, d, b = .05) { const s = new T.Shape([new T.Vector2(-w / 2, 0), new T.Vector2(-o / 2, 0), new T.Vector2(-o / 2, sp)]); s.absarc(0, sp, o / 2, PI, 0, true); s.lineTo(o / 2, 0); s.lineTo(w / 2, 0); s.lineTo(w / 2, h); s.lineTo(-w / 2, h); s.closePath(); const g = new T.ExtrudeGeometry(s, { depth: d, bevelEnabled: b > 0, bevelSize: b, bevelThickness: b, bevelSegments: 1, curveSegments: 14 }); g.translate(0, 0, -d); return g; }
@@ -12,7 +15,7 @@ const lathe = (pts, n = 24) => new T.LatheGeometry(pts.map(([x, y]) => new T.Vec
 function meters(g, u, v) { const a = g.attributes.uv; for (let i = 0; i < a.count; i++) a.setXY(i, a.getX(i) * u, a.getY(i) * v); return g; }
 function lathed(pts, n, r) { let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); return meters(lathe(pts, n), Math.max(1, Math.round(2 * PI * r / 4)), L / 4); }
 export async function makeDome(scene) {
-  const [wc, wn, fc, fn] = await Promise.all([load('hw', 1), load('hwn'), load('hf', 1), load('hfn')]);
+  const [altar, wc, wn, fc, fn] = await Promise.all([model('altr'), load('hw', 1), load('hwn'), load('hf', 1), load('hfn')]);
   const stone = (c, k = 1, o = {}) => { const m = new T.MeshStandardMaterial({ map: wc, normalMap: wn, roughness: .92, color: c, ...o }); m.normalScale.setScalar(k); return m; };
   const wm = stone('#c3c4ca'), trim = stone('#d6d4d4', .7), dark = stone('#5b534e'), cm = stone('#dcd9d8', 1.1), dm = stone('#a9a7ad', .8, { side: T.DoubleSide });
   const metric = g => { const a = g.attributes.uv; for (let i = 0; i < a.count; i++) a.setXY(i, a.getX(i) / 4, a.getY(i) / 4); return g; };
@@ -62,11 +65,7 @@ export async function makeDome(scene) {
   /** Ступени и алтарь; верх плиты на высоте .98, как у прежнего. */
   const dais = () => {
     const c = (q, sh = true) => { q.castShadow = sh; return q; }; for (const [r, y] of [[3.5, -.02], [3.1, .06], [2.6, .14]]) { c(add(lathed([[r + .02, 0], [r + .02, .03], [r, .05], [r, .0]], 72, r), trim, y)); c(add(lathed([[0, .06], [r - .03, .06], [r, .045], [r + .015, .02], [r, 0], [r, -.1]].reverse(), 72, r), trim, y)); const g = new T.CircleGeometry(r - .02, 72), u = g.attributes.uv, p = g.attributes.position; for (let i = 0; i < u.count; i++) u.setXY(i, p.getX(i) / 3.2, p.getY(i) / 3.2); add(g, fm, y + .0615).rotation.x = -PI / 2; }
-    const slab = (w, h, d, b) => { const s = new T.Shape([new T.Vector2(-w / 2 + b, -d / 2 + b), new T.Vector2(w / 2 - b, -d / 2 + b), new T.Vector2(w / 2 - b, d / 2 - b), new T.Vector2(-w / 2 + b, d / 2 - b)]), g = new T.ExtrudeGeometry(s, { depth: h - 2 * b, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelSegments: 2 }); g.rotateX(-PI / 2); g.translate(0, b, 0); const a = g.attributes.uv; for (let i = 0; i < a.count; i++) a.setXY(i, a.getX(i) / 2.6 + .13, a.getY(i) / 2.6 + .37); return g; };
-    const am = stone('#d4d1cf', 1.2), at = stone('#8d8b8c', 1.1, { map: fc, normalMap: fn }), pa = stone('#6d625a', 1);
-    c(add(slab(1.86, .1, 1.2, .02), am, .2)); c(add(slab(1.7, .09, 1.06, .025), am, .3)); c(add(slab(1.3, .44, .76, .01), pa, .38)); c(add(slab(1.66, .07, 1.02, .02), am, .775)); c(add(slab(1.76, .14, 1.12, .03), at, .84));
-    const put = (g, x, z, a) => { const q = c(add(g, am, .385)); q.position.x = x; q.position.z = z; q.rotation.y = a; }; const pn = (w, o) => metric(arch(w, .4, o, .4 - o / 2 - .06, .09, .012)); for (let i = 0; i < 4; i++) for (const s of [1, -1]) put(pn(.34, .24), (i - 1.5) * .345, s * .45, s > 0 ? 0 : PI); for (let i = 0; i < 2; i++) for (const s of [1, -1]) put(pn(.38, .27), s * .72, (i - .5) * .385, s * PI / 2);
-    const post = lathe([[.085, 0], [.085, .05], [.06, .08], [.066, .2], [.06, .32], [.085, .35], [.085, .4]], 16); for (const x of [-.71, .71]) for (const z of [-.44, .44]) put(post, x, z, 0);
+    { const [g, m] = altar, q = c(new T.Mesh(g, m)); m.color.setScalar(1.75); m.metalnessMap = m.roughnessMap = null; m.metalness = 0; m.roughness = .88; m.emissiveMap = m.map; m.emissive.set('#fff'); m.emissiveIntensity = .07; q.scale.set(.98, .75, .95); q.position.y = .569; q.receiveShadow = true; scene.add(q); }
   };
   return { wm, dais, step(t, b) { shaftM.uniforms.t.value = t; shaftM.uniforms.k.value = .25 + .75 * b; pm.color.setScalar(b * (.92 + .08 * Math.sin(t * 9))); up.intensity = 130 * (.03 + .97 * b); warm.intensity = 42 * b * b; sky.color.setRGB(.95 * (.3 + .7 * b), .94 * (.3 + .7 * b), 1 * (.35 + .65 * b)); }, stone };
 }
