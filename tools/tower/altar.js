@@ -211,7 +211,7 @@ const BEATS = [
   { d: 4.5, cam: [[.75, 1.72, -.55, 0, 1.62, .9], [.55, 1.75, -.25, 0, 1.68, .92]], fov: 33, v: [[.15, 'pa30']], on() { X.aris.shake = 1.8; X.aris.nodTo = -.05; X.aris.headTo = .25; S.dread(); }, at: [[1.6, () => S.stone(1.2)], [3.5, () => { X.aris.headTo = -.05; X.aris.nodTo = -.22; }], [3.95, () => { S.crack(1.2); X.aris.still = 1; scare = .8; }]], go: (u, dt, t) => petrify(X.aris, .16 + .84 * ease((t - .6) / 3.5), dt) },
   cris({ d: 3, v: [[.4, 'pc25']], on() { petrify(X.aris, 1, 0); rep.bad.a.gestTo = .5; } }),
   { d: 3.6, cam: [[-2.5, 1.2, -1, 0, 1.4, .9], [-2.8, 1.4, -1.6, .3, 1.5, .7]], fov: 42, on() { rep.bad.a.gestTo = 0; S.crumble(1.2); S.wind(.7); }, go: (u, dt, t) => crumbleAway(X.aris, ease(t / 3.4) * .999, dt, inWall('aris').add(V(0, 1, 0))), end() { crumbleAway(X.aris, 1, 0, V()); } },
-  { d: 3.8, cam: [[5.4, 3.1, -2.6, 10.8, 2.2, -6.2], [8.6, 2.45, -4.6, 10.8, 2.2, -6.2]], fov: 42, on() { toWall(X.aris); S.stone(1.2); dimTo = .6; }, at: [[2.5, () => { S.crack(); S.beat(); shake = .25; }]], go: (u, dt, t) => wallTake(X.aris, ease(t / 2.6), dt) },
+  { d: 3.8, cam: [[7, 3, -3.6, 10.8, 2.3, -6.2], [8.6, 2.45, -4.6, 10.8, 2.2, -6.2]], fov: 42, on() { toWall(X.aris); S.stone(1.2); dimTo = .6; }, at: [[2.5, () => { S.crack(); S.beat(); shake = .25; }]], go: (u, dt, t) => wallTake(X.aris, ease(t / 2.6), dt) },
   // Белый волк: алтарь лечит
   { d: 9.1, cam: [[-2.2, 1.35, 3.3, .8, 1.2, 3.4], [-1.9, 1.45, 1.9, .3, 1.3, 2.1]], fov: 40, on3: 'wol2', name: 'Белый волк', v: [[.2, 'm09'], [3.1, 'n11']], on() { calm(); mus('mhall', .17, 4); bed('hall', .45); X.wol2.leanTo = .3; X.wol2.nodTo = .15; enter('wol2', .42, 1.2, 4); crowdBed(.12); } },
   cris({ d: 3.7, v: [[.25, 'pc28']], on() { rep.bad.a.headTo = -.15; } }),
