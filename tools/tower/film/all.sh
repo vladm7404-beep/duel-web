@@ -1,0 +1,1 @@
+cd /tmp/tw; seq 0 360 11446 | xargs -P4 -I{} sh -c 'n=$(printf %05d {}); e=$(( {}+360 )); [ $e -gt 11446 ] && e=11446; [ -f v/$n.ok ] || { timeout 900 python3 film.py {} $e $n 1 450x800 && touch v/$n.ok; }' > film.log 2>&1

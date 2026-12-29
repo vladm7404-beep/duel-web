@@ -7,6 +7,11 @@ pip install -q playwright==1.63.0 numpy scipy pillow opencv-python-headless matp
 git -C "$DC" fetch -q origin handoff
 T=$(mktemp -d); git -C "$DC" archive FETCH_HEAD handoff | tar x -C "$T"
 mkdir -p /root/work /home/claude
+# новее передачи: пролог от 29.12 (сцены, звуки, голоса, аристократ и волк), кладём первыми
+mkdir -p /home/claude/bashnya/{snd,voice/pr} /root/work/{np,snd}
+cp --update=none "$WEB"/tools/tower/{altar,fx,hands}.js "$WEB"/tower/{aris,wol2}* /home/claude/bashnya/
+cp --update=none "$WEB"/tower/snd/* /home/claude/bashnya/snd/; cp --update=none "$WEB"/tower/voice/pr/* /home/claude/bashnya/voice/pr/
+cp --update=none "$WEB"/tools/tower/np/* /root/work/np/; cp --update=none "$WEB"/tools/tower/snd/* /root/work/snd/
 cp -r --update=none "$T/handoff/root/work/." /root/work/
 cp -r --update=none "$T/handoff/home/claude/." /home/claude/
 [ -e /home/claude/duel-web ] || ln -s "$WEB" /home/claude/duel-web
