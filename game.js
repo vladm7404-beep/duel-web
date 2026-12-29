@@ -338,7 +338,7 @@ function drawBar() {
     p.textContent = tr(match.enemyReady ? 'Соперник готов и ждёт вас.' : r ? 'Ждём, пока соперник нажмёт «Готов».' : note || 'Соперник выбирает оружие.'); p.className = '';
     $('bar').replaceChildren(p, btn(r ? 'Ждём' : 'Готов', () => { match.ready(performance.now()); drawBar(); }, 'main', { disabled: r }), btn('Выйти', () => leave('')));
   } else {
-    $('bar').replaceChildren(...(note ? [p] : []), btn('Создать бой', () => begin(host), 'main'), btn('Аркада', () => { wakeAudio(); arcadeMenu(mazeApi); }, 'main'), btn('Тренировка', () => begin(train), 'third'), btn('Призраки', () => { const ask = askMotion(); loadGhosts(); begin(survive, false, ask); }, 'third'), btn('По коду', () => begin(() => askCode()), 'third'), btn('Команды', () => { wakeAudio(); teamMenu(mazeApi); }, 'third'));
+    $('bar').replaceChildren(...(note ? [p] : []), btn('Создать бой', () => begin(host), 'main'), btn('Аркада', () => { wakeAudio(); arcadeMenu(mazeApi); }, 'main arcade'), btn('Тренировка', () => begin(train), 'third'), btn('Призраки', () => { const ask = askMotion(); loadGhosts(); begin(survive, false, ask); }, 'third'), btn('По коду', () => begin(() => askCode()), 'third'), btn('Команды', () => { wakeAudio(); teamMenu(mazeApi); }, 'third'));
   }
 }
 /** Камеру и модель готовим заранее, чтобы запрос не всплыл посреди боя. */
