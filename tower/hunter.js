@@ -24,7 +24,7 @@ export function makeHunter(g) {
     leave(f, won) { if (f.gone) return; came = 2; f.gone = .9; f.inv = 1; f.ring?.forEach(m => m.visible = false); mark = 0; smokeAt(f, 26); S.dread(); if (won) msg('Валькрис ушёл в тень. Он вернётся', 3000); },
     tick(dt, p) { if (mark > 0) { mark -= dt; sign.visible = !p.dead && (mark > 1 || Math.sin(mark * 24) > 0); sign.position.set(p.x, p.y + 2.55, p.z); sign.scale.setScalar(.75 + Math.sin(mark * 7) * .06); } else sign.visible = false; },
     /** Ход Валькриса. true: этот кадр он решил сам, обычный враг не нужен. */
-    step(f, dt, d, ang, near) { const p = g.hero(); f.cool -= dt; const turn = q => { let a = ang - f.f; a = Math.atan2(Math.sin(a), Math.cos(a)); f.f += Math.max(-q * dt, Math.min(q * dt, a)); };
+    step(f, dt, d, ang, near) { const p = g.hero(); f.cool -= dt; f.sneak = f.s === 'fade' || f.s === 'walk' && f.last !== 1 && d > 3.2 && d < 9; f.creep = f.sneak ? .6 : 1; const turn = q => { let a = ang - f.f; a = Math.atan2(Math.sin(a), Math.cos(a)); f.f += Math.max(-q * dt, Math.min(q * dt, a)); };
       if (f.gone) { f.gone -= dt; show(f, 0, dt, 5); if (f.gone <= 0) { f.on = false; f.rig.g.visible = false; g.free(f); } pose(f, dt); return true; }
       if (p.dead) { this.leave(f); return true; }
       if (f.s === 'fade') { f.inv = 1; show(f, 0, dt, 8); const a = Math.atan2(f.x - p.x, f.z - p.z) + dt * 1.4 * f.side, r = Math.max(3.4, d - dt * 2), x = p.x + Math.sin(a) * r, z = p.z + Math.cos(a) * r, y = H0(x, z); if (y !== null && Math.abs(y - p.y) < 1) { f.x = x; f.z = z; f.y = y; } if (R() < dt * 9) dust(V(f.x, f.y + .1, f.z), 1, .2, .35, .05); // выдаёт только тёмный дымок у ног
