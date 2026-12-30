@@ -17,7 +17,7 @@ def patch(f,rs):
     open(B+f,'w').write(s)
 msg=("$('msg').textContent = t;","$('msg').textContent = tr(t);")
 lab=("`Графика: ${QN[Q]}, ${Math.round(avg)} к/с`","trf('Графика: {0}, {1} к/с', tr(QN[Q]), Math.round(avg))")
-patch('play.js',[("import { LEVELS } from './levels.js';","import { LEVELS } from './levels.js';\nimport { tr, trf } from './words.js';"),msg,lab,
+patch('play.js',[msg,lab,
  ("$('go').textContent = HALL ? 'Загружаю Гравена…' : 'Загружаю этаж…';","$('go').textContent = tr('Загружаю этаж…');"),
  ("$('go').textContent = 'Загружаю врагов…';","$('go').textContent = tr('Загружаю этаж…');"),
  ("$('go').textContent = 'Начать этаж';","$('go').textContent = tr('Начать этаж');",2),
