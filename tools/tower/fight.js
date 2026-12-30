@@ -10,7 +10,7 @@ export const ARM = {
   lulu: { n: 40, cd: .07, re: 1.25, dmg: 9.6, sp: .024, crit: [.25, 1.96], c: '#a8fff0', snd: 'smg' },
   vados: { n: 26, cd: .2, re: 1.5, dmg: 24, sp: .01, crit: [.2, 2.2], c: '#a8e4ff', snd: 'pistol', pair: 1 },
   kon: { n: 8, cd: .75, re: 1.8, dmg: 12, sp: .15, pel: 9, crit: [.3, 1.8], c: '#ffd08a', snd: 'shotgun' },
-  ella: { back: 1, two: 1, cd: .42, dmg: 30, ret: 15, v: 24, far: 8, r: .55, crit: [.12, 3], c: '#ff1428', near: 1.75, cut: 34, cutT: .34 },
+  ella: { back: 1, two: 1, cd: .42, dmg: 30, ret: 15, v: 24, far: 5.5, r: .55, crit: [.12, 3], c: '#ff1428', near: 1.75, cut: 34, cutT: .34 },
   torg: { back: 1, cd: .4, dmg: 82, ret: 48, v: 21, far: 7, r: .9, crit: [.15, 2.6], c: '#8fd4ff', near: 2.1, cut: 50, last: 104 } };
 for (const w of Object.values(ARM)) { if (w.n) w.n = Math.round(w.n * K.mag); if (w.far) w.far *= K.far; w.crit = [w.crit[0] + K.crit, w.crit[1]]; }
 export function makeFight(who, E) { const W = ARM[who], { H, scene, S, noise, tone, ribbon, sparks, fire, smoke, flash } = E, fly = [], btn = document.getElementById('F'), tag = document.createElement('b'); tag.id = 'ammo'; tag.hidden = !W.n; document.getElementById('hud').append(tag);
