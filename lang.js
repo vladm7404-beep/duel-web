@@ -743,6 +743,11 @@ const ROWS = [
   ['Ульта копится быстрее на 30%', 'Ultimate charges 30% faster', 'Ульта накопичується на 30% швидше', 'L’ultime se charge 30 % plus vite', '终极技能充能加快 30%', 'La definitiva se carga un 30% más rápido', 'A suprema carrega 30% mais rápido'],
   ['Отголосок', 'Aftersound', 'Відгомін', 'Résonance', '余韵', 'Resonancia', 'Ressonância'],
   ['После ульты остаётся треть заряда', 'A third of the charge remains after the ultimate', 'Після ульти лишається третина заряду', 'Un tiers de la charge reste après l’ultime', '施放终极技能后保留三分之一充能', 'Tras la definitiva queda un tercio de la carga', 'Depois da suprema resta um terço da carga'],
+  ['Расположение кнопок', 'Button layout', 'Розташування кнопок', 'Disposition des boutons', '按键布局', 'Disposición de botones', 'Posição dos botões'],
+  ['Тяните кнопки пальцем. Стоя и лёжа запоминаются отдельно.', 'Drag the buttons with your finger. Portrait and landscape are saved separately.', 'Тягніть кнопки пальцем. Стоячи й лежачи запам’ятовуються окремо.', 'Faites glisser les boutons. Portrait et paysage sont enregistrés séparément.', '用手指拖动按键。竖屏和横屏分别保存。', 'Arrastra los botones con el dedo. Vertical y horizontal se guardan por separado.', 'Arraste os botões com o dedo. Vertical e horizontal são salvos separadamente.'],
+  ['Меньше', 'Smaller', 'Менше', 'Plus petit', '缩小', 'Más pequeño', 'Menor'],
+  ['Больше', 'Bigger', 'Більше', 'Plus grand', '放大', 'Más grande', 'Maior'],
+  ['Готово', 'Done', 'Готово', 'Terminé', '完成', 'Listo', 'Pronto'],
   ['Пройден за {0}', 'Cleared in {0}', 'Пройдено за {0}', 'Terminé en {0}', '用时 {0} 通关', 'Superado en {0}', 'Concluído em {0}'],
   ['100 этажей, открыты первые 10', '100 floors, the first 10 are open', '100 поверхів, перші 10 відкрито', '100 étages, les 10 premiers sont ouverts', '100 层，前 10 层已开放', '100 pisos, los 10 primeros abiertos', '100 andares, os 10 primeiros abertos'],
 ];
