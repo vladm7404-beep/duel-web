@@ -31,4 +31,7 @@ r=lambda a,b,s=1:list(range(a,b,s))
 take('sneak','Cautious_Crouch_Walk_Forward_inplace',r(0,34),1.6)
 take('slide','slide_light',r(4,11)+r(11,23,2)+r(23,45,2)) # разбег, скольжение, подъём
 take('skid','Run_Sharp_Turn_Right',r(12,34),0,1)
+# поворот влево: то же движение в зеркале (правая и левая стороны меняются местами)
+S=C0['skid'];q=np.array(S['q']).reshape(S['n'],len(ROT),4);sw={'R':'L','L':'R'};m=[ROT.index(k[:-1]+sw[k[-1]]) if k[-1] in 'RL' and k!='handR' else ROT.index('foreL' if k=='handR' else k) for k in ROT]
+C0['skidL']={**S,'q':(q[:,m]*[1,-1,-1,1]).round(3).reshape(S['n'],-1).tolist()}
 print(n,C0['shot']['y'][::6]);open(p,'w').write(s[:i]+json.dumps(C0,separators=(',',':'))+';\n')
