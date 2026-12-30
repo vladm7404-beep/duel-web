@@ -17,7 +17,7 @@ def patch(f,rs):
     open(B+f,'w').write(s)
 msg=("$('msg').textContent = t;","$('msg').textContent = tr(t);")
 lab=("`Графика: ${QN[Q]}, ${Math.round(avg)} к/с`","trf('Графика: {0}, {1} к/с', tr(QN[Q]), Math.round(avg))")
-patch('play.js',[msg,lab,
+patch('play.js',[msg,
  ("$('go').textContent = HALL ? 'Загружаю Гравена…' : 'Загружаю этаж…';","$('go').textContent = tr('Загружаю этаж…');"),
  ("$('go').textContent = 'Загружаю врагов…';","$('go').textContent = tr('Загружаю этаж…');"),
  ("$('go').textContent = 'Начать этаж';","$('go').textContent = tr('Начать этаж');",2),
@@ -35,7 +35,7 @@ patch('play.js',[msg,lab,
 s=open(B+'play.js').read()
 for a in re.findall(r"\$\('go2?'\)\.textContent = win \? [^;]{0,120};",s):print(a)
 print(re.findall(r".{60}BUFFS\b.{160}",s)[:3])
-patch('tron.js',[msg,lab,
+patch('tron.js',[msg,
  ("$('go').textContent = 'Загружаю Азраэля…'","$('go').textContent = tr('Загружаю этаж…')"),("$('go').textContent = 'Войти к трону'","$('go').textContent = tr('Войти к трону')"),
  ("win ? 'Азраэль склонил голову' : 'Вы пали'","tr(win ? 'Азраэль склонил голову' : 'Вы пали')"),
  ("`«Вы достойны идти выше». Время: ${mmss(runT)}. В среднем ${Math.round(avg)} кадров в секунду.`","tr('Вы достойны идти выше') + '. ' + trf('Время: {0}', mmss(runT))"),

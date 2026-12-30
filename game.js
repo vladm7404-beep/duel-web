@@ -324,10 +324,13 @@ function askLang(back = closeSheet) {
   sheet(el('h2', { textContent: 'Язык' }), el('div', { className: 'langs' }, ...LANGS.map(([k, name]) => { const b = el('button', { type: 'button', className: 'btn' + (k === lang() ? ' main' : ''), textContent: name, lang: k, onclick: () => { store.set('lang', k); setLang(k); applyLang(); back(); } }); b.setAttribute('aria-pressed', k === lang()); return b; })), row(btn('Назад', () => back())));
 }
 $('lang').onclick = () => askLang();
+/** Качество графики башни. Числа и что именно выключается лежат в tower/gfx.js. */
+const GRADES = [['Авто', 'Игра сама подберёт качество под ваш телефон.'], ['Низкая', 'Для слабых телефонов: без теней, меньше искр и врагов сразу.'], ['Средняя', 'Тени проще, картинка чуть мягче, телефон меньше греется.'], ['Высокая', 'Всё на полную: чёткая картинка, мягкие тени, все искры.']];
+function grades() { const v = store.get('gfx'), now = /^[0-2]$/.test(v) ? +v + 1 : 0, told = el('p', { className: 'hardly', textContent: GRADES[now][1] }), box = el('div', { className: 'seg hard' }, ...GRADES.map(([name], i) => { const b = el('button', { type: 'button', textContent: name, onclick: () => { store.set('gfx', i ? String(i - 1) : ''); store.set('gfxauto', ''); [...box.children].forEach((q, k) => q.setAttribute('aria-pressed', k === i)); told.textContent = tr(GRADES[i][1]); play('mag_in', .6); } }); b.setAttribute('aria-pressed', i === now); return b; })); return [box, told]; }
 function settings() {
   const flip = (k, was, yes, no, fn) => { const b = btn(was ? yes : no, () => { store.set(k, was ? '1' : '0'); fn(!was); settings(); }, was ? 'main' : ''); b.setAttribute('aria-pressed', was); return b; };
   sheet(el('h2', { textContent: 'Настройки' }), el('div', { className: 'langs' }, flip('mute', !mute, 'Звук включён', 'Звук выключен', v => { mute = !v; play('clap', .6); }), flip('nomusic', tune.on, 'Музыка включена', 'Музыка выключена', v => { tune.on = v; music(); }),
-    ...(canFeel() ? [flip('still', store.get('still') !== '1', 'Вибрация включена', 'Вибрация выключена', v => { setFeel(v); feel('heavy'); })] : []), btn('Язык', () => askLang(settings))), row(btn('Назад', closeSheet)));
+    ...(canFeel() ? [flip('still', store.get('still') !== '1', 'Вибрация включена', 'Вибрация выключена', v => { setFeel(v); feel('heavy'); })] : []), btn('Язык', () => askLang(settings))), el('h3', { className: 'who', textContent: 'Графика' }), ...grades(), row(btn('Назад', closeSheet)));
 }
 $('gear').onclick = settings;
 function choose(fn) { if (match?.meReady) return; fn(); drawMenu(); }

@@ -1,0 +1,23 @@
+// Качество графики: авто, низкая, средняя, высокая. Выбор лежит в duel.gfx и общий для всей игры.
+import * as T from './three.module.min.js';
+import { get, put, choice, level } from './grade.js';
+export { choice, level };
+export const NAMES = ['низкая', 'средняя', 'высокая'], GRADE = window.hold && !/gfx/.test(location.hash) ? 2 : level(), PHONE = matchMedia('(pointer:coarse)').matches;
+/** Сколько врагов сразу: слабому телефону меньше. */
+export const CROWD = [9, 11, PHONE ? 12 : 14][GRADE];
+// На низкой и средней берём уменьшенные картинки, а крупные ужимаем: слабому телефону не хватает памяти
+if (GRADE < 2) { const load = T.TextureLoader.prototype.load, max = GRADE ? 1024 : 512; T.TextureLoader.prototype.load = function (url, ok, prog, bad) { const m = /^\.\/([^/]+)\.jpg$/.exec(url); let out; const fit = t => { const i = t.image, w = i?.width, h = i?.height; if (w > max || h > max) { const k = max / Math.max(w, h), c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); t.image = c; t.needsUpdate = true; } ok?.(t); }; out = m ? load.call(this, `./s/${m[1]}.jpg`, fit, prog, () => load.call(this, url, t => { if (t !== out) { out.image = t.image; out.needsUpdate = true; } fit(out); }, prog, bad)) : load.call(this, url, fit, prog, bad); return out; }; }
+/** Доля частиц: искры, дым и огонь. */
+export const SPARK = [.35, .65, 1];
+/** Управляет качеством этажа. g: gl, scene, sun и moon (прожекторы с тенью), side (мелкие огни, без которых можно), lamps, size() пересчитать экран, who() кому рисовать пятно тени. */
+export function makeGfx(g) { let q = 2, res = +get('sessionStorage', 'duel.pr') || 3, n = -90, sum = 0; const keep = new Map(), blob = [], pt = new T.PlaneGeometry(1.5, 1.5); let bm = null;
+  const plain = on => g.scene.traverse(o => { for (const m of o.material ? Array.isArray(o.material) ? o.material : [o.material] : []) { if (!m.isMeshStandardMaterial) continue; if (on) { if (!keep.has(m)) { keep.set(m, [m.normalMap, m.bumpMap, m.roughnessMap, m.metalnessMap]); m.normalMap = m.bumpMap = m.roughnessMap = m.metalnessMap = null; m.needsUpdate = true; } } else if (keep.has(m)) { [m.normalMap, m.bumpMap, m.roughnessMap, m.metalnessMap] = keep.get(m); keep.delete(m); m.needsUpdate = true; } } });
+  const F = { get q() { return q; }, get spark() { return SPARK[q]; }, get ratio() { return Math.min(devicePixelRatio, [1, 1.5, res][q]); }, get auto() { return choice() === null; },
+    set(v) { q = v; g.sun.castShadow = q > 0; g.moon.castShadow = q > 1; const s = q > 1 ? 2048 : 1024; for (const l of [g.sun, g.moon]) if (l.shadow.mapSize.x !== s) { l.shadow.mapSize.set(s, s); l.shadow.map?.dispose(); l.shadow.map = null; } g.gl.shadowMap.type = q > 1 ? T.PCFSoftShadowMap : T.PCFShadowMap; for (const l of g.side) if (q ? !l.parent : l.parent) q ? g.scene.add(l) : g.scene.remove(l); g.lamps.forEach((l, i) => { const on = i < [2, 3, 4][q]; if (on !== !!l.l.parent) on ? g.scene.add(l.l) : g.scene.remove(l.l); }); plain(q === 0); g.scene.traverse(o => { for (const m of o.material ? Array.isArray(o.material) ? o.material : [o.material] : []) if (m.lights !== false && !m.isShaderMaterial && !m.isMeshBasicMaterial) m.needsUpdate = true; }); g.size(); },
+    /** Кнопка в паузе: авто, низкая, средняя, высокая по кругу. */
+    next() { const c = choice(), v = c === null ? 0 : c === 2 ? null : c + 1; put('localStorage', 'duel.gfx', v === null ? null : String(v)); put('localStorage', 'duel.gfxauto', null); if (v === null) res = 3; F.set(level()); },
+    /** На авто следит за кадрами: сперва снижает чёткость, потом качество. Обратно сама не поднимает, чтобы не дёргать. */
+    pace(ms, on) { if (!on || ms > 250) { n = -60; sum = 0; return; } if (++n <= 0) return; sum += ms; if (n < 90) return; const a = sum / n; n = 0; sum = 0; if (q === 2 && res > 2 && a > 18.6) { res -= .5; put('sessionStorage', 'duel.pr', res); g.size(); n = -40; } else if (F.auto && q > 0 && a > (q === 2 ? 24 : 27)) { put('localStorage', 'duel.gfxauto', String(q - 1)); F.set(q - 1); n = -120; } },
+    /** Без теней под каждым лежит мягкое тёмное пятно, иначе все будто парят. */
+    feet(list) { if (q) { for (const m of blob) m.visible = false; return; } let i = 0; for (const [x, y, z, r] of list) { let m = blob[i]; if (!m) { bm ??= new T.MeshBasicMaterial({ map: g.puff, color: '#000', transparent: true, opacity: .6, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }); m = blob[i] = new T.Mesh(pt, bm); m.rotation.x = -Math.PI / 2; g.scene.add(m); } m.visible = true; m.position.set(x, y + .04, z); m.scale.setScalar(r); i++; } for (; i < blob.length; i++) blob[i].visible = false; } };
+  return F; }

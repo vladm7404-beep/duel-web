@@ -5,6 +5,7 @@ import { REST } from './clips.js';
 import { BONES } from './gest.js';
 import { CLIP } from './scn.js';
 import { WHO, tex, chosen } from './heroes.js';
+import { level } from './grade.js';
 import { CLASSES, FATE } from './cls.js';
 import { HAND } from './hands.js';
 import { makeHands } from './grip.js';
@@ -43,7 +44,7 @@ const speck = (g, w, h, n, a) => { for (let i = 0; i < n; i++) { g.fillStyle = `
 const crack = (g, x, y, n, k) => { g.strokeStyle = k; g.lineWidth = R(1, 3); g.beginPath(); g.moveTo(x, y); let a = R(7); for (let i = 0; i < n; i++) { a += R(-.7, .7); g.lineTo(x += Math.cos(a) * R(8, 26), y += Math.sin(a) * R(8, 26)); } g.stroke(); };
 const TOP = .9, RAD = 15;
 // ---------- свет ----------
-const hemi = new T.HemisphereLight('#8f9ad0', '#2a2434', 1.25), beam = new T.SpotLight('#dfe6ff', 640, 40, .28, .7, 1.5), fill = new T.SpotLight('#c4ccec', 620, 50, .9, 1, 1.4), flash = new T.PointLight('#fff', 0, 24, 1.5); beam.position.set(.6, 19, 1.2); beam.target.position.set(0, 0, 0); fill.position.set(0, 11, 14); fill.target.position.set(0, 1.5, -5); beam.castShadow = true; beam.shadow.mapSize.set(2048, 2048); beam.shadow.bias = -.0005; beam.shadow.normalBias = .03; beam.shadow.camera.near = 4; beam.shadow.camera.far = 30; scene.add(hemi, beam, beam.target, fill, fill.target, flash);
+const hemi = new T.HemisphereLight('#8f9ad0', '#2a2434', 1.25), beam = new T.SpotLight('#dfe6ff', 640, 40, .28, .7, 1.5), fill = new T.SpotLight('#c4ccec', 620, 50, .9, 1, 1.4), flash = new T.PointLight('#fff', 0, 24, 1.5); beam.position.set(.6, 19, 1.2); beam.target.position.set(0, 0, 0); fill.position.set(0, 11, 14); fill.target.position.set(0, 1.5, -5); beam.castShadow = level() > 0; beam.shadow.mapSize.set(2048, 2048); beam.shadow.bias = -.0005; beam.shadow.normalBias = .03; beam.shadow.camera.near = 4; beam.shadow.camera.far = 30; scene.add(hemi, beam, beam.target, fill, fill.target, flash);
 scene.background.set('#05060b'); scene.fog = new T.Fog('#070810', 17, 54);
 const M4 = new T.Matrix4(); let PR, bright = 1, dimTo = 1, shake = 0;
 const ld = async (n, c, rx = 1, ry = 1) => { const t = await new T.TextureLoader().loadAsync('./tx/' + n + '.jpg'); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 12; if (c) t.colorSpace = T.SRGBColorSpace; return t; };
@@ -241,7 +242,7 @@ function step(dt) { if (setSlow > 0) { setSlow -= dt; if (setSlow <= 0) paceTo =
   hero.step(dt); if (B.free) { free(dt); wait(dt); tease(dt); } morv.step(dt); cris.step(dt); fires(dt); fall(dt); fire.step(dt); smoke.step(dt); barStep(dt); fx.step(dt); bright = damp(bright, dimTo, 2.5, dt); sealM.opacity = damp(sealM.opacity, sealTo * (.8 + .2 * Math.sin(time * 1.6)), 2, dt); shaftM.uniforms.t.value = time; flash.intensity *= Math.exp(-5 * dt); beam.intensity = damp(beam.intensity, bi > 3 && bi < 8 ? 110 : 640, 4, dt); fill.intensity = damp(fill.intensity, bi === 5 ? 90 : 620, 6, dt); shake *= Math.exp(-2.4 * dt); shoot(u); }
 function shoot(u) { if (!B?.cam) return; const [a, b] = B.cam, k = B.slow ? 1 - (1 - u) ** 2.4 : mix(u, ease(u), .6), s = shake * shake * .09 + shake * .012; camA.set(mix(a[0], b[0], k), mix(a[1], b[1], k), mix(a[2], b[2], k)); camB.set(mix(a[3], b[3], k), mix(a[4], b[4], k), mix(a[5], b[5], k)); const as = innerWidth / innerHeight, tall = as < 1 ? mix(1.62, 1.25, clamp((as - .45) / .55)) : 1; if (B.track) { const p = H[B.track].g.position; camB.x = mix(camB.x, p.x, .7); camB.z = mix(camB.z, p.z, .7); } cam.fov = Math.min(88, B.fov * (as < 1 && B.wide || 1) * tall); if (as < 1) camA.lerp(camB, -.06); cam.position.copy(camA).add(V(R(-s, s), R(-s, s), R(-s, s))); cam.lookAt(camB); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); DIR.copy(camA).sub(camB).normalize(); const f = $('c').height / (2 * Math.tan(cam.fov * PI / 360)); fire.m.material.uniforms.k.value = smoke.m.material.uniforms.k.value = f; }
 const draw = () => { if (B) fx.draw(); };
-function size() { const w = innerWidth, h = innerHeight; if (!w || !h) return; gl.setPixelRatio(Math.min(2, devicePixelRatio || 1)); gl.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); } addEventListener('resize', size); size();
+function size() { const w = innerWidth, h = innerHeight; if (!w || !h) return; gl.setPixelRatio(Math.min([1, 1.5, 2][level()], devicePixelRatio || 1)); gl.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); } addEventListener('resize', size); size();
 function finish() { if (done) return; done = true; on = false; $('out').classList.add('on'); setTimeout(() => parent.postMessage(crumble >= 0 || bi > 3 ? { cls: F0.k, gift: F0 === FAV } : { menu: 1 }, '*'), 600); }
 $('skip').onclick = () => { if (bi < 3) begin(3); else finish(); }; $('go').onclick = () => { wake(); $('over').hidden = true; document.body.classList.add('play'); on = true; begin(0); }; addEventListener('pointerdown', () => { if (on) wake(); });
 let last = 0, sumF = 0, nF = 0; function loop(t) { requestAnimationFrame(loop); const raw = (t - last) / 1000, dt = Math.min(.05, raw); last = t; if (!on || window.hold || document.hidden) return;
