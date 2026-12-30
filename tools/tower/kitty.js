@@ -6,7 +6,7 @@ const PI = Math.PI, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), wr
 export async function makeKitty(g) {
   const { scene, at, H0, sees, foes, hero, live, calm } = g, { map, normalMap: nm, make } = await loadBeast('kit');
   // чёрный кот не должен теряться на тёмном полу: лиловый свет по краю шерсти, глаза светятся
-  const mat = new T.MeshStandardMaterial({ map, normalMap: nm, roughness: .75, metalness: 0 }); mat.color.setScalar(1.15); mat.onBeforeCompile = q => { q.fragmentShader = q.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n{float r=pow(1.-abs(dot(normal,normalize(vViewPosition))),3.);vec3 a=diffuseColor.rgb;totalEmissiveRadiance+=vec3(.36,.38,.8)*r*.42+vec3(1.4,.85,.15)*smoothstep(.25,.6,a.r-a.b)*1.1;}'); };
+  const mat = new T.MeshStandardMaterial({ map, normalMap: nm, roughness: .75, metalness: 0 }); mat.color.setScalar(1.15); mat.onBeforeCompile = q => { q.fragmentShader = q.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n{float r=pow(max(1.-abs(dot(normal,normalize(vViewPosition))),0.),3.);vec3 a=diffuseColor.rgb;totalEmissiveRadiance+=vec3(.36,.38,.8)*r*.42+vec3(1.4,.85,.15)*smoothstep(.25,.6,a.r-a.b)*1.1;}'); };
   const B = make(mat), mesh = B.mesh, root = new T.Group(); root.scale.setScalar(SIZE); root.add(mesh); root.visible = false; scene.add(root);
   const R = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), c = { x: 0, z: 0, y: 0, f: 0, v: 0, mode: 'near', get clip() { return B.clip; }, goal: null, t: 0, still: 0, love: 0, lost: 0, was: 0, on: 0 }, trail = [];
   /** Можно ли сюда наступить. */
