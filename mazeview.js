@@ -68,7 +68,7 @@ export function cast(a = api, bare = false) {
 export function arcadeMenu(a) {
   api = a; const { el, btn } = api, all = LEVELS.length, done = Math.min(all, +api.store.get('maze') || 0);
   const card = (cls, name, about, foot, act) => el('button', { type: 'button', className: 'mode ' + cls, disabled: !act, onclick: act || (() => {}) }, el('strong', { textContent: name }), el('b', { textContent: about }), el('span', { textContent: foot }));
-  api.sheet(el('h2', { textContent: 'Аркада' }), el('div', { className: 'modes' }, card('tower', 'Башня предела', 'Место, где проверяются возможности каждого', '100 этажей, открыты первые 10', () => api.store.get('saga') ? towerMenu(api) : saga()), api.store.get('labs') ? card('maze', 'Лабиринт', '10 комнат, в каждой свой босс', trf('Пройдено {0} из {1}', done, all), () => mazeMenu(api)) : card('maze', 'Лабиринт', 'Временно недоступно', 'Ведутся технические работы')), el('div', { className: 'row' }, btn('Назад', () => api.leave('')))); preload(Math.min(all, done + 1));
+  api.sheet(el('h2', { textContent: 'Аркада' }), el('div', { className: 'modes' }, card('tower', 'Башня предела', 'Место, где проверяются возможности каждого', '100 этажей, открыты первые 15', () => api.store.get('saga') ? towerMenu(api) : saga()), api.store.get('labs') ? card('maze', 'Лабиринт', '10 комнат, в каждой свой босс', trf('Пройдено {0} из {1}', done, all), () => mazeMenu(api)) : card('maze', 'Лабиринт', 'Временно недоступно', 'Ведутся технические работы')), el('div', { className: 'row' }, btn('Назад', () => api.leave('')))); preload(Math.min(all, done + 1));
 }
 /** Башня предела. Этаж: номер, название, о чём; у пятого и десятого ещё метка и имя. */
 const TOWER = [
@@ -96,9 +96,16 @@ const SOON = [
   ['Этажи 81–90. Измерение хаоса', 'chaos', ['Врата искривлённого мира', 'Пустыня распадающихся миров', 'Лабиринт живого хаоса', 'Город потерянных измерений', 'Трон повелителя хаоса', 'Река обратного времени', 'Кладбище исчезнувших вселенных', 'Чертоги безумного творения', 'Сердце первозданного хаоса', 'Обитель вечного разрушения']],
   ['Этажи 91–100. Последнее восхождение', 'last', ['Врата конца времён', 'Лестница за гранью вечности', 'Зал забытых создателей', 'Океан бесконечной тьмы', 'Трон падшего мироздания', 'Коридор последнего выбора', 'Чертоги абсолютного ничто', 'Исток всех миров', 'Преддверие вечного творения', 'Трон Абсолютного Предела']],
 ], LORDS = { 15: 'Костяная королева', 20: 'Вердакс', 25: 'Нерейда', 30: 'Таргор', 35: 'Мальверис', 40: 'Нуллар' }, DRAWN = new Set([11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35]), PARTS = { 3: 'Вторая часть', 6: 'Финальная часть' };
+/** Открытые этажи выше десятого: о чём, а у босса ещё метка и имя. Названия берутся из SOON. */
+const LAST = 15, OPEN = {
+  11: ['Каменный зал с саркофагами. Здесь впервые встречаются недокаменевшие: медленные, крепкие, бьют больно.'],
+  12: ['Могилы, склепы и сухие деревья. Жрецы поднимают мёртвых прямо в бою.'],
+  13: ['Кольца над пропастью и мосты под арками из рёбер. Зелёные скелеты прыгают издалека.'],
+  14: ['Статуи скелетов, красные кристаллы и печать в центре. Стража ведёт за собой мёртвых.'],
+  15: ['Парит над полом, бьёт хвостом вокруг себя и поднимает из пола костяные шипы. На половине здоровья впадает в ярость.', 'Босс этажа', 'Костяная королева'] };
 // Сама башня живёт в папке tower: объёмный движок, свой экран поверх меню. Герой и язык уходят в адресе.
 const CLIMB = { kon: 'kon', lulu: 'lulu', vik: 'torg', zuza: 'zuza', vados: 'vados', sancho: 'ella' };
-const HALL = ['Порог забвения', 'Зал увядших корней', 'Тюрьма безмолвия', 'Библиотека пепла', 'Зал забытых', 'Пылающая расселина', 'Собор вечного льда', 'Багровое болото', 'Механизм вечности', 'Трон предела'];
+const HALL = ['Порог забвения', 'Зал увядших корней', 'Тюрьма безмолвия', 'Библиотека пепла', 'Зал забытых', 'Пылающая расселина', 'Собор вечного льда', 'Багровое болото', 'Механизм вечности', 'Трон предела', ...SOON[0][2].slice(0, LAST - 10)];
 /** Письмо от вложенного экрана. Safari на письмах из таймера ставит отправителем само окно, поэтому годится и оно, если адрес наш. */
 const sent = (e, frame) => e.source === frame.contentWindow || e.source === window && e.origin === location.origin;
 let tower = null; const climber = () => CLIMB[star()] ? star() : 'vik', times = () => { try { return JSON.parse(api.store.get('tower') || '{}'); } catch { return {}; } }, mmss = t => Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
@@ -121,9 +128,9 @@ function descend() { if (!tower) return; tower.src = 'about:blank'; tower.remove
 addEventListener('message', e => {
   if (!tower || !sent(e, tower)) return; const d = e.data || {};
   if (d.xp > 0) earn(api, climber(), +d.xp, times());
-  if (d.win >= 1 && d.win <= 10) { const t = times(); t[d.win] = Math.min(t[d.win] || 1e9, Math.round(d.time) || 0); api.store.set('tower', JSON.stringify(t)); const h = beaten(); h[d.win] = Math.max(h[d.win] ?? 0, level); api.store.set('tower.hard', JSON.stringify(h)); }
+  if (d.win >= 1 && d.win <= LAST) { const t = times(); t[d.win] = Math.min(t[d.win] || 1e9, Math.round(d.time) || 0); api.store.set('tower', JSON.stringify(t)); const h = beaten(); h[d.win] = Math.max(h[d.win] ?? 0, level); api.store.set('tower.hard', JSON.stringify(h)); }
   if (PATH[d.cls]) { const q = paths(); q[climber()] = d.cls + (d.gift ? '-gift' : ''); api.store.set('paths', JSON.stringify(q)); if (after) climb(after); else descend(); return; }
-  if (d.menu || d.go > 10) descend(); else if (d.go >= 1) climb(d.go | 0);
+  if (d.menu || d.go > LAST) descend(); else if (d.go >= 1) climb(d.go | 0);
 });
 // Герои башни: стихия, цвет шторки, характеристики (в сумме 40), способность и история.
 const STATS = ['Здоровье', 'Скорость', 'Урон', 'Ближний бой', 'Перезарядка', 'Патроны', 'Сила стихии'];
@@ -163,7 +170,7 @@ function stage(maze = false) {
 }
 const POSE_SND = new Set(['bolt', 'smash', 'swing', 'mag_in', 'shot_50', 'boom', 'hit', 'pump', 'shot_12', 'swap', 'chop', 'spin', 'shot_57', 'shot_556', 'shot_762']);
 function towerMenu(a) {
-  api = a; const { el, btn } = api, done = times(), best = beaten(), next = Math.min(10, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].find(n => !done[n]) || 10), img = n => el('img', { src: `art/t_${n}.webp`, alt: '', loading: 'lazy' });
+  api = a; const { el, btn } = api, done = times(), best = beaten(), next = Array.from({ length: LAST }, (_, i) => i + 1).find(n => !done[n]) || LAST, img = n => el('img', { src: `art/t_${n}.webp`, alt: '', loading: 'lazy' });
   const floor = ([n, name, about, tag]) => el('button', { type: 'button', className: tag ? 'floor boss' + (n % 10 ? '' : ' warden') : 'floor', onclick: () => climb(n) }, img(n), el('div', {}, el('i', { textContent: n }), ...(tag ? [el('em', { textContent: tag })] : []), el('strong', { textContent: tag ? HALL[n - 1] : name }), ...(tag ? [el('b', { className: 'lord', textContent: name })] : []), el('span', { textContent: about }), ...(done[n] ? [el('small', { textContent: trf('Пройден за {0}', mmss(done[n])) + (n in best ? ' · ' + tr(HARD[best[n]][0]) : '') })] : [])));
   const way = paths()[climber()]?.split('-')[0], hallCard = () => el('button', { type: 'button', className: 'floor boss calling', disabled: !done[5] && !way, onclick: () => calling() }, el('img', { src: 'art/t_zal.webp', alt: '', loading: 'lazy' }), el('div', {}, el('em', { textContent: way ? trf('Ваш класс: {0}', tr(PATH[way])) : done[5] ? 'Коснуться статуи' : 'Откроется после пятого этажа' }), el('strong', { textContent: 'Зал призвания' }), el('span', { textContent: 'Пять статуй и пять путей. Герой касается одной и получает класс.' })));
   new Image().src = 'tower/art/s_gate.webp';
@@ -171,7 +178,7 @@ function towerMenu(a) {
   const told = el('p', { className: 'hardly', textContent: HARD[hard()][1] }), hards = el('div', { className: 'seg hard' }, ...HARD.map(([name], i) => { const b = el('button', { type: 'button', className: i === 3 ? 'limit' : '', textContent: name, onclick: () => { api.store.set('hard', String(i)); [...hards.children].forEach((q, k) => q.setAttribute('aria-pressed', k === i)); told.textContent = tr(HARD[i][1]); api.play('mag_in', .6); } }); b.setAttribute('aria-pressed', i === hard()); return b; }));
   api.sheet(el('h2', { textContent: 'Башня предела' }), el('p', { textContent: 'Место, где проверяются возможности каждого' }), btn('Как всё началось', saga, 'tale3'), ...team3(false), growBar, el('h3', { className: 'who', textContent: 'Сложность' }), hards, told,
     el('p', { className: 'part', textContent: 'Первая часть' }), ...TOWER.map(([zone, about, list]) => el('section', { className: 'zone' }, el('h3', { textContent: zone }), ...(about ? [el('p', { textContent: about })] : []), ...list.flatMap(f => f[0] === 5 ? [floor(f), hallCard()] : [floor(f)]))),
-    ...SOON.flatMap(([zone, look, names], z) => [...(PARTS[z] ? [el('p', { className: 'part', textContent: PARTS[z] })] : []), el('details', { className: 'zone soon ' + look, open: !z }, el('summary', {}, el('h3', { textContent: zone })), ...names.map((name, i) => { const n = 11 + z * 10 + i, lord = LORDS[n]; return el('div', { className: 'later' + (DRAWN.has(n) ? ' drawn' : '') + (lord ? n % 10 ? ' boss' : ' warden' : '') }, el('div', { className: 'plate' }, ...(DRAWN.has(n) ? [img(n)] : []), el('b', { textContent: n }), el('small', { textContent: 'Скоро' })), el('div', {}, el('strong', { textContent: name }), ...(lord ? [el('em', { textContent: trf(n % 10 ? 'Босс: {0}' : 'Хранитель: {0}', tr(lord)) })] : []))); }))]),
+    ...SOON.flatMap(([zone, look, names], z) => [...(PARTS[z] ? [el('p', { className: 'part', textContent: PARTS[z] })] : []), el('details', { className: 'zone soon ' + look, open: !z }, el('summary', {}, el('h3', { textContent: zone })), ...names.map((name, i) => { const n = 11 + z * 10 + i, lord = LORDS[n]; if (OPEN[n]) return floor([n, OPEN[n][2] || name, OPEN[n][0], OPEN[n][1]]); return el('div', { className: 'later' + (DRAWN.has(n) ? ' drawn' : '') + (lord ? n % 10 ? ' boss' : ' warden' : '') }, el('div', { className: 'plate' }, ...(DRAWN.has(n) ? [img(n)] : []), el('b', { textContent: n }), el('small', { textContent: 'Скоро' })), el('div', {}, el('strong', { textContent: name }), ...(lord ? [el('em', { textContent: trf(n % 10 ? 'Босс: {0}' : 'Хранитель: {0}', tr(lord)) })] : []))); }))]),
     el('div', { className: 'row stick pair' }, btn(trf('Играть этаж {0}', next), () => climb(next), 'main'), btn('Назад', () => arcadeMenu(api))));
 }
 function mazeMenu(a) {
