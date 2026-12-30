@@ -1,5 +1,6 @@
 from pack import *
 HZ=-9
+LIM=None;SMO=None
 EX=None
 FOOT=None
 LE=None # другая левая рука: (локоть, выбор плеча, выбор предплечья)
@@ -29,13 +30,13 @@ def human(d,name,note,A,E,H,hips,knee,head,hx,armsel,foresel,feet,legr,glow,sk,t
         ds=np.minimum(seg(P,m(hips,g),m(knee,g)),seg(P,m(knee,g),m(feet,g)));q=sd&(ds<legr)&(y<-.12)&(L==0)|sd&(y<sk)&(L==0);solid|=q;L[q&(y>=knee[1])]=ix['leg'+S];L[q&(y<knee[1])]=ix['shin'+S]
     if FOOT:
         for S in'RL':L[(L==ix['shin'+S])&(y<FOOT[1]+.03)]=ix['foot'+S]
-    L=s.islands(L,n,100 if BIG else 25,12);print({k:int((L==i).sum()) for k,i in ix.items()})
+    L=s.islands(L,n,LIM or (100 if BIG else 25),12);print({k:int((L==i).sum()) for k,i in ix.items()})
     ok={('arm'+S,'fore'+S) for S in'RL'}|{('arm'+S,'chest') for S in'RL'};up={'armR','armL','foreR','foreL'};bad=np.zeros((n,n),bool)
     for a in range(n):
         for c in range(n):bad[a,c]=a!=c and (nm[a] in up or nm[c] in up) and (nm[a],nm[c]) not in ok and (nm[c],nm[a]) not in ok
     s.cut(L,bad);W=np.eye(n)[L];c=(L==0)&(y<-.05);k=np.clip((-.05-y)/.5,0,1)*.8;t=np.clip(x/.3+.5,0,1);W[c]=0;W[c,0]=(1-k)[c];W[c,ix['legR']]=(k*(1-t))[c];W[c,ix['legL']]=(k*t)[c]
     if tail:
         q=tail[0](x,y,z)&~np.isin(L,[ix[k] for k in('foreR','foreL','armR','armL')]);t=np.clip((tail[1][1]-y)/(tail[1][1]-tail[2][1]),0,1)*.999;W[q]=0;W[q,t0]=1-(t[q]>.8);W[q,t0+1]=t[q]>.8
-    W=s.smooth(W,24 if BIG else 6);s.save(name,B,W,note,glow)
+    W=s.smooth(W,SMO or (24 if BIG else 6));s.save(name,B,W,note,glow)
     if BIG:gutter(s,name)
     c=np.asarray(Image.open(s.d+'/c_full.png').resize((1024,1024) if BIG else (512,512),Image.BOX)).astype(float);g=glow(c[...,0],c[...,1],c[...,2])[...,None];print('свет',g.mean());Image.fromarray(np.where(g,c,c*.3).astype('u1')).save(f'/home/claude/bashnya/{name}_e.jpg',quality=85)

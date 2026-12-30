@@ -11,6 +11,7 @@ HD['star']=[.52,-.08,.14];WR['star']=.23;KN['star']=.31
 HD['nae2']=[.336,-.137,.09];WR['nae2']=.245;KN['nae2']=.32
 HD.update({'orkk':[.49,-.2,.12],'gnom':[.64,-.2,.12],'elfw':[.53,-.09,.09],'cat2':[.51,-.1,.18]});WR.update({'orkk':.24,'gnom':.22,'elfw':.225,'cat2':.225});KN.update({'orkk':.325,'gnom':.345,'elfw':.305,'cat2':.3})
 HD['valk']=[.553,-.07,.115];WR['valk']=.23;KN['valk']=.295
+HD.update({'goba':[.6,-.08,.1],'gobs':[.6,-.27,.1],'gobw':[.64,-.24,.1],'gobt':[.64,-.2,.08],'hobs':[.53,-.1,.08],'hobc':[.56,-.17,.06]});WR.update({'goba':.27,'gobs':.23,'gobw':.25,'gobt':.265,'hobs':.262,'hobc':.28});KN.update({'goba':.345,'gobs':.33,'gobw':.345,'gobt':.35,'hobs':.345,'hobc':.36})
 import sys
 if sys.argv[1:]:HD={k:HD[k] for k in sys.argv[1:]}
 info={}
