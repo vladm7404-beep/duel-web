@@ -112,8 +112,9 @@ with sync_playwright() as pw:
     for p in (A, T): p.evaluate(f"localStorage.setItem('duel.teamtag','{tag}')"); p.bring_to_front(); p.get_by_role('button', name='Команды').click(); p.get_by_role('button', name='2 на 2').click(); p.get_by_role('button', name='Найти бой').click(); p.wait_for_timeout(2500)
     shot(A, '62-team-search'); wait(A, '!!duel.team', 40, 'бой собрался'); wait(T, '!!duel.team', 10, 'бой у второго'); ta, tt = A.evaluate('duel.team'), T.evaluate('duel.team'); print('команды', [(q['net'], q['me'], q['team'], q['people']) for q in (ta, tt)]); assert ta['people'] == tt['people'] == 2 and {ta['net'], tt['net']} == {'host', 'guest'} and ta['team'] != tt['team']
     g, h = (A, T) if ta['net'] == 'guest' else (T, A); n = g.evaluate('duel.team.me'); x0 = g.evaluate('duel.team.x'); T.bring_to_front(); key = 'a' if x0 > 12 else 'd'
-    for _ in range(15):  # потеря фокуса отпускает кнопки, а на медленном сервере она приходит с опозданием: жмём заново
-        g.keyboard.down(key); g.wait_for_timeout(1500); g.keyboard.up(key)
+    for _ in range(30):  # потеря фокуса отпускает кнопки, а на медленном сервере она приходит с опозданием: жмём заново, и по ходу шага тоже
+        for _ in range(3): g.keyboard.up(key); g.keyboard.down(key); g.wait_for_timeout(500)
+        g.keyboard.up(key)
         if h.evaluate(f"!!duel.team.seen[{n}]&&Math.abs(duel.team.seen[{n}][0]-{x0})>.8"): break
     else: raise SystemExit(f"хозяин не видит гостя: x0={x0} {h.evaluate('duel.team')} / {g.evaluate('[duel.team,document.hasFocus(),document.hidden]')} {errs[-5:]}")
     shot(g, '63-team-guest'); h.evaluate(f"duel.battle.hurt(duel.battle.units[{n}],9999,duel.battle.units[(({n})+1)%2])"); wait(g, 'duel.team.deaths||duel.team.dead||duel.team.score[0]+duel.team.score[1]>0', 10, 'счёт у гостя')
