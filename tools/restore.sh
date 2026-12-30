@@ -9,7 +9,7 @@ T=$(mktemp -d); git -C "$DC" archive FETCH_HEAD handoff | tar x -C "$T"
 mkdir -p /root/work /home/claude
 # новее передачи: пролог от 29.12 (сцены, звуки, голоса, аристократ и волк), кладём первыми
 mkdir -p /home/claude/bashnya/{snd,voice/pr} /root/work/{np,snd}
-cp --update=none "$WEB"/tools/tower/{altar,fx,hands,dome,city,gate}.js "$WEB"/tower/{aris,wol2,altr,bcol,barc,bowl,trk,rui1,rui2,rui3,rui4,wcar,rubl,garc,gdor,gtow,dtre}* /home/claude/bashnya/
+cp --update=none "$WEB"/tools/tower/{altar,fx,hands,dome,city,gate}.js "$WEB"/tower/{aris,wol2,altr,bcol,barc,bowl,trk,rui1,rui2,rui3,rui4,wcar,scar,rubl,garc,gdor,gtow,dtre}* /home/claude/bashnya/
 mkdir -p /home/claude/bashnya/tx /root/work/hall; cp --update=none "$WEB"/tower/tx/{h[wf]*,asf}.jpg /home/claude/bashnya/tx/; cp --update=none "$WEB"/tools/tower/hall/*.py /root/work/hall/; cp -r --update=none "$WEB"/tools/tower/hall/src /root/work/hall/
 cp --update=none "$WEB"/tower/snd/* /home/claude/bashnya/snd/; cp --update=none "$WEB"/tower/voice/pr/* /home/claude/bashnya/voice/pr/
 cp --update=none "$WEB"/tools/tower/np/* /root/work/np/; cp --update=none "$WEB"/tools/tower/snd/* /root/work/snd/
