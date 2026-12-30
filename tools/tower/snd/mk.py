@@ -75,6 +75,8 @@ def wind():
 def breeze():
     # спокойный ветер в траве, по кругу без шва
     t=14;x=T(t);m=(.55+.3*np.sin(2*np.pi*x/7)+.15*np.sin(2*np.pi*x/3.5+1))[:,None];y=nz(t,160,800)*(.5+m*.6)+nz(t,2200,7500)*m**2*.32;k=2*sr;w=np.linspace(0,1,k)[:,None];o=y[:-k].copy();o[:k]=o[:k]*np.sqrt(w)+y[-k:]*np.sqrt(1-w);return o
+def whip():# «фух»: резкий поворот головы
+    b=Z(.5);n=int(.3*sr);x=np.arange(n)/n;u=np.exp(-((x-.42)/.17)**2)[:,None];w=np.clip((x-.2)/.5,0,1)[:,None];lo=nz(.3,220,900)[:n];hi=nz(.3,900,3800)[:n];lo/=abs(lo).max();hi/=abs(hi).max();put(b,(lo*(1-w)+hi*w*.7)*u,0,1.);put(b,(lo*w)*u,.03,.6);return verb(b,.6,.12,3500)
 def fairy():b=Z(3.5);put(b,smp('shimmer-long-sparkle'),0,.7)
 def fairy():
     b=Z(4)
@@ -148,6 +150,6 @@ def mend():
     return song([(38,45,50,57),(41,48,53,57),(43,50,55,58),(33,45,52,57),(38,50,57),(34,46,53,58),(36,48,52,55),(38,45,54,57)],5,e)
 L={'war':.5,'truck':.5,'hall':.35,'mwar':.6,'mhall':.6,'malt':.6,'mend':.6,'steps':.6,'step':.6,'creep':.7}
 if __name__=='__main__':
-    al='war truck boom rift gate thun quake rocks creep crumb crack ice shat fire suck wind breeze fairy heal beat dread step steps birds hall mwar mhall malt mend'.split()
+    al='war truck boom rift gate thun quake rocks whip creep crumb crack ice shat fire suck wind breeze fairy heal beat dread step steps birds hall mwar mhall malt mend'.split()
     for n in sys.argv[1:] or al:
         y=globals()[n]();y=np.tanh(y/np.percentile(abs(y),99.8)*1.1);y=y/abs(y).max()*.9*(L.get(n,1) if n in('war','truck','hall') else 1);P.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(sr),'-ac','2','-i','-','-c:a','libmp3lame','-b:a','112k' if n[0]=='m' else '96k',OUT+n+'.mp3'],input=y.astype('f4').tobytes(),check=True);print(n,round(len(y)/sr,1),'с, громкость',round(20*np.log10(np.sqrt((y**2).mean())),1),flush=True)
