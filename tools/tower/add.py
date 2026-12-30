@@ -1,12 +1,13 @@
 # python3 add.py <начало имени файла>: новые движения в запас moves.npz + раскадровка /tmp/new.jpg
+# у другой модели оси костей свои: переводим в оси запаса
 import sys;sys.path.insert(0,'/root/work/anim')
 from clips import *
 import cv2
 P='/home/claude/duel-web/tools/tower/moves.npz'
-z=dict(np.load(P));K=[str(k) for k in z['bones']];c,B=load(glob.glob(f'/mnt/user-data/uploads/{sys.argv[1]}*')[0]);n0=len(z);new=[]
+z=dict(np.load(P));K=[str(k) for k in z['bones']];c,B=load(sys.argv[1] if '/' in sys.argv[1] else glob.glob(f'/mnt/user-data/uploads/{sys.argv[1]}*')[0]);Bo=z['bind'];fix={k:rot(B[k][None])[0].inv()*rot(Bo[i][None])[0] for i,k in enumerate(K)};n0=len(z);new=[]
 for m,C in c.items():
     if m in z: print('уже было',m);continue
-    new.append(m);z[m]=np.stack([np.concatenate([C['W'][k][:,:3,3],rot(C['W'][k]).as_quat()],1) for k in K],1).astype('f2')
+    new.append(m);z[m]=np.stack([np.concatenate([C['W'][k][:,:3,3],(rot(C['W'][k])*fix[k]).as_quat()],1) for k in K],1).astype('f2')
     h=z[m][:,K.index('Hips'),:3];print('НОВОЕ',m,'%.1fс'%C['T'][-1],'ход',np.round(h[-1]-h[0],2),'таз',h[:,1].min().round(2),h[:,1].max().round(2))
 np.savez_compressed(P,**z);print(n0-2,'->',len(z)-2)
 L=[('Hips','Spine','Spine1','Spine2','Neck','Head')]+[(s+'Shoulder',s+'Arm',s+'ForeArm',s+'Hand') for s in('Left','Right')]+[(s+'UpLeg',s+'Leg',s+'Foot',s+'ToeBase') for s in('Left','Right')]
