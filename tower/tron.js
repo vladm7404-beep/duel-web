@@ -1,5 +1,6 @@
 // Этаж 10 башни: Трон предела и Азраэль, первый хранитель. Зал собран в коде, Азраэль и меч сделаны в Meshy.
 import * as T from './three.module.min.js';
+import { thin, thrift } from './lod.js';
 import { makeGfx, NAMES, GRADE, SPARK } from './gfx.js';
 import { DIFF } from './diff.js';
 import { textures, geometry, skinned, plain } from './skin.js';
@@ -196,7 +197,7 @@ async function azrael() { const q = rigOf(skinned(geometry(AZ), AZ.BONES, await 
 $('go').disabled = true; $('go').textContent = tr('Загружаю этаж…');
 const shadeMat = new T.MeshStandardMaterial({ color: '#1a0c38', emissive: '#4a18a8', emissiveIntensity: .55, transparent: true, opacity: .72, roughness: .5, side: T.DoubleSide }), shGeo = geometry(SH), shades = [0, 1, 2].map(() => { const q = rigOf(skinned(shGeo, SH.BONES, shadeMat)); q.g.scale.setScalar(.8); q.g.visible = false; const w = q.g; return { g: w, b: { rotation: q.tor.rotation }, legs: q.legs, R: q.R.a, L: q.L.a, by: q.by }; });
 const violet = (x, y, z, s = 1, up = 1.4) => fire.add({ x, y, z, vx: R(-1, 1) * s, vy: R(-.2, up), vz: R(-1, 1) * s, s: R(.12, .4), life: R(.4, 1), r: R(.6, 1), gr: .3, b: 1.8 });
-const H = hero(); await dress(H, { mesh, G, M, bake }); const B = await azrael(); $('go').disabled = false; $('go').textContent = tr('Войти к трону');
+const H = hero(); await dress(H, { mesh, G, M, bake, lod: thin }); const B = await azrael(); $('go').disabled = false; $('go').textContent = tr('Войти к трону');
 const tele = mesh(new T.CircleGeometry(1, 48), new T.MeshBasicMaterial({ color: '#ff2410', transparent: true, opacity: .25, depthWrite: false }), scene, 0, .035, 0, 1, -PI / 2, 0, 0, false), teleR = mesh(new T.RingGeometry(.95, 1, 64), new T.MeshBasicMaterial({ color: '#a45cff', transparent: true, opacity: .9, depthWrite: false }), scene, 0, .04, 0, 1, -PI / 2, 0, 0, false); tele.visible = teleR.visible = false;
 const lane = (() => { const g = new T.PlaneGeometry(1.9, 11); g.rotateX(-PI / 2); g.translate(0, 0, 5.5); const m = new T.Mesh(g, new T.MeshBasicMaterial({ color: '#ff2a12', transparent: true, opacity: .3, depthWrite: false })); m.visible = false; scene.add(m); return m; })();
 
@@ -381,7 +382,7 @@ const keys = {}, kb = () => { const x = (keys.KeyD || keys.ArrowRight ? 1 : 0) -
 $('c').onpointerdown = e => { if (e.pointerType === 'mouse') inp.fire = true; }; addEventListener('pointerup', e => { if (e.pointerType === 'mouse') inp.fire = false; });
 document.addEventListener('touchmove', e => e.preventDefault(), { passive: false }); document.addEventListener('gesturestart', e => e.preventDefault()); addEventListener('resize', size); document.addEventListener('visibilitychange', () => { inp.fire = false; last = 0; });
 
-let last = 0, frames = 0, sum = 0, avg = 60, lab = 0; reset(2); gfx.set(GRADE); for (const f of foes) f.rig.g.visible = true; gl.compile(scene, cam); for (const f of foes) f.rig.g.visible = false; requestAnimationFrame(() => document.body.classList.add('ready'));
-function loop(t) { requestAnimationFrame(loop); if (window.hold) return; const dt = last ? Math.min(.05, (t - last) / 1000) : .016; if (last) gfx.pace(t - last, on); if (last && t - last < 400) { frames++; sum += t - last; avg = 1000 * frames / sum; } last = t; step(dt); if (on) { panel.draw(dt); gfx.feet([[st.p.x, st.p.y || 0, st.p.z, 1], ...foes.filter(f => f.on && f.s !== 'rise').map(f => [f.x, f.y || 0, f.z, f.D?.elite ? 2.2 : 1])]); } gl.render(scene, cam); if ((lab += dt) > .5) { lab = 0; label(); } }
+const THR = thrift({ scene, cam, moon, skip: new Set(B.g ? [B.g] : []) }); for (const f of foes) if (f.D?.elite || f.D?.boss) f.rig.g.userData.pad = 10; let last = 0, frames = 0, sum = 0, avg = 60, lab = 0; reset(2); gfx.set(GRADE); for (const f of foes) f.rig.g.visible = true; gl.compile(scene, cam); for (const f of foes) f.rig.g.visible = false; requestAnimationFrame(() => document.body.classList.add('ready'));
+function loop(t) { requestAnimationFrame(loop); if (window.hold) return; const dt = last ? Math.min(.05, (t - last) / 1000) : .016; if (last) gfx.pace(t - last, on); if (last && t - last < 400) { frames++; sum += t - last; avg = 1000 * frames / sum; } last = t; step(dt); if (on) { panel.draw(dt); gfx.feet([[st.p.x, st.p.y || 0, st.p.z, 1], ...foes.filter(f => f.on && f.s !== 'rise').map(f => [f.x, f.y || 0, f.z, f.D?.elite ? 2.2 : 1])]); } THR.before(); gl.render(scene, cam); THR.after(); if ((lab += dt) > .5) { lab = 0; label(); } }
 requestAnimationFrame(loop);
-window.probe = { skills, panel, fight, vec: V, cam, step, draw: () => gl.render(scene, cam), size, gfx, get st() { return st; }, waves, zones, flask: flasks[0], inp, zap, hurtBoss, reset, begin, foes, free, hurtFoe, cp: () => cp, info: () => gl.info.render };
+window.probe = { skills, panel, fight, vec: V, cam, step, draw: () => { THR.before(); gl.render(scene, cam); THR.after(); }, size, gfx, get st() { return st; }, waves, zones, flask: flasks[0], inp, zap, hurtBoss, reset, begin, foes, free, hurtFoe, cp: () => cp, info: () => gl.info.render };
