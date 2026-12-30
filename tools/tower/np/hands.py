@@ -6,6 +6,9 @@ from scipy.sparse.csgraph import connected_components
 HD={'elfm':[.53,-.1,.06],'dwar':[.6,-.29,.1],'cris':[.555,-.07,.06],'velo':[.516,-.12,.05],'morv':[.496,-.05,.05]}
 WR={'elfm':.225,'dwar':.215,'cris':.225,'velo':.23,'morv':.2};KN={'elfm':.305,'dwar':.34,'cris':.3,'velo':.31,'morv':.275}
 HD.update({'aris':[.325,-.17,.04],'wol2':{'R':[.57,-.1,.16],'L':[.385,-.2,.09]}});WR.update({'aris':.235,'wol2':.215});KN.update({'aris':.315,'wol2':.3})
+HD.update({'voin':[.42,-.13,.1],'naem':[.39,-.15,.13],'cele':[.46,-.11,.05],'luch':[.466,-.145,.13]});WR.update({'voin':.25,'naem':.25,'cele':.245,'luch':.25});KN.update({'voin':.33,'naem':.33,'cele':.315,'luch':.33})
+HD['star']=[.52,-.08,.14];WR['star']=.23;KN['star']=.31
+HD['nae2']=[.336,-.137,.09];WR['nae2']=.245;KN['nae2']=.32
 import sys
 if sys.argv[1:]:HD={k:HD[k] for k in sys.argv[1:]}
 info={}
