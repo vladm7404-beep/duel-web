@@ -12,6 +12,7 @@ HD['nae2']=[.336,-.137,.09];WR['nae2']=.245;KN['nae2']=.32
 HD.update({'orkk':[.49,-.2,.12],'gnom':[.64,-.2,.12],'elfw':[.53,-.09,.09],'cat2':[.51,-.1,.18]});WR.update({'orkk':.24,'gnom':.22,'elfw':.225,'cat2':.225});KN.update({'orkk':.325,'gnom':.345,'elfw':.305,'cat2':.3})
 HD['valk']=[.553,-.07,.115];WR['valk']=.23;KN['valk']=.295
 HD.update({'goba':[.6,-.08,.1],'gobs':[.6,-.27,.1],'gobw':[.64,-.24,.1],'gobt':[.64,-.2,.08],'hobs':[.53,-.1,.08],'hobc':[.56,-.17,.06]});WR.update({'goba':.27,'gobs':.23,'gobw':.25,'gobt':.265,'hobs':.262,'hobc':.28});KN.update({'goba':.345,'gobs':.33,'gobw':.345,'gobt':.35,'hobs':.345,'hobc':.36})
+HD['mamo']=[.545,-.02,.195];WR['mamo']=.235;KN['mamo']=.315
 import sys
 if sys.argv[1:]:HD={k:HD[k] for k in sys.argv[1:]}
 info={}
@@ -22,6 +23,7 @@ for n in HD:
     for S,sd in(('R',-1),('L',1)):
         fi=nm.index('fore'+S);F=np.array(m['B'][fi][2]);d=np.array(HD[n][S] if isinstance(HD[n],dict) else HD[n])*[sd,1,1]-F;d/=np.linalg.norm(d);fw=((m['j']==fi)*m['w'].astype(int)).sum(1)/255
         a=np.cross(d,[0,0,1.]);a/=np.linalg.norm(a);b=np.cross(d,a);nn=-a if (-a)@[-sd,0,0]>0 else a;b=b if b[2]>0 else -b # nn ладонью к бедру, b к большому пальцу
+        if n=='mamo':nn=np.array([0,0,1.])-d*d[2];nn/=np.linalg.norm(nn);b=np.cross(d,nn);b=b if b[1]>0 else -b # ладони раскрыты к зрителю
         s=(PW-F)@d;arm=np.zeros(nw,bool);arm[w]=fw>.5;hand=arm&(s>WR[n]-.05)
         kn=KN[n];end=s[hand].max()
         # большой палец: отдельная ветка выше развилки

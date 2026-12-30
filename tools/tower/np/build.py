@@ -31,6 +31,7 @@ C.update({'goba':dict(ti=0.49,s=.46,e=.2,h=(.6,-.08,.1),n=.6,hx=.27,hz=-.115,r=.
 'gobt':dict(ti=0.49,s=.4,e=.13,h=(.64,-.2,.08),n=.525,hx=.4,r=.13,hip=(.13,-.2,-.05),k=(.21,-.5,-.03),f=(.25,-.82,-.09),lr=.15,sk=-.3,t='Гоблин-воришка'),
 'hobs':dict(ti=0.4,s=.5,e=.23,h=(.53,-.1,.08),n=.62,hx=.17,r=.16,hip=(.12,-.15,-.02),k=(.2,-.45,.02),f=(.22,-.82,-.06),lr=.15,sk=-.38,t='Хобгоблин-солдат'),
 'hobc':dict(ti=0.425,s=.47,e=.16,h=(.56,-.17,.06),n=.5,hx=.21,hz=-.11,r=.18,hip=(.13,-.15,-.02),k=(.23,-.45,.03),f=(.24,-.82,-.04),lr=.17,sk=-.45,t='Хобгоблин-вождь')})
+C['mamo']=dict(s=.5,e=.26,h=(.55,.01,.19),n=.66,hx=.17,r=.13,hip=(.1,-.05,-.02),k=(.15,-.42,.02),f=(.18,-.82,-.03),lr=.14,sk=-.93,zc=lambda y:-.085+(.3-y).clip(0,.2)*.5,t='Незнакомец в дорогом плаще (Мамоа)')
 def rig(n,out,big,tri):
     d='/root/work/np/'+out;os.makedirs(d,exist_ok=True)
     if out!=n:
@@ -43,6 +44,8 @@ def rig(n,out,big,tri):
     ti=c.get('ti',9);low=lambda a,y:(y<arm)&((a>gk*y+gb)&(pe(a,y)<R*1.15)|(a>ti)&(y<c['e']-.12)&(pe(a,y)<R*2))&(pr(a,y)>0)
     A=lambda a,y,z:low(a,y)|(y>=arm-.02)&(pr(a,y)>.012)&(pe(a,y)<R)&(a>S[0]*.86)
     F=lambda a,y,z:low(a,y)&(pr(a,y)>SL)
+    if c.get('zc'):# плащ за рукой: по глубине рука отделена от ткани
+        zc=c['zc'];A0,F0=A,F;A=lambda a,y,z:A0(a,y,z)&(z>zc(y));F=lambda a,y,z:F0(a,y,z)&(z>zc(y))
     tail=None
     if c.get('tail'):
         zt=c['tail'];tail=(lambda x,y,z:((z<zt)&(y<.0)&(y>-.55)&(np.abs(x)<.32)|(x>.27)&(y<-.12)&(y>-.55)),(.03,-.02,zt-.03),(.24,-.33,-.17))
