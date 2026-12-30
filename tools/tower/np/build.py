@@ -53,4 +53,5 @@ if __name__=='__main__':
     for a in sys.argv[1:]:
         n,k=a.split(':')
         if k=='h':rig(n,n,True,26000)
+        elif k=='f':rig(n,n+'_f',False,1700)# совсем лёгкий, для дальних рядов толпы
         else:rig(n,n+'_l',False,{'cele':14000,'voin':14000,'naem':14000,'nae2':14000,'star':14000,'elfw':8000}.get(n,4800))
