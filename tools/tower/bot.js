@@ -13,7 +13,7 @@ const N=60*60*minutes;let i=0;for(;i<N;i++){const s=B.st,P=s.p,Q=B.chunks[s.ci],
   if(path.length){let c=path[0];if(Math.hypot(c.x-P.x,c.z-P.z)<.45){path.shift();c=path[0]}if(c){const d=Math.hypot(c.x-P.x,c.z-P.z)||1;mx=(c.x-P.x)/d;mz=(c.z-P.z)/d}}
   if(near&&nd<3.6&&!Q.lanes){const a=Math.atan2(P.x-near.x,P.z-near.z)+(i%600<300?.9:-.9);for(const k of[0,.7,-.7,1.5,-1.5,2.4]){const x=Math.sin(a+k),z=Math.cos(a+k),h=B.H0(P.x+x*1.2,P.z+z*1.2),cc=B.at(P.x+x*1.2,P.z+z*1.2);if(h!==null&&h-P.y<.7&&cc&&cc.c!=='~'){mx=x;mz=z;break}}}
   if(dodge&&!(Q.lanes&&dodge[1])){const l=Math.hypot(...dodge)||1;mx=dodge[0]/l;mz=dodge[1]/l}}
- B.inp.mx=mx;B.inp.mz=mz;B.inp.fire=true;if(i%30===0&&(nd<6||s.elite||s.phase==='boss'))B.zap();B.step(1/60);
+ B.inp.mx=mx;B.inp.mz=mz;B.inp.fire=true;if(i%20===0&&(nd<6||s.elite||s.phase==='boss')){if(B.skills){const n=B.skills.KIT.length;for(let k=n;k--;)if((k<n-1||al.length>4||s.elite||s.phase==='boss')&&B.skills.use(k)){window.US=(window.US||0)+1;break}}else B.zap()}B.step(1/60);
  if(s.p.hp<hp)dm[nm]=(dm[nm]||0)+hp-s.p.hp;hp=s.p.hp;if(isNaN(s.p.x)||isNaN(s.p.y))return 'NaN '+nm;
  if(!document.getElementById('over').hidden){const T=document.getElementById('t1').textContent;if(T.includes('пройден')){log.push(T+' '+(i/60|0)+'с');break}de[nm]=(de[nm]||0)+1;const c=B.cp();B.begin(c);hp=100;pt=0}
  if((de[nm]||0)>5)B.st.p.hp=hp=100;
