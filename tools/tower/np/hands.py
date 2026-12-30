@@ -10,6 +10,7 @@ HD.update({'voin':[.42,-.13,.1],'naem':[.39,-.15,.13],'cele':[.46,-.11,.05],'luc
 HD['star']=[.52,-.08,.14];WR['star']=.23;KN['star']=.31
 HD['nae2']=[.336,-.137,.09];WR['nae2']=.245;KN['nae2']=.32
 HD.update({'orkk':[.49,-.2,.12],'gnom':[.64,-.2,.12],'elfw':[.53,-.09,.09],'cat2':[.51,-.1,.18]});WR.update({'orkk':.24,'gnom':.22,'elfw':.225,'cat2':.225});KN.update({'orkk':.325,'gnom':.345,'elfw':.305,'cat2':.3})
+HD['valk']=[.553,-.07,.115];WR['valk']=.23;KN['valk']=.295
 import sys
 if sys.argv[1:]:HD={k:HD[k] for k in sys.argv[1:]}
 info={}

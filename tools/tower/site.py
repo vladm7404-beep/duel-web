@@ -23,6 +23,7 @@ patch('play.js',[("import { LEVELS } from './levels.js';","import { LEVELS } fro
  ("$('go').textContent = 'Начать этаж';","$('go').textContent = tr('Начать этаж');",2),
  ("$('bossname').textContent = LV.eliteName;","$('bossname').textContent = tr(LV.eliteName);"),
  ("$('bossname').textContent = 'Гравен, палач забытых'","$('bossname').textContent = tr('Гравен, палач забытых')"),
+ ("$('bossname').textContent = 'Валькрис, палач администрации'","$('bossname').textContent = tr('Валькрис, палач администрации')"),
  ("`Ключ ${n} из ${all}`","trf('Ключ {0} из {1}', n, all)"),
  ("win ? `Этаж ${FL} пройден` : 'Вы пали'","win ? trf('Этаж {0} пройден', FL) : tr('Вы пали')"),
  ("`${HALL ? 'Гравен повержен. ' : ''}Время: ${mmss(runT)}. В среднем ${Math.round(avg)} кадров в секунду.`","trf('Время: {0}', mmss(runT))"),
