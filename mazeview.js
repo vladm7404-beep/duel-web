@@ -128,7 +128,7 @@ const HARD = [['Лёгкая', 'Врагов много, но они слабы�
 const hard = () => { const v = api.store.get('hard'); return /^[0-3]$/.test(v) ? +v : 1; }, beaten = () => { try { return JSON.parse(api.store.get('tower.hard') || '{}'); } catch { return {}; } }; let level = 1;
 function climb(n) {
   const way = paths()[climber()]; if (n >= 6 && !way) { calling(n); return; } level = hard(); const hero = CLIMB[climber()] + (way ? '-' + way : '') + '-d' + level;
-  const old = tower; tower = api.el('iframe', { className: 'tower3d', title: trf('Этаж {0}', n), allow: 'autoplay', name: JSON.stringify({ title: trf('Этаж {0}. {1}', n, tr(HALL[n - 1])), wait: tr('Загружаю этаж…'), hard: trf('Сложность: {0}', tr(HARD[level][0])), grow: pass(api, runner = climber()) }), src: n === 10 ? 'tower/tron.html#' + hero : `tower/play.html#f${n}-${hero}` });
+  const old = tower; tower = api.el('iframe', { className: 'tower3d', title: trf('Этаж {0}', n), allow: 'autoplay', name: JSON.stringify({ title: trf('Этаж {0}. {1}', n, tr(HALL[n - 1])), wait: tr('Загружаю этаж…'), hard: trf('Сложность: {0}', tr(HARD[level][0])), grow: pass(api, runner = climber()) }), src: `tower/play.html#f${n}-${hero}` });
   tower.onload = () => { try { tower?.contentWindow.focus(); } catch { /* окно уже закрыто */ } };
   if (old) { old.src = 'about:blank'; old.remove(); } document.body.append(tower); api.$('menu').inert = true; api.awake(true);
 }

@@ -2,7 +2,8 @@
 import * as T from './three.module.min.js';
 import { thin, thrift } from './lod.js';
 import { makeGfx, NAMES, GRADE, SPARK } from './gfx.js';
-import { DIFF } from './diff.js';
+import { DIFF, LEVEL } from './diff.js';
+import { makeSave } from './save.js';
 import { textures, geometry, skinned, plain } from './skin.js';
 import * as AZ from './azrael.js';
 import * as SH from './shade.js';
@@ -366,7 +367,7 @@ function step(raw) { const dt = raw * slow; time += dt; skills.flow = 2.3; if (o
 const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 const tell = o => { try { parent !== window && parent.postMessage(o, '*'); } catch {} };
 let up = false; const friendly = () => { $('t1').textContent = tr('Путь свободен'); $('t2').textContent = tr('Азраэль пропустил Торгрима без боя. Одиннадцатый этаж открыт.'); $('go').textContent = tr('Следующий этаж'); };
-function finish(win) { on = false; const xp = Math.round((exp + (win ? XP.win(10) : 0)) * DIFF.xp); exp = 0; if (win) tell({ win: 10, time: Math.round(runT), xp }); else tell({ xp }); setTimeout(() => { if (xp) $('t2').append(' ' + trf('Опыт +{0}.', xp)); }); $('hud').hidden = true; $('over').hidden = false; $('t1').textContent = tr(win ? 'Азраэль склонил голову' : 'Вы пали'); $('t2').textContent = win ? tr('Вы достойны идти выше') + '. ' + trf('Время: {0}', mmss(runT)) : tr('Из кругов уходите сразу, от дорожки отбегайте вбок.'); $('go').textContent = tr(win ? 'Следующий этаж' : 'Ещё раз'); up = win; if (win && FRIEND) friendly(); reset(cp); st.b.f = PI / 4; }
+function finish(win) { on = false; if (win) makeSave([10, chosen(), LEVEL].join('-')).clear(); const xp = Math.round((exp + (win ? XP.win(10) : 0)) * DIFF.xp); exp = 0; if (win) tell({ win: 10, time: Math.round(runT), xp }); else tell({ xp }); setTimeout(() => { if (xp) $('t2').append(' ' + trf('Опыт +{0}.', xp)); }); $('hud').hidden = true; $('over').hidden = false; $('t1').textContent = tr(win ? 'Азраэль склонил голову' : 'Вы пали'); $('t2').textContent = win ? tr('Вы достойны идти выше') + '. ' + trf('Время: {0}', mmss(runT)) : tr('Из кругов уходите сразу, от дорожки отбегайте вбок.'); $('go').textContent = tr(win ? 'Следующий этаж' : 'Ещё раз'); up = win; if (win && FRIEND) friendly(); reset(cp); st.b.f = PI / 4; }
 function begin(from) { if (!muted) try { ac ??= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch {} reset(from); look.set(st.p.x, 1, st.p.z - 1); on = true; frames = 0; sum = 0; $('over').hidden = true; $('hud').hidden = false; msg(trf('Этаж {0}', 10)); }
 const resume = () => { window.hold = 0; last = 0; $('over').hidden = true; $('hud').hidden = false; }; let paused = 0; $('menu').onclick = () => { paused = 1; window.hold = 1; inp.fire = false; $('hud').hidden = true; $('over').hidden = false; $('t1').textContent = tr('Пауза'); $('t2').textContent = tr('Из кругов уходите сразу, от дорожки отбегайте вбок.'); $('go').textContent = tr('Продолжить'); }; $('go').onclick = () => { if (paused) { paused = 0; resume(); } else if (up) { up = false; tell({ go: 11 }); } else begin(2); }; $('go3').onclick = () => tell({ menu: 1 });
 
