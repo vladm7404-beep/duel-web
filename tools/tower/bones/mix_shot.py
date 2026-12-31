@@ -27,6 +27,7 @@ with sync_playwright() as pw:
         for c in arr.split(','):
             add(ty+' '+c,p.evaluate("""([ty,c])=>{const B=probe;arena(1);const P=B.st.p,o=[],f=B.spawn(ty,P.x+4,P.z);if(!f)return [];for(let i=0;i<120;i++){P.hp=100;P.inv=9;f.hp=f.max;f.x=P.x+4;f.z=P.z;B.step(1/60)}
               if(c==='hit'){for(let i=0;i<40;i++){if(i%6===0){f.hp=f.max=9999;B.hurtFoe(f,20,1,0)}B.step(1/60);if(i%7===3)o.push(shoot(f.x,f.y,f.z,5,f.f+.8,1.6))}return o}
+              if('walk'==c){f.x=P.x+9;f.s='walk';f.t=9;for(let i=0;i<64;i++){P.inv=9;f.t=9;B.step(1/60);if(i%8===3)o.push(shoot(f.x,f.y,f.z,5,f.f+1.2,1.4))}return o}
               if(c==='stun'){f.froze=2;for(let i=0;i<72;i++){P.inv=9;B.step(1/60);if(i%9===3)o.push(shoot(f.x,f.y,f.z,5,f.f+.8,1.6))}return o}
               if(c.startsWith('d')){const m=Math.random;const k=['dSpin','dSit','dGut','dArch','dKnee','dFace','dCurl'].indexOf(c);Math.random=()=>(k+.5)/7;B.hurtFoe(f,1e6,1,0);Math.random=m;const n=Math.ceil((f.down?.n/f.down?.k)*2)+10;for(let i=0;i<n;i++){B.step(1/60);if(i%Math.ceil(n/6)===2)o.push(shoot(f.x,f.y,f.z,5.2*(f.down?.s||1),Math.PI*.1,1.8))}return o}
               const MV=c;f.s='walk';B.act(f,MV,2);for(let i=0;i<(c==='roar'?130:70)&&f.s==='act';i++){P.hp=100;P.inv=9;B.step(1/60);if(i%(c==='roar'?16:c==='hopB'?5:9)===3)o.push(shoot(f.x,f.y,f.z,5.4*(f.move?.s||1),f.f+.8,1.6))}return o}""",[ty,c]))
