@@ -25,11 +25,11 @@ export function gobModels({ mods, scene, body, mesh, G, M, bake, PI, puff, K, wa
   return out; }
 export const gobHow = { gob: () => ({}), gobthief: () => ({}), gobarch: () => ({ bow: 1 }), gobsham: () => ({ heavy: 1 }), hob: () => ({}), hobchief: () => ({ heavy: 1 }) };
 export const gobTypes = X => { const mk = (k, alt) => () => X[k] ? X[k]() : alt(); return alt => ({
-  gob: { ai: 'melee', gob: 'shield', hp: 66, r: .38, v: 3.8, dmg: 9, h: 1.75, reach: 1.3, trick: ['slice'], col: '#c8e060', mk: mk('gob', alt) },
+  gob: { ai: 'melee', gob: 'shield', hp: 66, r: .38, v: 3.8, dmg: 9, h: 1.75, reach: 1.3, trick: ['slice', 'cutA'], col: '#c8e060', mk: mk('gob', alt) },
   gobthief: { ai: 'melee', gob: 'thief', hp: 44, r: .34, v: 5.1, dmg: 8, h: 1.6, reach: 1.15, col: '#c8e060', mk: mk('gobthief', alt) },
   gobarch: { ai: 'shoot', gob: 'archer', hp: 48, r: .36, dmg: 9, h: 1.75, shot: 'arrow', col: '#ff6a4a', mk: mk('gobarch', alt) },
   gobsham: { ai: 'mage', gob: 'shaman', hp: 105, r: .42, v: 2.4, dmg: 11, n: 1, h: 1.95, col: '#6dff5a', mk: mk('gobsham', alt) },
-  hob: { ai: 'melee', gob: 'hob', hp: 150, r: .46, v: 3.2, dmg: 13, h: 2.25, reach: 1.7, trick: ['combo', 'slice', 'kick'], col: '#ff7a5a', mk: mk('hob', alt) },
+  hob: { ai: 'melee', gob: 'hob', hp: 150, r: .46, v: 3.2, dmg: 13, h: 2.25, reach: 1.7, trick: ['combo', 'slice', 'kickB', 'cutB', 'swingA'], col: '#ff7a5a', mk: mk('hob', alt) },
   hobchief: { ai: 'smash', gob: 'chief', hp: 540, r: .72, v: 2.7, dmg: 21, rr: 1.8, off: 1.8, h: 2.95, col: '#ff5a3a', mk: mk('hobchief', alt) } }); };
 /** Повадки в бою. g: вещи из боя. */
 export function makeGobs(g) { const { V, sparks, dust, ribbon, num, S, H0, sees, foes, hero, msg, bars } = g; let said = 0; const GREEN = [.35, 1, .3], wrap = a => Math.atan2(Math.sin(a), Math.cos(a));

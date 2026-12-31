@@ -1,6 +1,7 @@
 // Снятые движения для человекоподобных врагов: шаг, бег, стойка, удар сверху и рубящий удар
 import * as T from './three.module.min.js';
 import { ROT, REST, CLIPS } from './clips.js';
+import './mix.js';
 const NEXT = { legR: 'shinR', legL: 'shinL', armR: 'foreR', armL: 'foreL' }, PAR = { chest: 'hips', head: 'chest', legR: 'hips', legL: 'hips', shinR: 'legR', shinL: 'legL', armR: 'chest', armL: 'chest', foreR: 'armR', foreL: 'armL' }, KEYS = ['hips', ...Object.keys(PAR), 'handR'], LEGS = new Set(['hips', 'legR', 'legL', 'shinR', 'shinL']), ARMS = ['chest', 'head', 'armR', 'armL', 'foreR', 'foreL'];
 const q0 = new T.Quaternion(), q1 = new T.Quaternion(), e = new T.Euler(), at = { y: 0 };
 /** Кадр движения в точке t (в кадрах); wrap: по кругу. */
@@ -16,7 +17,7 @@ export function mocap(by, BONES, o) { const at0 = k => new T.Vector3(...BONES.fi
   const tool = o.legs || o.bow ? null : by.foreR.children.find(c => c.isGroup), grip = tool?.quaternion.clone(); // оружие поворачивает кисть
   const bowG = o.bow ? by.foreL.children.find(c => c.isGroup) : null, up90 = new T.Quaternion().setFromAxisAngle(new T.Vector3(1, 0, 0), -1.6);
   const Q = Object.fromEntries(KEYS.map(k => [k, new T.Quaternion()])), P = Object.fromEntries(KEYS.map(k => [k, new T.Quaternion()])), y0 = by.hips.position.y; const PF = Object.fromEntries(KEYS.map(k => [k, new T.Quaternion()])), lean = !o.heavy && !o.legs && Math.random() < .4; let ph = Math.random(), first = true, y = 0, was = '', dur = 1;
-  let sk = -1; const nock = bowG?.userData.str ? stringed(by, bowG, bowG.userData.str) : null;
+  let sk = -1, re = null, rest = 0; const nock = bowG?.userData.str ? stringed(by, bowG, bowG.userData.str) : null;
   // Копьё: обе руки на древке, остриё смотрит на героя; замах назад, резкий выпад вперёд
   const SP = { q: new T.Quaternion(), z: 0, y: 0, a: 0, tw: 0 }, V3 = (x, y, z) => new T.Vector3(x, y, z), ch0 = o.spear && at0('chest'), palm = o.spear && tool.position.clone(), AR = o.spear && ['R', 'L'].map(S => ({ S, s: at0('arm' + S).sub(ch0), e: at0('fore' + S).sub(at0('arm' + S)), h: S === 'R' ? palm : V3(-palm.x, palm.y, palm.z) }));
   function spear(s, u, dt, v) { let z = 0, y = -.02, a = .06, tw = -.35, k = 10; if (s === 'wind' || s === 'coil') { const w = Math.min(1, u * 1.5); z = -.26 * w; tw = -.35 - .55 * w; a = .02; k = 16; } else if (s === 'hit' || s === 'leap') { z = .42; tw = .5; a = -.04; y = .06; k = 38; } else if (s === 'rest') { const w = Math.min(1, u * 1.6); z = .42 * (1 - w); tw = .5 - .85 * w; k = 12; }
@@ -24,7 +25,7 @@ export function mocap(by, BONES, o) { const at0 = k => new T.Vector3(...BONES.fi
     const dir = V3(.12, -SP.a, 1).normalize(); SP.q.setFromUnitVectors(V3(0, 0, 1), dir); const g = V3(-.24, .1 + SP.y, .1 + SP.z); for (const r of AR) { const to = g.clone().addScaledVector(dir, r.S === 'R' ? 0 : .46).add(V3(0, r.S === 'R' ? 0 : -.02, 0)), S = r.s.clone().applyQuaternion(Q.chest), n = to.sub(S), L1 = r.e.length(), L2 = r.h.length(), D = Math.min(n.length(), (L1 + L2) * .995); n.normalize(); const c = (L1 * L1 - L2 * L2 + D * D) / (2 * D), h = Math.sqrt(Math.max(0, L1 * L1 - c * c)), pl = V3(r.S === 'R' ? -.7 : .7, -1, -.4); pl.addScaledVector(n, -pl.dot(n)).normalize(); const el = n.clone().multiplyScalar(c).addScaledVector(pl, h), lo = n.multiplyScalar(D).sub(el); Q['arm' + r.S].setFromUnitVectors(r.e.clone().normalize(), el.normalize()); Q['fore' + r.S].setFromUnitVectors(r.h.clone().normalize(), lo.normalize()); } }
   return (f, dt, v) => { v = v || 0; const s = f.s, C = CLIPS, back = v < 0 ? -1 : 1, sp = Math.abs(v) / o.scale; if (s !== was) { was = s; dur = Math.max(.05, f.t || 0); } const u = Math.max(0, Math.min(1, 1 - (f.t || 0) / dur)); let sharp = 14;
     const move = f.sneak ? C.sneak : f.lame ? C.limp : sp > 2.1 ? lean ? C.sprint : C.run : C.walk; if (v) ph += dt * back * (f.lame && !f.sneak ? Math.min(1.9, sp / move.speed) : Math.max(.45, sp / move.speed)) / move.sec; const hit = !o.legs && (s === 'wind' || s === 'hit' || s === 'rest' || s === 'coil' || s === 'leap' || s === 'cast');
-    if (s === 'act' && f.move && !o.legs) { pose(C[f.move.c], f.fr, false, P); sharp = 40; }
+    if (f.down || s === 'act' && f.move && !o.legs) { pose(C[f.move.c], f.fr, false, P); sharp = 40; }
     else if (f.skid > 0 && s !== 'hit') { pose(f.skl ? C.skidL : C.skid, (1 - f.skid / .42) * (C.skid.n - 1), false, P); sharp = 30; }
     else if (!hit) { if (v) pose(move, ph * move.n, true, P); else { const G = o.heavy || f.calm ? C.idle : C.guard; pose(G, (f.age || 0) / G.sec * G.n, true, P); } }
     else if (o.heavy) { const K = s === 'wind' ? u < .8 ? u / .8 * 26 : 26 + (u - .8) / .2 * 7 : s === 'hit' ? 33 + u * 8 : s === 'rest' ? 41 + u * 42 : s === 'coil' ? u * 24 : s === 'leap' ? 24 + Math.max(0, u - .7) / .3 * 9 : 23; pose(C.smash, K, false, P); sharp = s === 'wind' || s === 'hit' ? 45 : 16; }
@@ -32,10 +33,12 @@ export function mocap(by, BONES, o) { const at0 = k => new T.Vector3(...BONES.fi
     if (o.bow && (s === 'wind' || s === 'rest' || s === 'hit')) { // выстрел: стрела из колчана, на тетиву, натянул, отпустил
       const wind = s === 'wind'; sk = wind ? dur < .4 ? 20 + u * 10 : Math.min(1, u * 1.12) * 30 : 30; pose(C.shot, sk, false, P); sharp = wind ? 38 : 26;
       if (!wind) { const w = Math.min(1, u * 5) ; P.foreR.premultiply(q0.setFromEuler(e.set(0, -1.1 * w, 0))); P.armR.premultiply(q0.setFromEuler(e.set(0, -.3 * w, 0))); } } else sk = -1;
-    const hurt = !hit && s !== 'act' && !o.heavy && !o.legs && !o.bow && f.hit > .02; if (hurt) { const ty = at.y; pose(C.flinch, 12, false, PF); at.y = ty; for (const k of ARMS) P[k].slerp(PF[k], Math.min(.6, f.hit * .6)); }
-    for (const k of KEYS) { if (fix[k]) P[k].multiply(fix[k]); if (f.hit > .02 && !o.flinch && (k === 'chest' || k === 'head' || k.startsWith('arm') || k.startsWith('fore')) && !o.boss) P[k].premultiply(q0.setFromEuler(e.set(-.3 * f.hit, 0, 0))); first ? Q[k].copy(P[k]) : Q[k].slerp(P[k], Math.min(1, dt * sharp)); } y += (at.y - y) * (first ? 1 : Math.min(1, dt * sharp)); first = false;
-    if (o.spear && s !== 'act') spear(s, u, dt, v);
-    by.hips.position.y = y0 + y; by.hips.quaternion.copy(Q.hips); for (const k in PAR) { if (o.legs && !LEGS.has(k)) continue; q1.copy(Q[PAR[k]]); if (k === 'armR') q1.multiply(by.shR.quaternion); if (k === 'armL') q1.multiply(by.shL.quaternion); by[k].quaternion.copy(q1.invert().multiply(Q[k])); }
+    // удар по телу: каждый раз своя реакция, сбоку в свою сторону; кто сам бьёт, большой или целится, лишь вздрагивает
+    rest -= dt; if (!f.down && f.hit > .9 && !re && rest <= 0) { const sd = Math.sin(f.f) * (f.hz || 0) - Math.cos(f.f) * (f.hx || 0), l = f.hard ? ['rBig', 'rFold'] : Math.abs(sd) > .55 ? [sd > 0 ? 'rSide' : 'rSideL'] : ['rBack', 'rHead', 'rGut', 'rFold']; re = { c: C[l[Math.random() * l.length | 0]], t: 1 }; f.hard = 0; }
+    const hurt = !!re; if (re) { re.t += dt * 38; const n = re.c.n - 1; if (re.t >= n || f.down) { re = null; rest = .3; } else { const busy = hit || s === 'act', big = o.heavy || o.boss, w = Math.min(1, re.t / 4) * Math.min(1, (n - re.t) / 9) * (big ? .22 : busy ? .3 : .85), ty = at.y; pose(re.c, re.t, false, PF); at.y = ty; for (const k of big || busy || o.legs || o.bow || o.spear ? ['chest', 'head'] : ARMS) P[k].slerp(PF[k], w); } }
+    for (const k of KEYS) { if (fix[k]) P[k].multiply(fix[k]); if (f.hit > .02 && !o.flinch && (k === 'chest' || k === 'head' || k.startsWith('arm') || k.startsWith('fore')) && !o.boss) P[k].premultiply(q0.setFromEuler(e.set((re ? -.08 : -.3) * f.hit, 0, 0))); first ? Q[k].copy(P[k]) : Q[k].slerp(P[k], Math.min(1, dt * sharp)); } y += (at.y - y) * (first ? 1 : Math.min(1, dt * sharp)); first = false;
+    if (o.spear && s !== 'act' && !f.down) spear(s, u, dt, v);
+    by.hips.position.y = y0 + y; by.hips.quaternion.copy(Q.hips); for (const k in PAR) { if (o.legs && !f.down && !LEGS.has(k)) continue; q1.copy(Q[PAR[k]]); if (k === 'armR') q1.multiply(by.shR.quaternion); if (k === 'armL') q1.multiply(by.shL.quaternion); by[k].quaternion.copy(q1.invert().multiply(Q[k])); }
     if (tool) tool.quaternion.copy(o.spear && s !== 'act' ? q1.copy(Q.foreR).invert().multiply(SP.q) : q1.copy(Q.foreR).invert().multiply(Q.handR).multiply(grip));
     if (bowG) { bowG.quaternion.copy(q1.copy(Q.foreL).invert().multiply(up90)); nock?.(sk); } // лук всегда стоит прямо
     if (o.legs) by.chest.quaternion.premultiply(q1.copy(Q.hips).invert()); }; }
