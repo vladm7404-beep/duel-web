@@ -1,7 +1,7 @@
 // Отряды: враги стоят и ходят не по одному, а вместе, как охрана замка. Впереди бойцы, за ними стрелок, позади шаман или маг.
 const R = n => Math.random() * n, any = l => l[R(l.length) | 0];
 /** Кто с кем ходит. Чужие в один отряд не попадают. */
-const KIN = { goblin: ['gob', 'gobthief', 'gobarch', 'gobsham', 'hob', 'hobchief'], beast: ['spider', 'leech', 'flower', 'spitter'], ghost: ['ghost'], ash: ['book', 'mage'], fire: ['imp', 'spitfire'], ice: ['frost', 'frostbow'], clock: ['clock', 'turret'], sea: ['drown'], dead: ['skel', 'bow', 'skelr', 'bowr', 'zomb', 'necro', 'dskl', 'brute'] };
+const KIN = { goblin: ['gob', 'gobthief', 'gobarch', 'gobsham', 'hob', 'hobchief'], beast: ['spider', 'leech', 'flower', 'spitter'], ghost: ['ghost'], ash: ['book', 'mage'], fire: ['imp', 'spitfire'], ice: ['frost', 'frostbow'], clock: ['clock', 'turret'], throne: ['seraph', 'herald'], sea: ['drown'], dead: ['skel', 'bow', 'skelr', 'bowr', 'zomb', 'necro', 'dskl', 'brute'] };
 export const kin = t => Object.keys(KIN).find(k => KIN[k].includes(t)) || 'dead';
 /** Кого можно взять в помощь, если своих стрелков или вожаков нет. */
 const LEND = { sea: ['bow', 'frostbow', 'brute'], fire: ['brute'], ice: ['brute'] };
