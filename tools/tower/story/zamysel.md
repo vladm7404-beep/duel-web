@@ -254,3 +254,41 @@
 - 21:55 дошёл Citadel_of_a_Thousand_Eyes
 - 21:56 дошёл bulwark_of_the_abyss_3d
 - 31.12 22:00: НОВЫЙ АЗРАЭЛЬ СТОИТ: azra.js, azra_sw.js (меч), azrs.js (тени), риг tools/tower/cc0/azra_rig.py; старая модель = стража 10-го (seraph мечник, herald стрелок, seraph.js). 10-й этаж проходится ботом до тронного зала. Осталось: пол и голос Азраэля (спросить), картинка этажа и заставка загрузки со старым Азраэлем. НЕ опубликовано.
+- 21:57 дошёл ArceniaAbyssRiftTeleport3D: слово Arcenia, попросила проверить CC0 на странице
+- 31.12 21:59: САША проверил: ArceniaAbyssRiftTeleport3D Meshy 7.1, CC0, берём. Выход кровавых этажей.
+- 22:00 дошёл Ring_Of_Fire
+- 22:01 дошёл Crypt_of_the_Silent_Queen
+- 22:01 дошёл Grim_Lantern_Scythe
+- 22:02 дошёл The_Shackled_Skeleton
+- 22:03 дошёл Ember_Wraith
+- 22:14 дошёл Wraithbone_Bulwark
+- 22:14 дошёл Necrotic_Reaver
+- 22:15 дошёл balrogs_cinderplate_3d (имя Балрог в игру НЕ ставить: Толкин)
+- 22:15 дошёл Crimson_Ivory_Gauntlets
+- 22:16 дошёл Crimson_Abyssal_Gate
+- 22:19 дошёл Crimson_Doomblade
+- 22:19 дошёл Infernal_Phoenix_Aegis
+- 22:20 дошёл Fortress_Of_Shadows
+- 22:26 дошли Emberroot_Abyss и Molten_Abyss
+- 22:27 дошёл Floating_Rock_Arena_Foundation
+- 22:28 дошёл Ice_Wall_For_Games
+- 22:28 дошёл coastal_rock_outcrop_3d
+- 22:28 дошёл Voidspike_Battlegear
+- 22:30 дошёл Several_Alien_Plants_And_Trees_2
+- 22:31 дошёл Ocean_Prism
+- 22:31 дошёл Coral_Garden
+- 22:33 дошёл Multiple_Neon_Coral
+- 22:34 дошёл Skull_Sails_of_the_Lost_Wreck
+- 22:37 дошёл Textured_Shipwreck_Stern_4K
+- 22:37 дошёл Crimson_Gate_of_the_Forsaken
+- 22:39 дошёл Verdant_Ruins
+- 22:39 дошёл Verdant_Crystal_Ruins
+- 22:41 дошёл Forgotten_Forest_Altar
+- 22:42 дошёл Arches_Of_The_Verdant_Ruins
+- 22:43 дошёл Whispers_In_The_Graveyard
+- 22:44 дошёл ArceniaCemeteryIronGate3D (Arcenia: спросить про CC0)
+- 22:45 дошёл ArceniaCemeteryGravestones3D (Arcenia: спросить про CC0)
+- 22:46 дошёл Cracked_Skull_Gravestone; он подтвердил: ворота Arcenia CemeteryIronGate = CC0 (могилы Arcenia ещё не подтверждены)
+- 22:46 дошёл Crimson_Moon_Reaper
+- 31.12 22:46, САША: материала достаточно, загружать в игру потихоньку. НЕ публиковать без его слова.
+- 01.01: ПЕРВАЯ ПАРТИЯ В ИГРЕ (локально): gal.js (что где стоит по этажам), kit.js (наборы k_*.js), инструменты tools/tower/cc0/pack.py + kits.json + bake.py (перенос цвета на лёгкую модель). Этажи 3, 6, 7, 11–25. Порталы: 6 огненное кольцо, 8 и 14 алый с рунами, 10 и 15 королевские врата, остальные рогатый. Створки ворот 12 этажа раскрываются. ОСТАЛОСЬ из присланного: мечи, топоры, щиты, броня (магазин), Ember_Wraith с косой, Пустой доспех, 1Eye, Citadel, паук, пасть и цветок-глаз врагами, горгульи, крепость на горизонте, летающая арена, норы; могилы Arcenia ждут проверки CC0; по палубе корабля пока не ходят.

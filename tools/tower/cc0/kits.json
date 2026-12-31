@@ -1,0 +1,671 @@
+{
+"grav": {
+"src": "Whispers_In_The_Graveyard",
+"size": 2048,
+"glow": "cyan",
+"items": {
+"crypt": {
+"at": [
+-0.9,
+-0.4,
+-0.7,
+-0.2
+],
+"by": "c",
+"tri": 7000
+},
+"dead": {
+"at": [
+-0.35,
+0.0,
+-0.95,
+-0.6
+],
+"by": "c",
+"tri": 4500
+},
+"angel": {
+"at": [
+0.08,
+0.4,
+-0.92,
+-0.62
+],
+"by": "c",
+"tri": 5000
+},
+"tomb": {
+"at": [
+0.455,
+0.67,
+-0.44,
+-0.18
+],
+"tri": 1400
+},
+"g1": {
+"at": [
+-0.145,
+-0.0,
+-0.225,
+-0.145
+],
+"tri": 700
+},
+"g2": {
+"at": [
+-0.19,
+-0.06,
+-0.115,
+-0.05
+],
+"tri": 700
+},
+"g3": {
+"at": [
+0.03,
+0.16,
+-0.26,
+-0.2
+],
+"tri": 700
+},
+"g4": {
+"at": [
+0.195,
+0.32,
+-0.37,
+-0.29
+],
+"tri": 700
+},
+"g5": {
+"at": [
+0.17,
+0.32,
+-0.1,
+-0.01
+],
+"tri": 800
+},
+"g6": {
+"at": [
+-0.17,
+-0.045,
+0.03,
+0.19
+],
+"tri": 1000
+},
+"g7": {
+"at": [
+-0.62,
+-0.31,
+0.19,
+0.35
+],
+"tri": 1100
+},
+"g8": {
+"at": [
+-0.48,
+-0.37,
+0.02,
+0.16
+],
+"tri": 700
+},
+"fence": {
+"at": [
+0.41,
+0.785,
+0.2,
+0.3
+],
+"tri": 1500
+},
+"wicket": {
+"at": [
+0.03,
+0.335,
+0.48,
+0.58
+],
+"tri": 1800
+},
+"path": {
+"at": [
+0.56,
+0.97,
+0.3,
+0.57
+],
+"tri": 700
+},
+"slabs": {
+"at": [
+-0.05,
+0.29,
+0.725,
+0.98
+],
+"tri": 800
+}
+}
+},
+"irgt": {
+"src": "ArceniaCemeteryIronGate3D",
+"size": 2048,
+"bake": 1,
+"rel": 1,
+"items": {
+"gate": {
+"noleaf": 1,
+"tri": 13000
+},
+"leafL": {
+"leaf": -1,
+"tri": 1800
+},
+"leafR": {
+"leaf": 1,
+"tri": 1800
+}
+}
+},
+"skst": {
+"src": "Cracked_Skull_Gravestone",
+"size": 512,
+"items": {
+"stone": {
+"tri": 1500
+}
+},
+"bake": 1
+},
+"cryp": {
+"src": "Crypt_of_the_Silent_Queen",
+"size": 1024,
+"items": {
+"queen": {
+"tri": 12000
+}
+},
+"bake": 1
+},
+"shak": {
+"src": "The_Shackled_Skeleton",
+"size": 1024,
+"items": {
+"chained": {
+"tri": 3500
+}
+},
+"bake": 1
+},
+"cora": {
+"src": "Coral_Garden",
+"size": 1024,
+"items": {
+"weed": {
+"at": [
+-0.27,
+0.06,
+-0.3,
+-0.1
+],
+"ax": "xy",
+"tri": 1000
+},
+"tube": {
+"at": [
+0.04,
+0.28,
+0.0,
+0.16
+],
+"ax": "xy",
+"tri": 1000
+},
+"anem": {
+"at": [
+-0.23,
+0.0,
+0.02,
+0.17
+],
+"ax": "xy",
+"tri": 1000
+},
+"kelp": {
+"at": [
+0.285,
+0.51,
+-0.3,
+0.3
+],
+"ax": "xy",
+"tri": 1000
+},
+"moss": {
+"at": [
+0.062,
+0.25,
+-0.3,
+-0.13
+],
+"ax": "xy",
+"tri": 1000
+},
+"fan": {
+"at": [
+-0.5,
+-0.268,
+-0.3,
+-0.06
+],
+"ax": "xy",
+"tri": 1000
+},
+"anem2": {
+"at": [
+-0.51,
+-0.25,
+0.02,
+0.26
+],
+"ax": "xy",
+"tri": 1000
+}
+}
+},
+"neon": {
+"src": "Multiple_Neon_Coral",
+"size": 2048,
+"glow": "neon",
+"items": {
+"n1": {
+"at": [
+-0.96,
+-0.38,
+-0.9,
+-0.34
+],
+"tri": 1000
+},
+"n2": {
+"at": [
+0.35,
+0.95,
+0.44,
+0.95
+],
+"tri": 1000
+},
+"n4": {
+"at": [
+-0.96,
+-0.37,
+0.46,
+0.95
+],
+"tri": 1000
+},
+"n5": {
+"at": [
+-0.32,
+0.32,
+-0.24,
+0.28
+],
+"tri": 1000
+}
+},
+"bake": 1
+},
+"alie": {
+"src": "Several_Alien_Plants_And_Trees_2",
+"size": 2048,
+"glow": "neon",
+"items": {
+"spik": {
+"at": [
+-0.48,
+-0.0,
+-0.62,
+-0.05
+],
+"ax": "xy",
+"tri": 1100
+},
+"spir": {
+"at": [
+0.53,
+0.97,
+0.0,
+0.65
+],
+"ax": "xy",
+"tri": 1100
+},
+"eye": {
+"at": [
+0.0,
+0.52,
+0.0,
+0.65
+],
+"ax": "xy",
+"tri": 2600
+},
+"trum": {
+"at": [
+-0.96,
+-0.5,
+-0.63,
+-0.05
+],
+"ax": "xy",
+"tri": 1100
+},
+"jell": {
+"at": [
+0.58,
+0.97,
+-0.63,
+-0.05
+],
+"ax": "xy",
+"tri": 1100
+},
+"lotu": {
+"at": [
+-0.5,
+0.0,
+0.0,
+0.65
+],
+"ax": "xy",
+"tri": 1100
+},
+"slim": {
+"at": [
+-0.96,
+-0.53,
+0.0,
+0.65
+],
+"ax": "xy",
+"tri": 1100
+}
+},
+"bake": 1
+},
+"crag": {
+"src": "coastal_rock_outcrop_3d",
+"size": 1024,
+"items": {
+"crag": {
+"tri": 2400
+}
+}
+},
+"ster": {
+"src": "Textured_Shipwreck_Stern_4K",
+"size": 2048,
+"items": {
+"stern": {
+"tri": 3600
+}
+}
+},
+"wrek": {
+"src": "Skull_Sails_of_the_Lost_Wreck",
+"size": 1024,
+"items": {
+"wreck": {
+"tri": 9000
+}
+},
+"bake": 1
+},
+"coni": {
+"src": "Conifer_Collection",
+"size": 2048,
+"items": {
+"p1": {
+"at": [
+0.62,
+0.95,
+0.165,
+0.65
+],
+"ax": "xy",
+"tri": 2200
+},
+"p3": {
+"at": [
+-0.24,
+-0.045,
+0.165,
+0.65
+],
+"ax": "xy",
+"tri": 2200
+},
+"p4": {
+"at": [
+-0.96,
+-0.62,
+-0.2,
+0.16
+],
+"ax": "xy",
+"tri": 2200
+},
+"p5": {
+"at": [
+0.6,
+0.95,
+-0.63,
+-0.23
+],
+"ax": "xy",
+"tri": 2200
+}
+},
+"bake": 1
+},
+"crui": {
+"src": "Verdant_Crystal_Ruins",
+"size": 2048,
+"glow": "cyan",
+"items": {
+"arch": {
+"tri": 15000
+}
+}
+},
+"wals": {
+"src": "Arches_Of_The_Verdant_Ruins",
+"size": 2048,
+"items": {
+"w1": {
+"at": [
+-0.88,
+-0.3,
+-0.82,
+-0.6
+],
+"tri": 2600
+},
+"w2": {
+"at": [
+-0.32,
+0.3,
+-0.82,
+-0.62
+],
+"tri": 2600
+},
+"w3": {
+"at": [
+0.31,
+0.97,
+-0.82,
+-0.62
+],
+"tri": 3000
+},
+"w4": {
+"at": [
+-0.97,
+-0.33,
+-0.04,
+0.04
+],
+"tri": 2600
+},
+"w5": {
+"at": [
+-0.32,
+0.3,
+-0.05,
+0.05
+],
+"tri": 2600
+},
+"w6": {
+"at": [
+0.3,
+0.9,
+-0.05,
+0.05
+],
+"tri": 2600
+},
+"w7": {
+"at": [
+-0.92,
+-0.3,
+0.62,
+0.78
+],
+"tri": 2600
+}
+}
+},
+"vrui": {
+"src": "Verdant_Ruins",
+"size": 2048,
+"items": {
+"temple": {
+"tri": 24000
+}
+},
+"bake": 1
+},
+"falt": {
+"src": "Forgotten_Forest_Altar",
+"size": 2048,
+"items": {
+"altar": {
+"tri": 18000
+}
+},
+"bake": 1
+},
+"skul": {
+"src": "Tree_for_others",
+"size": 1024,
+"items": {
+"skull": {
+"tri": 14000
+}
+}
+},
+"mrsh": {
+"src": "Willowlight_Marsh",
+"size": 2048,
+"items": {
+"marsh": {
+"tri": 22000
+}
+},
+"bake": 1
+},
+"hole": {
+"src": "Emberroot_Abyss",
+"size": 1024,
+"items": {
+"hole": {
+"tri": 2500
+}
+},
+"bake": 1
+},
+"lava": {
+"src": "Lavaheart_Tree",
+"size": 1024,
+"glow": "red",
+"items": {
+"tree": {
+"tri": 14000
+}
+},
+"bake": 1
+},
+"pool": {
+"src": "Molten_Abyss",
+"size": 1024,
+"glow": "red",
+"items": {
+"pool": {
+"tri": 2500
+}
+}
+},
+"icew": {
+"src": "Ice_Wall_For_Games",
+"size": 1024,
+"items": {
+"wall": {
+"tri": 2600
+}
+},
+"bake": 1
+},
+"pfir": {
+"src": "Ring_Of_Fire",
+"size": 1024,
+"glow": "red",
+"bake": 1,
+"items": {
+"pfir": {
+"tri": 9000
+}
+}
+},
+"paby": {
+"src": "Crimson_Abyssal_Gate",
+"size": 1024,
+"glow": "red",
+"bake": 1,
+"items": {
+"paby": {
+"tri": 14000
+}
+}
+},
+"prif": {
+"src": "ArceniaAbyssRiftTeleport3D",
+"size": 1024,
+"glow": "red",
+"bake": 1,
+"items": {
+"prif": {
+"tri": 12000
+}
+}
+}
+}

@@ -4,7 +4,7 @@ import { geometry } from './skin.js';
 const PI = Math.PI, FOOT = .952;
 const geo = async n => { let g = geometry(await import(`./${n}.js`)); g.deleteAttribute('skinIndex'); g.deleteAttribute('skinWeight'); return g; };
 const tex = async (f, c) => { const x = await new T.TextureLoader().loadAsync('./' + f + '.jpg'); x.flipY = false; x.anisotropy = 8; if (c) x.colorSpace = T.SRGBColorSpace; return x; };
-export const WILDMAT = ['bark', 'moss', 'cap', 'stem', 'rune', 'coral', 'weed', 'shell', 'crys', 'tomb', 'w_root', 'w_dtree', 'w_stat', 'soil'];
+export const WILDMAT = ['bark', 'moss', 'cap', 'stem', 'coral', 'weed', 'shell', 'crys', 'tomb', 'w_root', 'w_dtree', 'w_stat', 'soil'];
 export async function wildStuff(M, LV, canvas, ctex, R) { const std = o => new T.MeshStandardMaterial(o), P = {}, sea = LV.deco === 'sea';
   const noise = (a, l, n, w, h) => canvas(256, 256, (g, s) => { g.fillStyle = a; g.fillRect(0, 0, s, s); for (let i = 0; i < n; i++) { g.fillStyle = l[i % l.length]; g.globalAlpha = R(.08, .4); g.beginPath(); g.ellipse(R(s), R(s), R(...w), R(...h), 0, 0, 7); g.fill(); } g.globalAlpha = 1; });
   const bark = noise('#5a4531', ['#2a1d13', '#7d6244', '#1c140d', '#5f6a34', '#8a7050'], 700, [1, 5], [14, 70]); M.bark = std({ map: ctex(bark), bumpMap: ctex(bark, false), bumpScale: 5, roughness: .95 }); if (LV.bark) M.bark.color.set(LV.bark);
