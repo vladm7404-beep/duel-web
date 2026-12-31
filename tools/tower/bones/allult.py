@@ -1,0 +1,10 @@
+INIT="window.hold=1;window.LINK=0;try{localStorage.setItem('duel.gfx','1')}catch{};for(const C of [WebGL2RenderingContext]){const o=C.prototype.linkProgram;C.prototype.linkProgram=function(p){window.LINK++;return o.call(this,p)}}"
+s0=open('/tmp/ult.py').read();i=s0.index("    print(p.evaluate(");pre=s0[:i].replace("p=b.new_page","P0=b;p=b.new_page")
+js=s0[s0.index('"""()=>{')+3:s0.rindex('}""")')]
+a=js.index("B.skills");k=js.index("for(let r=0;r<2;r++)")
+js=js[:k]+"for(const r of [0,1])for(let sk=0;sk<B.skills.KIT.length;sk++){const S=B.skills;for(let q=0;q<900&&!S.ready(sk);q++){S.gain(1e6);S.drink(99);P().cast=null;P().hp=100;S.step(.05)}for(const q of a){q.hp=9999;q.on=true;}const w=LINK;P().hp=100;const ok=S.use(sk);const t=run(sk===S.KIT.length-1?260:110);o.push((r?'снова ':'первый ')+S.KIT[sk].name+' '+ok+': сборок '+(LINK-w)+', худший кадр '+Math.max(...t.map(q=>q[1]))+' мс, расчёт '+Math.max(...t.map(q=>q[2]))+', рывок '+Math.max(...t.map(q=>q[3])))}o.push('новые: '+[...new Set((window.NEW||[]).map(q=>q.slice(-60)))].slice(-6).join(' ## '));return o.join(';;')"
+src=pre.replace("F=sys.argv[1] if len(sys.argv)>1 else '1'","F='1'").replace("H=sys.argv[2] if len(sys.argv)>2 else 'ella-hunt'","H='ella-hunt'")
+J=src.index("    p.goto(") if "    p.goto(" in src else None
+src=src.replace(";p.goto(f'http",";GO=lambda H:p.goto(f'http").replace("-d1');p.wait_for_function","-d1');WT=lambda:p.wait_for_function")
+src+="""    for H in ('ella-hunt','torg-mage','zuza-shot'):\n        P0=pw.chromium.launch(args=["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader"]);p=P0.new_page(viewport={'width':96,'height':64});p.set_default_timeout(280000);p.on('pageerror',lambda e:print('ERR',str(e)[:500]));p.add_init_script(INIT);import time;t0=time.time();p.goto(f'http://127.0.0.1:{s.server_port}/play.html#f1-{H}-d1');p.wait_for_function("document.body.classList.contains('ready')&&window.probe");print(H,'загрузка с',round(time.time()-t0),p.evaluate(JS).replace(';;','\\n  '),flush=True);P0.close()\n"""
+exec(src,{'JS':js+'}'if js.startswith('()=>{') else js,'INIT':INIT,'__name__':'x'})
