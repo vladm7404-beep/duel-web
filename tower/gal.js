@@ -6,8 +6,8 @@ const KITS = {
   3: { shak: [2.1, '#c8d4f0', 0, D2] },
   6: { lava: [1.9, '#ffffff', 1.5], pool: [1.5, '#ffffff', 1.6] },
   7: { icew: [1.15, '#d8ecff'] },
-  11: { grav: [1.75, '#c2dccb', 1.1], shak: [2, '#cfe6d4', 0, D2] },
-  12: { grav: [1.75, '#c2cee6', 1.3], irgt: [1.9, '#e4e4f0', 0, D2], skst: [1.7, '#ccd8ee'], cryp: [2, '#ccd8ee'] },
+  11: { agrv: [1.9, '#c8e0cc', 0, D2], grav: [1.75, '#c2dccb', 1.1], shak: [2, '#cfe6d4', 0, D2] },
+  12: { agrv: [1.9, '#ccd6ec', 0, D2], grav: [1.75, '#c2cee6', 1.3], irgt: [1.9, '#e4e4f0', 0, D2], skst: [1.7, '#ccd8ee'], cryp: [2, '#ccd8ee'] },
   13: { shak: [2, '#f0d8c4', 0, D2], grav: [1.6, '#e0c8b8', 1] },
   14: { shak: [2, '#f0ccc4', 0, D2], grav: [1.6, '#dcc0b8', 1] },
   15: { cryp: [1.9, '#ecc8c4'], shak: [2, '#f0ccc4', 0, D2] },
@@ -39,8 +39,9 @@ export function makeGal({ K }, FL, { mesh, T, M, R, solids, LV, puff }) {
   function monument(q, x, y, z, n) { const wide = (r, h, w) => { for (const a of [-w, 0, w]) spot(x + a, z, r, y, h); return true; };
     if (FL === 6 && put(q, 'tree', 0, 0, 5.4, .5)) { halo(q, 0, 2.4, 0, 6, '#ff6a1c', .3); spot(x, z, 1.5, y, 5); return true; }
     if (FL === 7 && K.wall) { for (let i = 0; i < 4; i++) { const a = i * PI / 2 + .5; put(q, 'wall', Math.sin(a) * 1.05, Math.cos(a) * 1.05, i % 2 ? 2.6 : 3.4, a); } halo(q, 0, 1.6, 0, 5, '#8fd8ff', .3); spot(x, z, 1.8, y, 4); return true; }
+    if (K.yard && (FL === 11 ? n % 2 : n % 3 === 1)) { put(q, 'yard', 0, 0, 3.3, .15, -.08); spot(x, z, 2.05, y, 2.6); return true; }
     if (FL === 11 && put(q, 'angel', 0, 0, 5.4, PI * .1)) { spot(x, z, 1.35, y, 5); return true; }
-    if (FL === 12) { const k = n % 2 && K.queen ? 'queen' : 'crypt'; if (put(q, k, 0, 0, k === 'queen' ? 5.4 : 4.6, .12)) { halo(q, 0, 1.3, k === 'queen' ? 1 : 2.2, 3.4, LV.fx, .38); spot(x, z, 2.1, y, 4.5); return true; } }
+    if (FL === 12) { const k = n % 3 && K.queen ? 'queen' : 'crypt'; if (put(q, k, 0, 0, k === 'queen' ? 5.4 : 4.6, .12)) { halo(q, 0, 1.3, k === 'queen' ? 1 : 2.2, 3.4, LV.fx, .38); spot(x, z, 2.1, y, 4.5); return true; } }
     if ((FL === 13 || FL === 14) && K.crypt && n % 2) { put(q, 'crypt', 0, 0, 4.4, .12); halo(q, 0, 1.2, 2.1, 3, LV.fx, .35); spot(x, z, 2.1, y, 4); return true; }
     if (FL === 15 && put(q, 'queen', 0, 0, 5.4, .2)) { halo(q, 0, 2, 1, 5, LV.fx, .3); spot(x, z, 2.1, y, 4.5); return true; }
     if (FL === 16 && K.arch) { const h = 5.6; put(q, 'arch', -.21 * h, 0, h, 0); for (const s of [-1, 1]) halo(q, s * 1.9, 1.7, .5, 2.6, '#8fe8ff', .4); spot(x - 1.9, z, .85, y, 4); spot(x + 1.95, z, .85, y, 4); spot(x - 3.6, z, .8, y, 2); return true; }

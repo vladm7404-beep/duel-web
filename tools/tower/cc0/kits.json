@@ -667,5 +667,15 @@
 "tri": 12000
 }
 }
+},
+"agrv": {
+"src": "ArceniaCemeteryGravestones3D",
+"size": 2048,
+"bake": 1,
+"items": {
+"yard": {
+"tri": 13000
+}
+}
 }
 }
