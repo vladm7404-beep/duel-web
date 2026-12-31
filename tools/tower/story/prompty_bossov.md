@@ -1,9 +1,9 @@
 # Промпты боссов 20–100
 
-**20. Вердакс, древний корень**
+**20. Вердакс, древний корень (новый)**
 
 ```
-A colossal walking ancient tree guardian, humanoid, body woven from thick twisted roots and old bark, moss and shelf mushrooms growing on huge shoulders. Instead of a head there is a crown of bare gnarled branches with two glowing green eyes deep inside, no human face. The left arm ends in a massive wooden club like a hammer, the right arm ends in long sharp root claws. Thick root legs, wide and heavy, legs apart. Standing upright, both arms held away from the body, clear gaps between arms and torso. Whole figure visible from head to feet, centered, front view turned slightly to the side, plain light gray background, soft even studio light, no ground, no shadow, no text, no other characters, no smoke, no particles, realistic detailed dark fantasy style, game boss concept.
+A colossal walking ancient tree guardian, humanoid, body woven from thick twisted roots and old bark, moss and shelf mushrooms on huge shoulders. A crown of bare gnarled branches instead of hair, two glowing green eyes deep in the bark, mouth hidden by hanging roots. He holds nothing: his right forearm itself grows into a massive wooden club, his left arm ends in long sharp root claws. Both arms are stretched wide out to the sides, far away from the body and legs, clear empty space between the arms and the legs. Thick root legs wide apart. Whole figure visible from head to feet with empty space on all sides, centered, front view, plain light gray background, soft even studio light, no ground, no shadow, no text, no other characters, no smoke, no particles, nothing faded or blurred, realistic detailed dark fantasy style, game boss concept.
 ```
 
 **25. Нерейда, владычица бездны**
@@ -42,16 +42,16 @@ A tall black metal staff with a round iron cage on top, inside the cage a small 
 A tall slender humanoid figure made entirely of smooth black glass, tiny stars and faint nebula visible deep inside the glass. The head is a smooth faceted shape with no face at all, no eyes, no mouth. Sharp cracked edges on shoulders and forearms where pieces have broken off, but all body parts stay connected. Simple elegant silhouette, no clothes, no armor. Standing straight in a calm A-pose, arms held away from the body, empty open hands with separate fingers, legs apart. Whole figure visible from head to feet, centered, front view turned slightly to the side, plain light gray background, soft even studio light, no ground, no shadow, no text, no other characters, no smoke, no particles, realistic detailed dark fantasy style, game boss concept.
 ```
 
-**45. Варграс, алый палач**
+**45. Варграс, алый палач (новый)**
 
 ```
-A living execution scaffold monster, a machine of black wood and dark iron, standing on six long sharp blade-like legs spread around it like a spider, clearly separated. In the middle a tall guillotine frame with a big slanted blade. On top of the platform a thin old judge in a scarlet robe is chained upright to a post, his tired wrinkled face fully visible, white hair. Heavy chains with hooks hang from the corners. No blood. Whole figure visible from head to feet, centered, front view turned slightly to the side, plain light gray background, soft even studio light, no ground, no shadow, no text, no other characters, no smoke, no particles, realistic detailed dark fantasy style, game boss concept.
+A living execution machine: a square platform of black wood and dark iron standing on exactly six long curved blade legs, three on the left side and three on the right side, all fully visible, solid and clearly separated. On the platform a tall simple guillotine frame of two thick posts and a top beam with a big slanted blade. Under the blade a thin old judge in a scarlet robe is tied upright to a short post by one iron chain wrapped tightly around his chest, tired wrinkled face, white hair. No hanging chains, no ropes, no hooks, no fence, no wheels. No blood. Whole figure visible from head to feet with empty space on all sides, centered, front view, plain light gray background, soft even studio light, no ground, no shadow, no text, no other characters, no smoke, no particles, nothing faded or blurred, realistic detailed dark fantasy style, game boss concept.
 ```
 
-**50. Каэдрон, король Багровой Короны**
+**50. Каэдрон, король Багровой Короны (новый)**
 
 ```
-A tall emaciated undead king, body almost only skin and bones, no armor. A crown of blood-red crystals has grown into his head. His face is young, very tired and fully visible, pale skin, torn dark cloth trousers. He wears a huge tattered dark crimson royal mantle, open at the front, spreading behind him on the ground like flowing liquid, with faint shapes of reaching hands in its folds. Thin long arms held away from the body, empty open hands with long separate fingers. Whole figure visible from head to feet, centered, front view turned slightly to the side, plain light gray background, soft even studio light, no ground, no shadow, no text, no other characters, no smoke, no particles, realistic detailed dark fantasy style, game boss concept.
+A tall emaciated undead king, body almost only skin and bones, bare chest with visible ribs, torn dark cloth trousers, barefoot. A crown of blood-red crystals has grown into his head. His face is young, very tired and fully visible, pale skin, thin dark hair. A tattered dark crimson royal mantle hangs only from his shoulders behind his back, it is short and ends at his heels, it does not spread on the ground and does not cover his arms. Thin long bare arms held away from the body, empty open hands with long separate fingers, legs apart. Whole figure visible from head to feet with empty space on all sides, centered, front view, plain light gray background, soft even studio light, no ground, no shadow, no text, no other characters, no smoke, no particles, nothing faded or blurred, realistic detailed dark fantasy style, game boss concept.
 ```
 
 **50. Клинок Каэдрона (отдельно)**
@@ -72,16 +72,16 @@ A colossal ancient stone titan king, only the head, neck and broad shoulders, cu
 A colossal stone titan right hand with forearm, palm facing up and nearly flat like a platform, five thick fingers slightly raised and clearly separated. Weathered gray rock, green moss in the joints, deep cracks on the wrist and fingers glowing soft blue. Whole hand and forearm visible, centered, front view turned slightly to the side, plain light gray background, soft even studio light, no ground, no shadow, no text, no other characters, no smoke, no particles, realistic detailed dark fantasy style, game boss concept.
 ```
 
-**60. Дракхор, древний разрушитель**
+**60. Дракхор, древний разрушитель (новый)**
 
 ```
-A huge hunchbacked titan blacksmith made of black iron. A big furnace with short chimney pipes is built into his back like a hump, orange fire glowing inside the furnace grate. The right forearm turns into an enormous forge hammer head, the left arm ends in large blacksmith tongs. His face is fully visible, black with soot, heavy brow, short burned beard, one eye glowing white-hot. Leather apron with iron plates, thick short legs apart. Both arms held away from the body. Whole figure visible from head to feet, centered, front view turned slightly to the side, plain light gray background, soft even studio light, no ground, no shadow, no text, no other characters, no smoke, no particles, realistic detailed dark fantasy style, game boss concept.
+A huge hunchbacked titan blacksmith made of black iron. A big round furnace with three short chimney pipes is built into his back like a hump, orange fire glows behind the furnace grate. His face is fully visible, black with soot, heavy brow, short burned beard, one eye glowing white-hot. Leather apron with iron plates. Instead of the right hand he has an enormous forge hammer head attached to the wrist, instead of the left hand large blacksmith tongs attached to the wrist, no extra handles. Both arms are stretched wide out to the sides, the hammer and the tongs do not touch or cover the legs, clear empty space around them. Thick short legs wide apart. Whole figure visible from head to feet with empty space on all sides, centered, front view, plain light gray background, soft even studio light, no ground, no shadow, no text, no other characters, no smoke, no particles, nothing faded or blurred, realistic detailed dark fantasy style, game boss concept.
 ```
 
-**65. Вельзар, звёздный пожиратель**
+**65. Вельзар, звёздный пожиратель (новый)**
 
 ```
-A gigantic star-eating serpent with two strong clawed front legs like a predator. Skin like the night sky, deep dark blue with tiny glowing constellations. Horns like broken meteorite rock, eyes like two bright white stars, jaws slightly open with sharp teeth. The belly is semi-transparent with several glowing golden stars visible inside. Long thick body stretched in one gentle S-curve on the ground, not coiled, the tail not touching the body. Side three-quarter view. Whole creature visible from head to tail, centered, plain light gray background, soft even studio light, no ground, no shadow, no text, no other characters, no smoke, no particles, realistic detailed dark fantasy style, game boss concept.
+A gigantic star-eating serpent dragon with two strong clawed front legs and no back legs. Skin like the night sky, deep dark blue with tiny glowing constellations. Horns like broken meteorite rock, eyes like two bright white stars, jaws slightly open with sharp teeth. The semi-transparent belly shows several glowing golden stars inside. The long thick body lies almost straight behind the front legs, stretched to the right in one soft low wave, the tail points straight back. No loops, no coils, the body never overlaps itself. Whole creature visible from head to tail with empty space on all sides, centered, side view, plain light gray background, soft even studio light, no ground, no shadow, no text, no other characters, no smoke, no particles, nothing faded or blurred, realistic detailed dark fantasy style, game boss concept.
 ```
 
 **70. Серафион, страж последнего мгновения**
