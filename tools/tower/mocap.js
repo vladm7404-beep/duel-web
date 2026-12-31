@@ -26,7 +26,7 @@ export function mocap(by, BONES, o) { const at0 = k => new T.Vector3(...BONES.fi
     const move = f.sneak ? C.sneak : f.lame ? C.limp : sp > 2.1 ? lean ? C.sprint : C.run : C.walk; if (v) ph += dt * back * (f.lame && !f.sneak ? Math.min(1.9, sp / move.speed) : Math.max(.45, sp / move.speed)) / move.sec; const hit = !o.legs && (s === 'wind' || s === 'hit' || s === 'rest' || s === 'coil' || s === 'leap' || s === 'cast');
     if (s === 'act' && f.move && !o.legs) { pose(C[f.move.c], f.fr, false, P); sharp = 40; }
     else if (f.skid > 0 && s !== 'hit') { pose(f.skl ? C.skidL : C.skid, (1 - f.skid / .42) * (C.skid.n - 1), false, P); sharp = 30; }
-    else if (!hit) { if (v) pose(move, ph * move.n, true, P); else { const G = o.heavy ? C.idle : C.guard; pose(G, (f.age || 0) / G.sec * G.n, true, P); } }
+    else if (!hit) { if (v) pose(move, ph * move.n, true, P); else { const G = o.heavy || f.calm ? C.idle : C.guard; pose(G, (f.age || 0) / G.sec * G.n, true, P); } }
     else if (o.heavy) { const K = s === 'wind' ? u < .8 ? u / .8 * 26 : 26 + (u - .8) / .2 * 7 : s === 'hit' ? 33 + u * 8 : s === 'rest' ? 41 + u * 42 : s === 'coil' ? u * 24 : s === 'leap' ? 24 + Math.max(0, u - .7) / .3 * 9 : 23; pose(C.smash, K, false, P); sharp = s === 'wind' || s === 'hit' ? 45 : 16; }
     else { const K = s === 'wind' ? u < .7 ? u / .7 * 16 : 16 + (u - .7) / .3 * 6 : s === 'hit' ? 22 + u * 8 : s === 'rest' ? 30 + u * 6 : s === 'coil' ? u * 15 : s === 'leap' ? 15 + u * 9 : 14; pose(C.slash, K, false, P); sharp = s === 'wind' || s === 'hit' ? 40 : 14; }
     if (o.bow && (s === 'wind' || s === 'rest' || s === 'hit')) { // выстрел: стрела из колчана, на тетиву, натянул, отпустил
