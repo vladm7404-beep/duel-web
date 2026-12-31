@@ -1,7 +1,7 @@
 // Уровни и древо навыков. Здесь только правила: их читают и меню, и сам этаж.
 export const TOP = 10, need = lv => 200 + 120 * (lv - 1); // опыт до следующего уровня
 /** Опыт: за врага, вожака, стража этажа, босса и за пройденный этаж. */
-export const XP = { foe: 1, champ: 12, elite: 40, boss: 90, win: n => 60 + 15 * n };
+export const XP = { foe: 2, champ: 12, elite: 40, boss: 90, win: n => 60 + 15 * n };
 export const levelOf = xp => { let lv = 1; while (lv < TOP && xp >= need(lv)) xp -= need(lv++); return { lv, xp: lv < TOP ? xp : 0, need: lv < TOP ? need(lv) : 0 }; };
 /** Виды узлов: имя, что даёт, и поправки, которые понимает skills.js. */
 export const NODE = {
