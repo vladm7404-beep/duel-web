@@ -37,7 +37,7 @@ export function makeHunter(g) {
       if (f.s !== 'walk' || f.cool > 0) return false;
       if (f.hp < f.max * .45 && !f.last && d < 9) { f.last = 1; f.n2 = 0; f.cool = 8; msg('Последний приказ', 1800); S.dread(1.2); smokeAt(f, 18); jump(f, p); act(f, 'combo', d); return false; }
       f.turnN = ((f.turnN ?? -1) + 1) % 4; f.cool = R(3.6, 5) * (f.hp < f.max / 2 ? .8 : 1);
-      if (f.turnN === 0) { f.s = 'sign'; f.t = f.dur = .8; } else if (f.turnN === 1) { if (jump(f, p)) { f.s = 'aim'; f.t = f.dur = .62; } } else if (f.turnN === 2) { smokeAt(f, 20); S.poof?.(); f.side = R() < .5 ? 1 : -1; f.s = 'fade'; f.t = 2.6; } else act(f, 'triple', d);
+      if (f.turnN === 0) { f.s = 'sign'; f.t = f.dur = .8; } else if (f.turnN === 1) { if (jump(f, p)) { f.s = 'aim'; f.t = f.dur = .62; } } else if (f.turnN === 2) { smokeAt(f, 20); S.poof?.(); f.side = R() < .5 ? 1 : -1; f.s = 'fade'; f.t = 2.6; } else act(f, ['triple', 'armada', 'martelo'], d);
       return false; } };
   function ring(f, x, z, r, q) { if (!f.ring) return; const on = x !== undefined; f.ring[0].visible = f.ring[1].visible = on; if (!on) return; const y = H0(x, z) ?? f.y; f.ring[0].position.set(x, y + .05, z); f.ring[1].position.set(x, y + .045, z); f.ring[0].scale.setScalar(r); f.ring[1].scale.setScalar(Math.max(.01, r * q)); }
   function pose(f, dt) { const k = f.rig; k.g.position.set(f.x, f.y, f.z); k.g.rotation.y = f.f; k.extra?.(f, dt, 0); const s = f.s; f.s = s === 'fade' ? 'walk' : s === 'aim' || s === 'sign' ? 'wind' : s; k.after?.(f, dt, s === 'fade' ? 3 : 0); f.s = s; }

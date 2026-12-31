@@ -27,5 +27,7 @@ take('cutA','ss/sword and shield slash');take('cutB','ss/sword and shield slash 
 take('skyA','one/Standing_1H_Cast_Spell_01',0,46);take('skyB','gs/great sword casting',30,112);take('fist','ss/sword and shield casting',28,76);take('wide','one/Wide_Arm_Spell_Casting',6,62);take('blast','one/Standing_2H_Magic_Area_Attack_02',30,80);take('slam','one/Standing_2H_Magic_Area_Attack_01',14,66)
 take('toss','one/Standing_2H_Magic_Attack_01',12,58);take('push','one/Two_Hand_Spell_Casting',24,62);take('rise','one/Standing_2H_Cast_Spell_01',20,64)
 take('dart','one/Standing_1H_Magic_Attack_01',8,52);take('sweep','one/Standing_1H_Magic_Attack_03',8,56)
+take('kickC','bow/standing melee kick',0,42);take('sideL','bow/standing aim walk left');take('sideR','bow/standing aim walk right');take('rollS','one/Sprinting_Forward_Roll',2);take('landR','adv/falling to roll',8,42);take('armada','cap/armada');take('lua','cap/meia lua de compasso');take('martelo','cap/martelo 3',3,56)
+for k in('sideL','sideR'):out[k]['speed']=1.35
 open('/home/claude/bashnya/mix.js','w').write('// Движения Mixamo, снято tools/tower/bones/mix_take.py: реакции на удар (r), падения (d), подъём и новые удары. Дополняют CLIPS, повороты в тысячных\nimport { CLIPS } from \'./clips.js\';\nconst M = '+json.dumps(out,separators=(',',':'))+';\nfor (const c of Object.values(M)) for (const f of c.q) for (let i = 0; i < f.length; i++) f[i] /= 1000;\nObject.assign(CLIPS, M);\n')
 print({k:v['n'] for k,v in out.items()})

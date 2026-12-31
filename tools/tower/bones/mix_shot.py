@@ -15,6 +15,12 @@ with sync_playwright() as pw:
             for k in range(n):
                 add(f'{h} {k}',p.evaluate("""k=>{const B=probe;arena(1);const P=B.st.p,o=[];for(let i=0;i<20;i++)B.step(1/60);const t=B.foes.find(f=>!f.D.elite&&!f.D.fly).type,f=B.spawn(t,P.x+3,P.z);for(let i=0;i<110;i++){P.hp=100;P.inv=9;if(f)f.hp=f.max=9e5;B.step(1/60)}for(let q=0;q<900&&!B.skills.ready(k);q++){B.skills.gain(1e6);B.skills.drink(99);P.cast=null;B.skills.step(.05)}B.skills.use(k);for(let i=0;i<48;i++){P.hp=100;P.inv=9;if(f)f.hp=9e5;B.step(1/60);if(i%8===3)o.push(shoot(P.x,P.y,P.z,4.6,P.f+.7,1.5))}return o}""",k))
             p.close()
+    elif mode=='roll':
+        for h in ('ella','torg'):
+            p=page(f'f1-{h}-mage-d1')
+            for w in ('roll','land'):
+                add(h+' '+w,p.evaluate("""w=>{const B=probe;arena(1);const P=B.st.p,o=[];for(let i=0;i<30;i++)B.step(1/60);const m=Math.random;Math.random=()=>.1;B.inp.mx=1;B.inp.mz=0;for(let i=0;i<14;i++){P.inv=9;B.step(1/60)}P.vx=0;P.vz=0;if(w==='roll'){P.roll=.62;P.slide=0;P.f=Math.PI/2}else B.inp.jump=true;for(let i=0;i<64;i++){P.hp=100;P.inv=9;B.step(1/60);if(w==='roll'?i%6===2&&i<48:i>18&&i%6===0)o.push(shoot(P.x,P.y,P.z,4.6,.2,1.5))}Math.random=m;B.inp.mx=0;return o}""",w))
+            p.close()
     else:
         fl,ty,arr=mode.split(':')[:3] if ':' in mode else ('16','hob','dSpin,dSit,dGut,dArch,dKnee,dFace,dCurl,hit')
         p=page(f'f{fl}-torg-mage-d1');print(p.evaluate("()=>[...new Set(probe.foes.map(f=>f.type+(f.rig.after?'*':'')+(f.D.die||'')))].join(' ')"))
