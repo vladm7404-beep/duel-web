@@ -317,7 +317,7 @@ function drawMenu() {
 
 /** Выбор языка: сразу переводит всё, что на экране. */
 function applyLang() {
-  document.documentElement.lang = lang() === 'zh' ? 'zh-Hans' : lang(); document.title = tr('Дуэль в кадре'); const h = document.querySelector('h1'); h.textContent = tr('ДУЭЛЬ'); h.setAttribute('aria-label', tr('Дуэль в кадре')); document.querySelector('.tag').textContent = tr('В КАДРЕ');
+  document.documentElement.lang = lang() === 'zh' ? 'zh-Hans' : lang(); document.title = tr('За пределом'); const h = document.querySelector('h1'); h.textContent = tr('ПРЕДЕЛОМ'); document.documentElement.style.setProperty('--nl', h.textContent.length); h.setAttribute('aria-label', tr('За пределом')); document.querySelector('.tag').textContent = tr('ЗА');
   $('lang').lastChild.textContent = LANGS.find(l => l[0] === lang())[2]; $('gear').setAttribute('aria-label', tr('Настройки')); $('lang').setAttribute('aria-label', `${tr('Язык')}: ${LANGS.find(l => l[0] === lang())[1]}`);  $('suits').replaceChildren(); drawMenu(); drawBar();
 }
 function askLang(back = closeSheet) {
@@ -360,7 +360,7 @@ let token = 0;
 function showCode() {
   const url = (location.protocol === 'https:' ? location.origin + location.pathname : 'https://vladm7404-beep.github.io/duel-web/') + '?c=' + net.code; // из приложения зовём на сайт
   const share = btn('Отправить ссылку', async () => {
-    try { if (canShare()) await shareIt({ title: tr('Дуэль в кадре'), text: trf('Заходи в бой, код {0}', net.code), url }); else { await navigator.clipboard.writeText(url); share.textContent = tr('Ссылка скопирована'); } } catch { /* передумал */ }
+    try { if (canShare()) await shareIt({ title: tr('За пределом'), text: trf('Заходи в бой, код {0}', net.code), url }); else { await navigator.clipboard.writeText(url); share.textContent = tr('Ссылка скопирована'); } } catch { /* передумал */ }
   }, 'main');
   sheet(el('h2', { textContent: 'Ждём соперника', className: 'wait' }), el('p', { textContent: 'Второй игрок открывает игру, нажимает «По коду» и вводит:' }), el('div', { className: 'code', textContent: net.code }), el('p', { textContent: 'Не сворачивайте игру, пока он не войдёт.' }), row(share, btn('Отмена', () => leave(''))));
 }
@@ -579,7 +579,7 @@ for (const t of ['gesturestart', 'contextmenu', 'dblclick']) document.addEventLi
 // ---------- заставка ----------
 function splash(then) {
   const box = $('splash'), text = $('tapme');
-  box.querySelector('b').textContent = tr('ДУЭЛЬ'); box.querySelector('em').textContent = tr('В КАДРЕ'); box.setAttribute('aria-label', tr('Дуэль в кадре')); text.textContent = tr('Загрузка');
+  box.querySelector('b').textContent = tr('ПРЕДЕЛОМ'); document.documentElement.style.setProperty('--nl', tr('ПРЕДЕЛОМ').length); box.querySelector('em').textContent = tr('ЗА'); box.setAttribute('aria-label', tr('За пределом')); text.textContent = tr('Загрузка');
   const pics = ['art/menu.webp', ...HEROES.map(h => `art/h_${h}.webp`), ...WEAPONS.map(w => art('icon', w))], files = ['snd/boot.mp3', 'snd/menu.mp3', ...SOUNDS.map(n => `snd/${n}.mp3`)];
   let done = 0, ready = false, tapped = false; const all = pics.length + files.length, step = () => { $('fill').style.transform = `scaleX(${++done / all})`; };
   const go = () => { if (box.classList.contains('go')) return; box.classList.add('go'); then(); setTimeout(() => box.remove(), 500); };
