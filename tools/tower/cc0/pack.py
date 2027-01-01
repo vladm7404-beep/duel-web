@@ -36,7 +36,7 @@ def run(k,s):
                 elif 'noleaf' in v:d|=h
             p,u,n,i=sub(P,U,N,I[sel][~d if 'noleaf' in v else d])
         if s.get('bake'):
-            G_=int(np.ceil(np.sqrt(len(it))));cs=s['size']//G_;e=len(out);p,n,u,i,A,Q=bake(p,u,n,i,SRC,v['tri'],cs);u=(u+[e%G_,e//G_])/G_
+            G_=int(np.ceil(np.sqrt(len(it))));cs=s['size']//G_;e=len(out);p,n,u,i,A,Q=bake(p,u,n,i,SRC,v['tri'],cs,s.get('dense',0));u=(u+[e%G_,e//G_])/G_
             if new is None:new=np.zeros((s['size'],)*2+(3,),'u1'),np.zeros((s['size'],)*2+(3,),'u1')+np.array([128,128,255],'u1')
             for a_,b_ in zip(new,(A,Q)):a_[e//G_*cs:e//G_*cs+cs,e%G_*cs:e%G_*cs+cs]=b_
             n=n.astype(float)

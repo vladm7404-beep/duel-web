@@ -1177,5 +1177,108 @@
     "tri": 1500
    }
   }
+ },
+ "wizs": {
+  "src": "q_wizard",
+  "size": 1024,
+  "bake": 1,
+  "items": {
+   "wizs": {
+    "tri": 6500
+   }
+  }
+ },
+ "tbar": {
+  "src": "The_Dragons_Cellar",
+  "size": 2048,
+  "glow": "warm",
+  "items": {
+   "tbar": {
+    "tri": 48000
+   }
+  }
+ },
+ "tavr": {
+  "src": "Tawerna",
+  "size": 2048,
+  "items": {
+   "tavr": {
+    "tri": 44000,
+    "expr": "x<.39"
+   }
+  },
+  "rel": 1
+ },
+ "manr": {
+  "src": "Manor",
+  "size": 2048,
+  "items": {
+   "manr": {
+    "tri": 46000
+   }
+  },
+  "bake": 1
+ },
+ "twin": {
+  "src": "Twin",
+  "size": 2048,
+  "items": {
+   "twin": {
+    "tri": 48000
+   }
+  },
+  "bake": 1
+ },
+ "dawn": {
+  "src": "DawnV",
+  "size": 1024,
+  "rel": 1,
+  "bake": 1,
+  "dense": 1,
+  "items": {
+   "dawn": {
+    "tri": 26000,
+    "expr": "((abs(x)<.33)&(z<=.34)|(z<=-.3)&(abs(x)>=.33))&(y>-.45)"
+   }
+  }
+ },
+ "dawp": {
+  "src": "DawnV",
+  "size": 2048,
+  "rel": 1,
+  "bake": 1,
+  "dense": 1,
+  "items": {
+   "dawp": {
+    "tri": 40000,
+    "expr": "(abs(x)<.4)&(z>.34)&(y>-.45)"
+   }
+  }
+ },
+ "dawl": {
+  "src": "DawnV",
+  "size": 2048,
+  "rel": 1,
+  "bake": 1,
+  "dense": 1,
+  "items": {
+   "dawl": {
+    "tri": 40000,
+    "expr": "((x<-.33)&(z<=.34)|(x<=-.4))&(z>-.3)&(y>-.45)"
+   }
+  }
+ },
+ "dawr": {
+  "src": "DawnV",
+  "size": 2048,
+  "rel": 1,
+  "bake": 1,
+  "dense": 1,
+  "items": {
+   "dawr": {
+    "tri": 40000,
+    "expr": "((x>.33)&(z<=.34)|(x>=.4))&(z>-.3)&(y>-.45)"
+   }
+  }
  }
 }

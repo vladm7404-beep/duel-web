@@ -30,7 +30,7 @@ def raster(UV,S,ti,bc):
             for x in range(x0,x1+1):
                 px=x+.5;py=y+.5;v=((px-a[0])*(c[1]-a[1])-(py-a[1])*(c[0]-a[0]))/d;w=((b[0]-a[0])*(py-a[1])-(b[1]-a[1])*(px-a[0]))/d;u=1-v-w;m=min(u,v,w)
                 if m>-.02 or (m>-.35 and ti[y,x]<0):ti[y,x]=t;bc[y,x,0]=u;bc[y,x,1]=v;bc[y,x,2]=w
-def bake(P,U,N,I,img,tri,S):
+def bake(P,U,N,I,img,tri,S,dense=0):
     p,i=light(P,I,tri);fn=np.cross(p[i[:,1]]-p[i[:,0]],p[i[:,2]]-p[i[:,0]]);ar=np.linalg.norm(fn,axis=1);fn/=ar[:,None];vn=np.zeros((len(p),3))
     for k in range(3):np.add.at(vn,i[:,k],fn*ar[:,None])
     vn/=np.maximum(np.linalg.norm(vn,axis=1,keepdims=True),1e-9)
@@ -56,7 +56,11 @@ def bake(P,U,N,I,img,tri,S):
         s*=.96
     r=(uv-lo[c][:,None])*s+pad;r=np.where(rot[c][:,None,None],r[...,::-1],r);r+=pos[c][:,None];ti=np.full((S,S),-1);bc=np.zeros((S,S,3));raster(r,S,ti,bc)
     M=ti>=0;t=ti[M];b=bc[M];at=np.einsum('ij,ijk->ik',b,p[i[t]]);nn=np.einsum('ij,ijk->ik',b,vn[i[t]]);nn/=np.maximum(np.linalg.norm(nn,axis=1,keepdims=True),1e-9)
-    KD=cKDTree(P,balanced_tree=False,compact_nodes=False);D,j=KD.query(at,k=14,workers=-1);g=np.asarray(img).astype('f4');H,Wd=g.shape[:2];tx=.75/s
+    g=np.asarray(img).astype('f4');H,Wd=g.shape[:2];tx=.6/s
+    if dense:
+        fa=np.linalg.norm(np.cross(P[I[:,1]]-P[I[:,0]],P[I[:,2]]-P[I[:,0]]),axis=1);cs=np.cumsum(fa);rg=np.random.default_rng(5);n_=int(min(16e6,max(4e6,len(at)*3.2)));kk=np.searchsorted(cs,rg.random(n_)*cs[-1]).clip(0,len(I)-1);ab=rg.random((n_,2)).astype('f4');fl=ab.sum(1)>1;ab[fl]=1-ab[fl];b3=np.c_[1-ab.sum(1),ab]
+        mix=lambda X:np.einsum('ij,ijk->ik',b3,X[I[kk]]).astype('f4');P,U,N=mix(P),mix(U),mix(N)
+    KD=cKDTree(P,balanced_tree=False,compact_nodes=False);at=at.astype('f4');D,j=KD.query(at,k=8 if dense else 14,workers=-1)
     ww=np.exp(-(np.maximum(D-D[:,:1],0)/tx)**2)*np.where((N[j]*nn[:,None]).sum(2)<.1,1e-4,1);ww=(ww/ww.sum(1,keepdims=True)).astype('f4');cu=(U[j]%1.00001);C=(g[np.minimum((cu[...,1]*H).astype(int),H-1),np.minimum((cu[...,0]*Wd).astype(int),Wd-1)]*ww[...,None]).sum(1);HN=(N[j]*ww[...,None]).sum(1)
     # касательные по развёртке: как их считает three по производным
     d1=r[:,1]-r[:,0];d2=r[:,2]-r[:,0];e1=q[:,1]-q[:,0];e2=q[:,2]-q[:,0];dt=(d1[:,0]*d2[:,1]-d1[:,1]*d2[:,0]);dt=np.where(np.abs(dt)<1e-9,1e-9,dt)[:,None];TT=(e1*d2[:,1:]-e2*d1[:,1:])/dt;BB=(e2*d1[:,:1]-e1*d2[:,:1])/dt
