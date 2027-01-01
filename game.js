@@ -60,7 +60,7 @@ function drawMenu() {
 const store3 = () => shop(api, { beat: n => beat(n) || store.get('vse') === '1', id: me().id, name: label(me()) }, home);
 function home() { closeSheet(); drawMenu(); }
 /** Монета или алмаз крупно: крутится сама и под пальцем. */
-const MONEY = { coin: ['Монета башни', 'Чёрное железо в золотом ободке. С одной стороны глаз, с другой башня.', 'Монеты лежат в сундуках, их роняют вожаки и стражи этажей.'], gem: ['Алмаз предела', 'В глубине камня заперта тень башни. Поверните его и посмотрите сквозь грани.', 'Алмазы дают боссы: за первую победу на этаже больше, дальше по одному.'] };
+const MONEY = { coin: ['Монета башни', 'Тёмное железо в золотом ободке. С одной стороны глаз, с другой башня.', 'Монеты лежат в сундуках, их роняют вожаки и стражи этажей.'], gem: ['Алмаз предела', 'Осколок звёздного неба в золотых когтях. Говорят, в нём видно, что находится за пределом.', 'Алмазы дают боссы: за первую победу на этаже больше, дальше по одному.'] };
 function money(k) { play('mag_in', .6); const [name, say, how] = MONEY[k]; sheet(el('h2', { textContent: name }), el('div', { className: 'look' }, el('iframe', { className: 'pose', title: tr(name), tabIndex: -1, src: 'tower/ware.html#' + k })), el('p', { className: 'lookp', textContent: say }), el('p', { className: 'lookp dim', textContent: how }), row(btn('Назад', home))); }
 $('purse').onclick = () => money('coin'); $('jewel').onclick = () => money('gem');
 $('card').onclick = () => { play('swap', .5); heroes(); }; $('go').onclick = () => { wakeAudio(); climb(next()); };

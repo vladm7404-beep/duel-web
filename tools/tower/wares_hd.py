@@ -2,7 +2,7 @@
 import sys,os,subprocess,json,numpy as np
 from PIL import Image
 Image.MAX_IMAGE_PIXELS=None;s=open('/root/work/wares/mk.py').read();ns={};exec(s[s.index('N={'):s.index('\nfor n in sys.argv')],ns);N,PART=ns['N'],ns['PART']
-O='/home/claude/bashnya/hd/';os.makedirs(O,exist_ok=True);BIG=('pmana','pspeed','ppower','cind','brac');meta=json.load(open(O+'hd.json')) if os.path.exists(O+'hd.json') else {}
+O='/home/claude/bashnya/hd/';os.makedirs(O,exist_ok=True);BIG=('pmana','pspeed','ppower','cind','brac','coin','gem');meta=json.load(open(O+'hd.json')) if os.path.exists(O+'hd.json') else {}
 for n in sys.argv[1:] or N:
     d,a,g,L,_,th=N[n];src=d;d='/root/work/cc0/'+d;P=np.fromfile(d+'/pos.bin','<f4').reshape(-1,3);U=np.fromfile(d+'/uv.bin','<f4').reshape(-1,2);I=np.fromfile(d+'/idx.bin','<u4').reshape(-1,3)
     if n in PART:

@@ -3,13 +3,13 @@ import * as T from './three.module.min.js';
 import { geometry } from './skin.js';
 import { weapon, GRIP } from './arms.js';
 import { loadKit } from './kit.js';
-import { gem, coin } from './money.js';
 const tex = async (f, c) => { const x = await new T.TextureLoader().loadAsync('./' + f + '.jpg'); x.flipY = false; x.anisotropy = 8; if (c) x.colorSpace = T.SRGBColorSpace; return x; }, std = o => new T.MeshStandardMaterial(o);
 async function packed(n, tint, bright, glow = 0, metal = .2) { const [B, c, m, b] = await Promise.all([import(`./${n}.js`), tex(n + '_c', 1), tex(n + '_m'), tex(n + '_n')]), q = std({ map: c, metalnessMap: m, roughnessMap: m, normalMap: b, metalness: metal, roughness: 1, side: T.DoubleSide }); q.color.set(tint).multiplyScalar(bright); if (glow) { q.emissiveMap = c; q.emissive.set(tint); q.emissiveIntensity = glow; } const g = geometry(B); g.deleteAttribute('skinIndex'); g.deleteAttribute('skinWeight'); return new T.Mesh(g, q); }
 /** Осколок разлома: гроздь светящихся кристаллов. */
 function shard() { const g = new T.Group(), m = std({ color: '#5a1cd8', emissive: '#4a0cd0', emissiveIntensity: .5, roughness: .12, metalness: .2, flatShading: true }), m2 = std({ color: '#1878d8', emissive: '#0a50b0', emissiveIntensity: .5, roughness: .12, metalness: .2, flatShading: true }); for (const [x, z, h, r, a, b, c] of [[0, 0, .95, .15, 0, 0, 0], [.16, .04, .6, .1, .1, -.42, 1], [-.17, .03, .66, .1, .05, .4, 0], [.02, .16, .5, .085, .46, 0, 1], [-.03, -.16, .55, .09, -.44, .1, 0], [.2, -.12, .36, .07, -.35, -.6, 0], [-.2, .15, .34, .07, .4, .6, 1]]) { const q = new T.Mesh(new T.CylinderGeometry(r * .82, r * .6, h * .66, 6), c ? m2 : m), t = new T.Mesh(new T.ConeGeometry(r * .82, h * .34, 6), q.material), p = new T.Group(); q.position.y = h * .33; t.position.y = h * .83; p.add(q, t); p.position.set(x, -.42, z); p.rotation.set(a, 0, b); g.add(p); } return g; }
 const turned = (k, x, y, z) => async () => { const q = await weapon(k), g = new T.Group(); q.rotation.set(x, y, z, 'ZXY'); g.add(q); return g; };
-const MADE = { gem, coin, heal: () => weapon('x_pheal'), mana: () => weapon('x_pmana'), power: () => weapon('x_ppower'), speed: () => weapon('x_pspeed'), shard,
+const mint = (k, o) => async () => { const K = await loadKit({}, { [k]: o }); return new T.Mesh(K[k].g, K[k].m); };
+const MADE = { gem: mint('prsm', [1.5, '#ffffff', .6, { metalness: .4, roughness: .3 }]), coin: mint('mcoin', [1.6, '#ffffff', 0, { metalness: .5, roughness: .45 }]), heal: () => weapon('x_pheal'), mana: () => weapon('x_pmana'), power: () => weapon('x_ppower'), speed: () => weapon('x_pspeed'), shard,
   key: async () => { const q = await packed('key', '#ffd27a', 1.7, .35, .6); q.rotation.z = Math.PI / 2; const g = new T.Group(); g.add(q); return g; },
   skull: async () => { const K = await loadKit({}, { skul: [1.9, '#ffd98a', 0, { metalness: .35, roughness: .5 }] }); return new T.Mesh(K.skull.g, K.skull.m); },
   bookxp: turned('x_tomec', Math.PI / 2, 0, -Math.PI / 2), bookwyrm: () => weapon('x_tomed'), bookpt: turned('x_tomeb', 0, -Math.PI / 2, 0), bookfork: () => weapon('x_tomea') };

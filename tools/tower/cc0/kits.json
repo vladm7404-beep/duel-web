@@ -1136,5 +1136,26 @@
     "tri": 3600
    }
   }
+ },
+ "prsm": {
+  "src": "Celestial_Prism",
+  "size": 512,
+  "glow": "cyan",
+  "bake": 1,
+  "items": {
+   "prsm": {
+    "tri": 2400
+   }
+  }
+ },
+ "mcoin": {
+  "src": "Tower_Coin",
+  "size": 256,
+  "bake": 1,
+  "items": {
+   "mcoin": {
+    "tri": 700
+   }
+  }
  }
 }
