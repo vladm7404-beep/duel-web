@@ -111,7 +111,7 @@ const roster = () => [...STORY, ...GUESTS, ...mine()];
 /** Кто выбран сейчас. */
 export const me = () => roster().find(h => h.id === api.store.get('hero') && open(h)) || STORY[0];
 export const elem = h => HERO[OLD[h.el]], face = h => `tower/art/p_${h.body}.webp`, rank = h => level3(api, h.id);
-const label = h => h.own ? h.name : tr(h.name), skills = h => SKILLS[OLD[h.el]], look = h => h.story ? h.body : [h.arm, h.body, h.el].join('+');
+const label = h => h.own ? h.name : tr(h.name), skills = h => SKILLS[OLD[h.el]], look = h => h.story ? h.body : ['torg', h.body, h.el].join('+');
 const tag3 = h => h.el + (h.arm === h.el ? '' : '-w' + h.arm) + (h.body === h.el ? '' : '-b' + h.body);
 export { label };
 // ---------- вход в башню ----------
@@ -141,21 +141,22 @@ addEventListener('message', e => {
 // ---------- экран героев ----------
 const POSE_SND = new Set(['bolt', 'smash', 'swing', 'mag_in', 'shot_50', 'boom', 'hit', 'pump', 'shot_12', 'swap', 'chop', 'spin', 'shot_57', 'shot_556', 'shot_762']);
 /** Живая модель во вложенном окне. mid: во весь рост посередине. */
-function doll(mid) { const pic = api.el('iframe', { className: 'pose', title: tr('Герой'), tabIndex: -1 }); let live = false; const hear = e => { if (!pic.isConnected && live) { removeEventListener('message', hear); return; } if (sent(e, pic) && typeof e.data?.snd === 'string' && POSE_SND.has(e.data.snd)) api.play(e.data.snd, .55); }; addEventListener('message', hear);
-  return { pic, show(k) { if (live) pic.contentWindow.postMessage({ show: k }, '*'); else { live = true; pic.src = 'tower/pose.html#' + k + (mid ? '/mid' : ''); } } }; }
+function doll(mid) { const pic = api.el('iframe', { className: 'pose', title: tr('Герой'), tabIndex: -1 }); let live = false, want = ''; const hear = e => { if (!pic.isConnected && live) { removeEventListener('message', hear); return; } if (sent(e, pic) && typeof e.data?.hero === 'string' && e.data.hero !== want) pic.contentWindow.postMessage({ show: want }, '*'); if (sent(e, pic) && typeof e.data?.snd === 'string' && POSE_SND.has(e.data.snd)) api.play(e.data.snd, .55); }; addEventListener('message', hear);
+  /* moved: окно вынули из страницы, после возврата оно грузится заново, поэтому герой идёт сразу в адрес */
+  return { pic, show(k, moved) { want = k; if (live && !moved) pic.contentWindow.postMessage({ show: k }, '*'); else { live = true; pic.src = 'tower/pose.html#' + k + (mid ? '/mid' : ''); } } }; }
 export function heroes() {
   const { el, btn, sheet } = api; let now = me(), seen = null; const grids = [], foot = el('div', { className: 'row stick pair' }), curtain = el('div', { className: 'curtain' }), inner = el('div', { className: 'duo' }), view = doll(), facts = el('div', { className: 'facts' }), story = el('div', { className: 'story' }); inner.append(el('div', { className: 'scene3' }, view.pic, facts), story); curtain.append(inner);
   const pick = btn('Выбрать', () => { api.store.set('hero', now.id); api.play('mag_in', .6); api.home(); }, 'main');
   const mark = () => { for (const g of grids) for (const b of g.children) if (b.dataset.id) b.setAttribute('aria-pressed', b.dataset.id === now.id); pick.disabled = !open(now); foot.replaceChildren(btn('Назад', () => api.home()), pick); };
   function show(h, grid) {
-    if (seen === h.id) { seen = null; curtain.classList.remove('open'); return; } seen = h.id; now = h; mark(); if (curtain.previousElementSibling !== grid) { curtain.classList.remove('open'); grid.after(curtain); }
+    if (seen === h.id) { seen = null; curtain.classList.remove('open'); return; } seen = h.id; now = h; mark(); if (curtain.previousElementSibling !== grid) { curtain.classList.remove('open'); curtain.remove(); view.show(look(h), true); grid.after(curtain); } else view.show(look(h));
     const [name, c, bg, st, skill, does, tale] = elem(h); inner.style.setProperty('--c', c); inner.style.setProperty('--bg', bg);
     const line = (k, v) => el('p', { className: 'fact' }, el('small', { textContent: k }), el('b', { textContent: v }));
     facts.replaceChildren(el('strong', {}, label(h)), el('em', { textContent: name }), ...(h.story ? STATS.map((n, i) => { const d = el('div', { className: 'pip' }, el('span', { textContent: n }), el('i', {}), el('b', { textContent: String(st[i]) })); d.children[1].style.setProperty('--v', st[i] / 10); return d; }) : [line('Оружие', ARMS.find(a => a[0] === h.arm)[1]), line('Способности', skills(h).map(q => tr(q)).join(', '))]));
     const wait = !open(h); let sure = 0;
     story.replaceChildren(...(h.story ? [el('h4', {}, el('b', { textContent: skill })), el('p', { textContent: does }), ...relic(h.id), el('p', { className: 'tale', textContent: tale }), el('p', { className: 'note' }, tr('Способности') + ': ' + skills(h).map(q => tr(q)).join(' · '))] : wait ? [el('p', { className: 'note', textContent: trf('Ждёт вас в башне, на этаже {0}. Найдите его и подойдите.', h.floor) })] : []),
       ...(wait ? [] : [strip(api, h.id, h.el, () => tree(api, h.id, h.el, label(h), skills(h), heroes, face(h)))]), ...(h.own ? [btn('Удалить героя', e => { if (!sure++) { e.target.textContent = tr('Точно удалить?'); return; } api.store.set('own', JSON.stringify(json('own', []).filter(q => q.id !== h.id))); heroes(); }, 'gone')] : []));
-    requestAnimationFrame(() => { curtain.classList.add('open'); view.show(look(h)); setTimeout(() => curtain.isConnected && curtain.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 340); });
+    requestAnimationFrame(() => { curtain.classList.add('open'); setTimeout(() => curtain.isConnected && curtain.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 340); });
   }
   const grid = (list, more = []) => { const g = el('div', { className: 'climbers' }); for (const h of list) { const b = el('button', { type: 'button', className: open(h) ? '' : 'shut', onclick: () => { api.play('mag_in', .5); show(h, g); } }, el('img', { src: face(h), alt: '', loading: 'lazy' }), el('b', {}, label(h))); b.dataset.id = h.id; if (!open(h)) b.append(el('small', { textContent: trf('Этаж {0}', h.floor) })); g.append(b); } g.append(...more); grids.push(g); return g; };
   const own = mine(), plus = own.length < LIMIT ? [el('button', { type: 'button', className: 'plus', onclick: create }, el('i', { textContent: '+' }), el('b', { textContent: 'Создать своего' }))] : [];
@@ -164,10 +165,10 @@ export function heroes() {
 /** Свой герой: народ, облик, оружие, стихия и имя. Стихию потом не сменить: от неё зависит древо навыков. */
 function create() {
   const { el, btn, sheet } = api, h = { folk: 0, i: 0, arm: 'ella', el: 'torg' }, view = doll(true), name = el('input', { type: 'text', maxLength: 14, autocomplete: 'off', spellcheck: false, placeholder: tr('Имя героя') }); name.setAttribute('aria-label', tr('Имя героя'));
-  const rows = el('div', { className: 'maker' }), stand = el('div', { className: 'stand' }, view.pic), body = () => FOLK[h.folk][1][h.i], turn = d => { const n = FOLK[h.folk][1].length; h.i = (h.i + d + n) % n; draw(); };
+  let drawn = ''; const rows = el('div', { className: 'maker' }), stand = el('div', { className: 'stand' }, view.pic), body = () => FOLK[h.folk][1][h.i], turn = d => { const n = FOLK[h.folk][1].length; h.i = (h.i + d + n) % n; draw(); };
   const arrows = [el('button', { type: 'button', className: 'arrow l', onclick: () => turn(-1) }, '‹'), el('button', { type: 'button', className: 'arrow r', onclick: () => turn(1) }, '›')]; arrows[0].setAttribute('aria-label', tr('Прошлый облик')); arrows[1].setAttribute('aria-label', tr('Следующий облик')); stand.append(...arrows);
   const seg = (title, list, on, put) => el('div', { className: 'pickrow' }, el('b', { textContent: title }), el('div', { className: 'segs' }, ...list.map(([k, t]) => { const b = el('button', { type: 'button', textContent: t, onclick: () => { put(k); api.play('mag_in', .5); draw(); } }); b.setAttribute('aria-pressed', k === on); return b; })));
-  function draw() { const E = elem(h); stand.style.setProperty('--bg', E[2]); for (const a of arrows) a.hidden = FOLK[h.folk][1].length < 2; view.show([h.arm, body(), h.el].join('+'));
+  function draw() { const E = elem(h); stand.style.setProperty('--bg', E[2]); for (const a of arrows) a.hidden = FOLK[h.folk][1].length < 2; const k = look({ body: body(), el: h.el }); if (k !== drawn) view.show(drawn = k);
     const dots = el('div', { className: 'segs dots' }, ...ELEMS.map(k => { const e = elem({ el: k }), b = el('button', { type: 'button', style: `--c:${e[1]}`, onclick: () => { h.el = k; api.play('mag_in', .5); draw(); } }); b.setAttribute('aria-label', tr(e[0])); b.setAttribute('aria-pressed', k === h.el); return b; }));
     rows.replaceChildren(seg('Народ', FOLK.map((f, i) => [i, f[0]]), h.folk, k => { h.folk = k; h.i = 0; }), seg('Оружие', ARMS, h.arm, k => { h.arm = k; }), el('div', { className: 'pickrow' }, el('b', { textContent: 'Стихия' }), dots, el('p', {}, tr(E[0]) + ': ' + SKILLS[OLD[h.el]].map(q => tr(q)).join(', ')))); }
   sheet(el('h2', { textContent: 'Новый герой' }), stand, name, rows, el('div', { className: 'row stick pair' }, btn('Назад', heroes), btn('Создать', () => { const id = 'own' + Date.now().toString(36); api.store.set('own', JSON.stringify([...json('own', []), { id, name: name.value.trim().slice(0, 14) || tr(FOLK[h.folk][0]), body: body(), arm: h.arm, el: h.el }])); api.store.set('hero', id); api.play('win', .5); api.home(); }, 'main'))); draw();
