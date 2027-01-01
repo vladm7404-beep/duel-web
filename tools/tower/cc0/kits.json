@@ -1115,5 +1115,26 @@
     "tri": 4200
    }
   }
+ },
+ "grin": {
+  "src": "Grinocular",
+  "size": 1024,
+  "bake": 1,
+  "items": {
+   "grin": {
+    "tri": 3800
+   }
+  }
+ },
+ "crye": {
+  "src": "Abyssal_Crystal_Eye",
+  "size": 1024,
+  "glow": "cyan",
+  "bake": 1,
+  "items": {
+   "crye": {
+    "tri": 3600
+   }
+  }
  }
 }
