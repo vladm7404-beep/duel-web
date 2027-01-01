@@ -1,8 +1,9 @@
 // Оболочка игры «За пределом»: заставка, главное меню, звук и настройки. Герои и этажи в towerview.js, магазин в shopview.js, сама башня в папке tower.
 import { LANGS, guess, setLang, lang, tr, trf } from './lang.js';
 import { feel, awake, canFeel, setFeel, inApp } from './phone.js';
-import { wire, heroes, floors, climb, me, label, elem, face, rank, next, floorName, beat, inTower, newcomers, heroTag, grade } from './towerview.js';
+import { wire, heroes, floors, climb, me, label, face, rank, next, floorName, beat, inTower, newcomers, heroTag, grade, tag3 } from './towerview.js';
 import { shop } from './shopview.js';
+import { wireSide, gifts, tasks, events, seasons, calls, days } from './menuview.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); for (const k of ['textContent', 'alt']) if (k in props) e[k] = tr(props[k]); if (props.style) e.setAttribute('style', props.style); e.append(...kids.map(k => typeof k === 'string' ? tr(k) : k)); return e; };
@@ -48,16 +49,19 @@ function sheet(...kids) { $('sheet').replaceChildren(...kids); $('sheet').hidden
 function closeSheet() { $('sheet').hidden = true; $('sheet').replaceChildren(); $('menu').inert = false; }
 
 // ---------- главное меню ----------
-const SIGNS = { heroes: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>', shop: '<path d="M5 8h14l1 13H4zM8.5 8V6a3.5 3.5 0 0 1 7 0v2"/>', floors: '<path d="M6 21V7l3-3 3 3 3-3 3 3v14zM10 21v-5h4v5"/>' };
 /** Кто выбран, какой этаж следующий, сколько монет. */
 function drawMenu() {
   const h = me(), r = rank(h), n = next();
   $('coins').textContent = String(Math.max(0, store.get('gold') | 0)); $('gems').textContent = String(Math.max(0, store.get('gem') | 0));
-  $('card').replaceChildren(el('img', { src: face(h), alt: '' }), el('span', { className: 'who3' }, el('b', {}, label(h)), el('small', {}, el('i', { className: 'rk r' + grade(h), textContent: grade(h) }), ' ' + trf('Уровень {0}', r.lv) + ' · ' + tr(elem(h)[0])), el('i', {}, el('u', { style: `width:${r.need ? Math.round(r.xp / r.need * 100) : 100}%` }))), el('em', { textContent: 'Сменить' }));
-  $('go').replaceChildren(el('b', { textContent: 'Играть' }), el('small', {}, trf('Этаж {0}. {1}', n, floorName(n))));
-  $('tiles').replaceChildren(...[['heroes', 'Герои', heroes], ['shop', 'Магазин', store3], ['floors', 'Этажи', floors]].map(([k, t, fn]) => { const b = el('button', { type: 'button', className: k, onclick: () => { play('swap', .5); fn(); } }); b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${SIGNS[k]}</svg>`; b.append(el('b', { textContent: t })); return b; }));
+  const say = (e, t) => { const n = tr(t).length; e.style.setProperty('--fit', Math.min(1, 8.5 / n)); return e; }, hot = calls(), dot = on => on ? [el('span', { className: 'dot', textContent: '!' })] : [], tap = fn => () => { play('swap', .5); fn(); };
+  $('card').replaceChildren(el('span', { className: 'face' }, el('img', { src: face(h), alt: '' })), el('span', { className: 'who3' }, el('b', {}, label(h)), el('small', {}, el('i', { className: 'rk r' + grade(h), textContent: grade(h) }), ' ' + trf('Уровень {0}', r.lv)), el('span', { className: 'bar' }, el('u', { style: `width:${r.need ? Math.round(r.xp / r.need * 100) : 100}%` }), el('em', {}, r.need ? `${r.xp} / ${r.need}` : 'MAX'))));
+  const L = tr('Играть'), word = lang() === 'ru' ? el('img', { src: 'art/m_go.webp', alt: L }) : document.createTextNode(L);
+  $('go').replaceChildren(el('b', { className: lang() === 'ru' ? 'pic' : '' }, word), el('small', {}, trf('Этаж {0}. {1}', n, floorName(n)))); $('go').setAttribute('aria-label', `${L}. ${trf('Этаж {0}. {1}', n, floorName(n))}`);
+  $('tiles').replaceChildren(...[['heroes', 'Герои', heroes, r.free > 0], ['shop', 'Магазин', store3], ['floors', 'Этажи', floors]].map(([k, t, fn, on]) => say(el('button', { type: 'button', className: k, onclick: tap(fn) }, el('b', { textContent: t }), ...dot(on)), t)));
+  $('side').replaceChildren(...[['gift', 'Награды', gifts], ['task', 'Задания', tasks], ['event', 'События', events]].map(([k, t, fn]) => say(el('button', { type: 'button', className: k, onclick: tap(fn) }, el('b', { textContent: t }), ...dot(hot[k])), t)));
+  $('season').replaceChildren(el('b', { textContent: 'Сезон Башни' }), el('small', { style: `--fit:${Math.min(1, 16 / days().length)}` }, days()), ...dot(hot.season)); $('season').onclick = tap(seasons);
   // черновик: зал видит только хозяин игры по ссылке с ?vse, пока мы его обставляем
-  if (store.get('vse') === '1') $('tiles').append(el('button', { type: 'button', className: 'newhall', textContent: 'Зал новичков', onclick: () => { wakeAudio(); newcomers(); } }));
+  document.querySelector('.newhall')?.remove(); if (store.get('vse') === '1') $('season').after(el('button', { type: 'button', className: 'newhall', textContent: 'Зал новичков', onclick: () => { wakeAudio(); newcomers(); } }));
 }
 const store3 = () => shop(api, { beat: n => beat(n) || store.get('vse') === '1', id: me().id, name: label(me()), tag: heroTag() }, home);
 function home() { closeSheet(); drawMenu(); }
@@ -69,8 +73,8 @@ $('card').onclick = () => { play('swap', .5); heroes(); }; $('go').onclick = () 
 
 /** Выбор языка: сразу переводит всё, что на экране. */
 function applyLang() {
-  document.documentElement.lang = lang() === 'zh' ? 'zh-Hans' : lang(); document.title = tr('За пределом'); $('purse').setAttribute('aria-label', tr('Монета башни')); $('jewel').setAttribute('aria-label', tr('Алмаз предела')); const h = document.querySelector('h1'); h.textContent = tr('ПРЕДЕЛОМ'); document.documentElement.style.setProperty('--nl', h.textContent.length); h.setAttribute('aria-label', tr('За пределом')); document.querySelector('.tag').textContent = tr('ЗА');
-  const L = LANGS.find(l => l[0] === lang()); $('gear').querySelector('span').textContent = L[2]; $('gear').setAttribute('aria-label', `${tr('Настройки')}, ${tr('Язык')}: ${L[1]}`); drawMenu();
+  document.documentElement.lang = lang() === 'zh' ? 'zh-Hans' : lang(); document.title = tr('За пределом'); $('purse').setAttribute('aria-label', tr('Монета башни')); $('jewel').setAttribute('aria-label', tr('Алмаз предела')); const h = document.querySelector('h1'); h.textContent = tr('ПРЕДЕЛОМ'); h.setAttribute('aria-label', tr('За пределом'));
+  $('gear').setAttribute('aria-label', `${tr('Настройки')}, ${tr('Язык')}`); drawMenu();
 }
 function askLang(back) {
   sheet(el('h2', { textContent: 'Язык' }), el('div', { className: 'langs' }, ...LANGS.map(([k, name]) => { const b = el('button', { type: 'button', className: 'btn' + (k === lang() ? ' main' : ''), textContent: name, lang: k, onclick: () => { store.set('lang', k); setLang(k); applyLang(); back(); } }); b.setAttribute('aria-pressed', k === lang()); return b; })), row(btn('Назад', () => back())));
@@ -89,7 +93,7 @@ $('gear').onclick = settings;
 function splash() {
   const box = $('splash'), text = $('tapme');
   box.querySelector('b').textContent = tr('ПРЕДЕЛОМ'); box.querySelector('em').textContent = tr('ЗА'); box.setAttribute('aria-label', tr('За пределом')); text.textContent = tr('Загрузка');
-  const pics = ['art/menu.webp', face(me())], files = ['snd/boot.mp3', 'snd/menu.mp3', ...SOUNDS.map(n => `snd/${n}.mp3`)];
+  const pics = ['art/menu2.webp', 'art/m_play.webp', 'art/m_heroes.webp', 'art/m_shop.webp', 'art/m_floors.webp', 'art/m_season.webp', 'art/m_frame.webp', face(me())], files = ['snd/boot.mp3', 'snd/menu.mp3', ...SOUNDS.map(n => `snd/${n}.mp3`)];
   let done = 0, ready = false, tapped = false; const all = pics.length + files.length, step = () => { $('fill').style.transform = `scaleX(${++done / all})`; };
   const go = () => { if (box.classList.contains('go')) return; box.classList.add('go'); setTimeout(() => box.remove(), 500); };
   const jobs = [...pics.map(u => new Promise(r => { const im = new Image(); im.onload = im.onerror = r; im.src = u; }).then(step)), ...files.map(u => fetch(u).then(r => r.arrayBuffer()).catch(() => {}).then(step))];
@@ -101,7 +105,7 @@ function splash() {
 }
 
 // ---------- старт ----------
-const api = { $, el, tr, trf, btn, row, play, awake, store, sheet, closeSheet, home }; wire(api);
+const api = { $, el, tr, trf, btn, row, play, awake, store, sheet, closeSheet, home }; wire(api); wireSide(api, home, next, () => tag3(me()));
 setLang(store.get('lang') || guess()); applyLang(); splash();
 // Для автотестов: только чтение.
 window.duel = { get info() { return { sounds: Object.keys(audio.buf).length, tune: tune.key, tower: inTower(), hero: me(), next: next() }; } };

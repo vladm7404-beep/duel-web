@@ -1,4 +1,5 @@
 // Башня: герои, этажи, вход в бой и возвращение. Сама башня живёт в папке tower, открывается поверх меню; герой, оружие, тело и сложность уходят в адресе.
+import { passed } from './menuview.js';
 import { RANKS, rankNow, side } from './tower/rank.js';
 import { strip, tree, earn, pass, readBook, hero as level3 } from './growview.js';
 import { gear, owned, worn, ware } from './shopview.js';
@@ -116,7 +117,7 @@ const roster = () => [...STORY, ...GUESTS, ...mine()];
 export const me = () => roster().find(h => h.id === api.store.get('hero') && open(h)) || STORY[0];
 export const elem = h => HERO[OLD[h.el]], face = h => `tower/art/p_${h.body}.webp`, rank = h => level3(api, h.id);
 const label = h => h.own ? h.name : tr(h.name), skills = h => SKILLS[OLD[h.el]], look = h => h.story ? h.body : ['torg', h.body, h.el].join('+');
-const tag3 = h => h.el + (h.arm === h.el ? '' : '-w' + h.arm) + (h.body === h.el ? '' : '-b' + h.body);
+export const tag3 = h => h.el + (h.arm === h.el ? '' : '-w' + h.arm) + (h.body === h.el ? '' : '-b' + h.body);
 export { label };
 // ---------- вход в башню ----------
 let tower = null, after = 0, level = 1, first = 0; 
@@ -148,6 +149,7 @@ addEventListener('message', e => {
   if (d.wear && typeof d.wear === 'object') worn(api, d.wear);
   if (d.altar) { first ||= 1; saga('altar'); return; }
   if (typeof d.book === 'string') { const w = ware(d.book), k = w?.gem ? 'gem' : 'gold', ok = w?.s === 'book' && (api.store.get(k) | 0) >= w.cost && readBook.use(api, me().id, w.k, w.xp); tower.contentWindow.postMessage({ booked: 1, ok: !!ok, gem: !!w?.gem, cost: w?.cost | 0 }, '*'); return; }
+  if (d.xp > 0 || d.win >= 1) passed(d);
   if (d.xp > 0) earn(api, me().id, +d.xp);
   if (GUESTS.some(g => g.body === d.met) && !met().includes(d.met)) api.store.set('met', JSON.stringify([...met(), d.met]));
   if (d.win >= 1 && d.win <= LAST) { const by = climbs(), q = by[me().id] ||= { t: {}, h: {} }, any = json('tower', {}), s = Math.round(d.time) || 0; q.t[d.win] = Math.min(q.t[d.win] || 1e9, s); q.h[d.win] = Math.max(q.h[d.win] ?? 0, level); any[d.win] = Math.min(any[d.win] || 1e9, s); api.store.set('tower.by', JSON.stringify(by)); api.store.set('tower', JSON.stringify(any)); }
