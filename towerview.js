@@ -98,12 +98,15 @@ const RELIC = {
 };
 const relic = k => { const q = RELIC[k], { el } = api; return q ? [el('div', { className: 'relic' }, el('img', { src: `art/i3_${q[0]}.webp`, alt: '' }), el('div', {}, el('b', { textContent: q[1] }), el('small', { textContent: q[2] })), el('p', { textContent: q[3] }))] : []; };
 /** Призванные: вне сюжета. floor: этаж, где герой ждёт; без него открыт сразу. Чьими способностями бьёт, решает стихия el, чьим оружием: arm. */
-const GUESTS = [
-  { id: 'gvoin', name: 'Рыцарь', body: 'voin', arm: 'ella', el: 'kon' }, { id: 'gelfw', name: 'Эльфийка', body: 'elfw', arm: 'vados', el: 'lulu' },
-  { id: 'ggnom', name: 'Дворф', body: 'gnom', arm: 'torg', el: 'zuza', floor: 3 }, { id: 'gorkk', name: 'Орк', body: 'orkk', arm: 'torg', el: 'ella', floor: 7 }, { id: 'gnaem', name: 'Наёмник', body: 'naem', arm: 'ella', el: 'vados', floor: 12 } ];
+const GUESTS = [ // имена рабочие: придумаем вместе с автором
+  { race: 0, name: 'Рыцарь', body: 'voin', arm: 'ella', el: 'kon' }, { race: 0, name: 'Травница', body: 'cele', arm: 'ella', el: 'zuza', floor: 4 }, { race: 0, name: 'Странник', body: 'star', arm: 'torg', el: 'torg', floor: 11 }, { race: 0, name: 'Наёмник', body: 'naem', arm: 'ella', el: 'vados', floor: 12 }, { race: 0, name: 'Бродяга', body: 'nae2', arm: 'lulu', el: 'kon', floor: 18 }, { race: 0, name: 'Незнакомец', body: 'luch', arm: 'vados', el: 'ella', floor: 21 },
+  { race: 1, name: 'Эльфийка', body: 'elfw', arm: 'vados', el: 'lulu' }, { race: 1, name: 'Лесной эльф', body: 'elfm', arm: 'vados', el: 'vados', floor: 16 }, { race: 1, name: 'Северный эльф', body: 'nelf', arm: 'torg', el: 'torg', floor: 26 },
+  { race: 2, name: 'Орк', body: 'orkk', arm: 'torg', el: 'ella', floor: 7 },
+  { race: 3, name: 'Дворф', body: 'gnom', arm: 'torg', el: 'zuza', floor: 3 }, { race: 3, name: 'Рыжебород', body: 'dwar', arm: 'torg', el: 'kon', floor: 9 },
+  { race: 4, name: 'Рыжая рысь', body: 'cat2', arm: 'ella', el: 'lulu', floor: 8 }, { race: 4, name: 'Серебряная рысь', body: 'cat1', arm: 'ella', el: 'vados', floor: 17 }, { race: 4, name: 'Степной волк', body: 'wol1', arm: 'torg', el: 'kon', floor: 22 } ].map(g => ({ id: 'g' + g.body, ...g })), RACES = ['Люди', 'Эльфы', 'Орки', 'Дворфы', 'Зверолюды'];
 const ARMS = [['ella', 'Парные клинки'], ['torg', 'Топор'], ['vados', 'Пистолеты'], ['lulu', 'Автомат']], ELEMS = ['torg', 'lulu', 'zuza', 'kon', 'ella', 'vados'];
 /** Народы для своего героя: у каждого несколько обликов. */
-const FOLK = [['Человек', ['voin', 'nae2', 'naem', 'star', 'cele']], ['Эльф', ['elfm', 'elfw']], ['Орк', ['orkk']], ['Дворф', ['gnom', 'dwar']], ['Зверолюд', ['cat2']]], LIMIT = 3;
+const FOLK = [['Человек', ['voin', 'nae2', 'naem', 'star', 'cele']], ['Эльф', ['elfm', 'elfw', 'nelf']], ['Орк', ['orkk']], ['Дворф', ['gnom', 'dwar']], ['Зверолюд', ['cat2', 'cat1', 'wol1']]], LIMIT = 3;
 const STORY = [['vik', 'Торгрим'], ['sancho', 'Элла Санчо'], ['vados', 'ВАдос'], ['kon', 'Константиныч'], ['lulu', 'Люлю'], ['zuza', 'Зуза']].map(([id, name]) => ({ id, name, body: CLIMB[id], arm: CLIMB[id], el: CLIMB[id], story: 1 }));
 const mine = () => { const l = json('own', []); return Array.isArray(l) ? l.filter(h => h && h.id && CLIMB[OLD[h.el]] && CLIMB[OLD[h.arm]]).map(h => ({ ...h, own: 1 })) : []; };
 const met = () => json('met', []), open = h => !h.floor || api.store.get('vse') === '1' || met().includes(h.body);
@@ -159,8 +162,11 @@ export function heroes() {
     requestAnimationFrame(() => { curtain.classList.add('open'); setTimeout(() => curtain.isConnected && curtain.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 340); });
   }
   const grid = (list, more = []) => { const g = el('div', { className: 'climbers' }); for (const h of list) { const b = el('button', { type: 'button', className: open(h) ? '' : 'shut', onclick: () => { api.play('mag_in', .5); show(h, g); } }, el('img', { src: face(h), alt: '', loading: 'lazy' }), el('b', {}, label(h))); b.dataset.id = h.id; if (!open(h)) b.append(el('small', { textContent: trf('Этаж {0}', h.floor) })); g.append(b); } g.append(...more); grids.push(g); return g; };
+  let race = Math.max(0, GUESTS.find(g => g.id === now.id)?.race ?? 0); const hold = el('div', { className: 'guests' }), tabs = el('div', { className: 'segs races' }, ...RACES.map((t, i) => el('button', { type: 'button', textContent: t, onclick: () => { race = i; api.play('mag_in', .5); people(); } })));
+  /** Призванные одной расы: остальные ждут под своими кнопками. */
+  const people = () => { [...tabs.children].forEach((b, i) => b.setAttribute('aria-pressed', i === race)); const old = hold.firstElementChild; if (old) { grids.splice(grids.indexOf(old), 1); if (hold.contains(curtain)) { curtain.remove(); curtain.classList.remove('open'); seen = null; } } hold.replaceChildren(grid(GUESTS.filter(g => g.race === race))); mark(); }; people();
   const own = mine(), plus = own.length < LIMIT ? [el('button', { type: 'button', className: 'plus', onclick: create }, el('i', { textContent: '+' }), el('b', { textContent: 'Создать своего' }))] : [];
-  sheet(el('h2', { textContent: 'Герои' }), el('h3', { className: 'who', textContent: 'Герои истории' }), grid(STORY), el('h3', { className: 'who', textContent: 'Призванные' }), grid(GUESTS), el('h3', { className: 'who', textContent: 'Ваши герои' }), grid(own, plus), foot); mark();
+  sheet(el('h2', { textContent: 'Герои' }), el('h3', { className: 'who', textContent: 'Герои истории' }), grid(STORY), el('h3', { className: 'who', textContent: 'Призванные' }), tabs, hold, el('h3', { className: 'who', textContent: 'Ваши герои' }), grid(own, plus), foot); mark();
 }
 /** Свой герой: народ, облик, оружие, стихия и имя. Стихию потом не сменить: от неё зависит древо навыков. */
 function create() {

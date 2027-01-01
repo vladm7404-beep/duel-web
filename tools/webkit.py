@@ -11,6 +11,11 @@ def wait_frame(p, name):
             if name in x.url: return x
         p.wait_for_timeout(200)
     raise AssertionError('не открылось: ' + name)
+def still(p):
+    """Живая модель рисуется процессором и не даёт снять экран: на время снимка замирает."""
+    for x in p.frames:
+        if 'pose.html' in x.url: x.evaluate('window.hold = 1')
+    p.wait_for_timeout(1500)
 def enter(p):
     p.locator('#splash.ready').wait_for(timeout=20000)
     if not p.locator('#splash.play').count(): p.locator('#splash').click()
@@ -20,7 +25,7 @@ with sync_playwright() as pw:
     p.on('pageerror', lambda e: errs.append(str(e))); p.goto(f'http://127.0.0.1:{s.server_port}/'); enter(p); p.wait_for_timeout(500); os.makedirs(ROOT + '/shots', exist_ok=True); p.screenshot(path=ROOT + '/shots/18-webkit.png')
     fit = "()=>{const r=e=>e.getBoundingClientRect();return scrollY===0&&['#card','#go','#tiles'].every(q=>{const b=r(document.querySelector(q));return b.top>=0&&b.bottom<=innerHeight+1&&b.right<=innerWidth+1})}"
     assert p.evaluate(fit), 'меню не помещается'
-    p.locator('#tiles .heroes').click(); p.locator('[data-id=gvoin]').click(); p.wait_for_timeout(8000); p.screenshot(path=ROOT + '/shots/18-webkit-heroes.png'); p.locator('.plus').click(); p.wait_for_timeout(6000); p.screenshot(path=ROOT + '/shots/18-webkit-maker.png'); p.get_by_role('button', name='Назад').click(); p.get_by_role('button', name='Назад').click()
+    p.locator('#tiles .heroes').click(); p.locator('[data-id=gvoin]').click(); p.wait_for_timeout(8000); still(p); p.screenshot(path=ROOT + '/shots/18-webkit-heroes.png'); p.locator('.plus').click(); p.wait_for_timeout(6000); still(p); p.screenshot(path=ROOT + '/shots/18-webkit-maker.png'); p.get_by_role('button', name='Назад').click(); p.get_by_role('button', name='Назад').click()
     p.locator('#go').click(); f = p.frame_locator('.tower3d'); f.get_by_role('button', name='Смотреть').click(timeout=180000); p.wait_for_timeout(3000)
     fr = next(x for x in p.frames if 'altar.html' in x.url); p.on('console', lambda m: 'THREE.WebGLProgram' in m.text and errs.append(m.text[:300]))
     fr.evaluate("probe.late()")

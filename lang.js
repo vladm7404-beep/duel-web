@@ -2,6 +2,20 @@
 export const LANGS = [['en', 'English', 'EN'], ['ru', 'Русский', 'RU'], ['uk', 'Українська', 'UA'], ['fr', 'Français', 'FR'], ['es', 'Español', 'ES'], ['pt', 'Português', 'PT'], ['zh', '简体中文', '中文']];
 // русский | English | українська | français | 简体中文 | español | português
 const ROWS = [
+  ['Зверолюды', 'Beastfolk', 'Звіролюди', 'Bestiaux', '兽耳族', 'Bestiales', 'Ferinos'],
+  ['Дворфы', 'Dwarves', 'Дворфи', 'Nains', '矮人', 'Enanos', 'Anões'],
+  ['Орки', 'Orcs', 'Орки', 'Orques', '兽人', 'Orcos', 'Orcs'],
+  ['Эльфы', 'Elves', 'Ельфи', 'Elfes', '精灵', 'Elfos', 'Elfos'],
+  ['Люди', 'Humans', 'Люди', 'Humains', '人类', 'Humanos', 'Humanos'],
+  ['Степной волк', 'Steppe wolf', 'Степовий вовк', 'Loup des steppes', '草原狼', 'Lobo estepario', 'Lobo da estepe'],
+  ['Серебряная рысь', 'Silver lynx', 'Срібна рись', 'Lynx argenté', '银猞猁', 'Lince plateado', 'Lince prateado'],
+  ['Рыжая рысь', 'Red lynx', 'Руда рись', 'Lynx roux', '红猞猁', 'Lince rojo', 'Lince vermelho'],
+  ['Рыжебород', 'Redbeard', 'Рудобород', 'Barbe-rousse', '红胡子', 'Barbarroja', 'Barba-ruiva'],
+  ['Северный эльф', 'Northern elf', 'Північний ельф', 'Elfe du Nord', '北方精灵', 'Elfo del norte', 'Elfo do norte'],
+  ['Лесной эльф', 'Forest elf', 'Лісовий ельф', 'Elfe des bois', '森林精灵', 'Elfo del bosque', 'Elfo da floresta'],
+  ['Бродяга', 'Drifter', 'Волоцюга', 'Vagabond', '流浪者', 'Vagabundo', 'Vagante'],
+  ['Странник', 'Wanderer', 'Мандрівник', 'Voyageur', '旅人', 'Caminante', 'Andarilho'],
+  ['Травница', 'Herbalist', 'Травниця', 'Herboriste', '草药师', 'Herbolaria', 'Herbalista'],
   ['Эльфийка', 'Elf archer', 'Ельфійка', 'Elfe', '精灵女弓手', 'Elfa', 'Elfa'],
   ['Дворф', 'Dwarf', 'Дворф', 'Nain', '矮人', 'Enano', 'Anão'],
   ['Орк', 'Orc', 'Орк', 'Orque', '兽人', 'Orco', 'Orc'],

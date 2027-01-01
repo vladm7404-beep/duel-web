@@ -6,7 +6,7 @@ import { weapon } from './arms.js';
 import { makeHands } from './grip.js';
 import { tr } from './words.js';
 /** Этаж: тело, имя, оружие в руках. */
-export const MEET = { 3: ['gnom', 'Дворф', 'waxe'], 7: ['orkk', 'Орк', 'waxe'], 12: ['naem', 'Наёмник', 'wdag'] };
+export const MEET = { 3: ['gnom', 'Дворф', 'waxe'], 4: ['cele', 'Травница', 'wdag'], 7: ['orkk', 'Орк', 'waxe'], 8: ['cat2', 'Рыжая рысь', 'wdag'], 9: ['dwar', 'Рыжебород', 'waxe'], 11: ['star', 'Странник', 'waxe'], 12: ['naem', 'Наёмник', 'wdag'], 16: ['elfm', 'Лесной эльф', 'wdag'], 17: ['cat1', 'Серебряная рысь', 'wdag'], 18: ['nae2', 'Бродяга', 'wdag'], 21: ['luch', 'Незнакомец', 'wdag'], 22: ['wol1', 'Степной волк', 'waxe'], 26: ['nelf', 'Северный эльф', 'waxe'] };
 const known = () => { try { return JSON.parse(window.name).know || []; } catch { return []; } };
 export async function makeMeet({ T, FL, scene, chunks, nbr, solids, foes, hero, sparks, flash, tone, msg, tell, puff, V }) {
   const M = MEET[FL]; if (!M || known().includes(M[0])) return null; const [id, name, arm] = M, W = WHO[id], file = W.js || id;

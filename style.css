@@ -102,3 +102,4 @@ html[lang^=zh] h1{font-size:clamp(4rem,26vw,8rem);letter-spacing:0;transform:non
 .scene3{display:block;min-height:0}.scene3 .pose{position:relative;display:block;height:min(33rem,62vh)}.scene3 .facts{margin:0;padding:.2rem 1rem .6rem;grid-template-columns:1fr 1fr;gap:.6rem 1rem}.scene3 .facts strong{grid-column:1/-1;font-size:1.7rem;margin-bottom:-.3rem}.scene3 .facts em{grid-column:1/-1;font-size:1rem;margin:0}.scene3 .fact:last-child{grid-column:1/-1}.duo{background:radial-gradient(110% 24rem at 50% 15rem,var(--bg),#0d0b12 78%)}
 .stand{height:min(29rem,56vh)}.curtain{scroll-margin-block:.6rem 5.5rem}
 @media (orientation:landscape) and (max-height:520px){.scene3{display:grid;grid-template-columns:1fr 1fr;align-items:center}.scene3 .pose{height:78vh}.stage3,.stand{height:74vh}}
+.guests{display:block}.segs.races button{flex:1 1 28%}
