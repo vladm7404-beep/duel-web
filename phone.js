@@ -15,8 +15,6 @@ export function feel(kind, now = performance.now()) {
   else if (canFeel()) navigator.vibrate(f[2] ? [f[1], f[2] - f[1], f[1]] : f[1]); else return false;
   return true;
 }
-/** Отдача зависит от того, сколько урона уносит один выстрел. */
-export const recoil = w => { const n = w.cal.damage * w.pellets; return n >= 40 ? 'heavy' : n >= 13 ? 'medium' : 'light'; };
 
 let lock = null, want = false;
 /** Экран не гаснет, пока идёт бой. После сворачивания браузер отпускает его сам, поэтому берём снова. */

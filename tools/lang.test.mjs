@@ -7,14 +7,14 @@ test('каждая надпись переведена на все языки, �
 });
 test('в коде нет надписей мимо словаря', () => {
   const have = new Set(rows.map(r => r[0]));
-  for (const f of ['core.js', 'game.js', 'ghosts.js', 'suits.js', 'maze.js', 'mazeview.js', 'phone.js', 'team.js', 'teamnet.js', 'teamview.js']) for (const line of fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8').split('\n')) {
+  for (const f of ['game.js', 'towerview.js', 'growview.js', 'shopview.js', 'phone.js']) for (const line of fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8').split('\n')) {
     const code = line.replace(/(^|\s)\/\/ .*$/, '').replace(/^\s*(\/\*\*|\*).*$/, '').replace(/\/\*.*?\*\//g, '');
     for (const m of code.match(/'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`/g) || []) if (CYR.test(m.replace(/\$\{.*?\}/g, ''))) assert.ok(have.has(m.slice(1, -1)), `${f}: ${m}`);
   }
 });
-test('язык телефона', () => { assert.equal(guess(['uk-UA', 'en']), 'uk'); assert.equal(guess(['zh-Hans-CN']), 'zh'); assert.equal(guess(['de-DE', 'fr-FR']), 'fr'); assert.equal(guess(['ja']), 'en'); assert.equal(guess(['pt-BR']), 'pt'); assert.equal(guess(['es-MX']), 'es'); setLang('en'); assert.equal(tr('Готов'), 'Ready'); assert.equal(trf('Волна {0}', 3), 'Wave 3'); assert.equal(tr('9×19'), '9×19'); setLang('ru'); assert.equal(tr('Готов'), 'Готов'); });
+test('язык телефона', () => { assert.equal(guess(['uk-UA', 'en']), 'uk'); assert.equal(guess(['zh-Hans-CN']), 'zh'); assert.equal(guess(['de-DE', 'fr-FR']), 'fr'); assert.equal(guess(['ja']), 'en'); assert.equal(guess(['pt-BR']), 'pt'); assert.equal(guess(['es-MX']), 'es'); setLang('en'); assert.equal(tr('Назад'), 'Back'); assert.equal(trf('Уровень {0}', 3), 'Level 3'); assert.equal(tr('9×19'), '9×19'); setLang('ru'); assert.equal(tr('Назад'), 'Назад'); });
 test('надписи башни тоже в словаре', () => {
   const have = new Set(rows.map(r => r[0])), dir = new URL('../tower/', import.meta.url);
-  for (const f of ['play.js', 'tron.js', 'levels.js', 'altar.js', 'talk.js', 'zal.js', 'cls.js', 'skills.js', 'shop.js']) for (const m of fs.readFileSync(new URL(f, dir), 'utf8').matchAll(/(?:tr|trf|name:|hint:|eliteName:|text:|who:|about:|throws:)\(?\s?'([^']*[А-Яа-яЁё][^']*)'/g)) assert.ok(have.has(m[1]), `${f}: ${m[1]}`);
+  for (const f of ['play.js', 'tron.js', 'levels.js', 'altar.js', 'talk.js', 'zal.js', 'cls.js', 'skills.js', 'shop.js', 'meet.js']) for (const m of fs.readFileSync(new URL(f, dir), 'utf8').matchAll(/(?:tr|trf|name:|hint:|eliteName:|text:|who:|about:|throws:)\(?\s?'([^']*[А-Яа-яЁё][^']*)'/g)) assert.ok(have.has(m[1]), `${f}: ${m[1]}`);
   for (const f of ['play.html', 'tron.html', 'altar.html', 'zal.html']) for (const m of fs.readFileSync(new URL(f, dir), 'utf8').matchAll(/(?:<(?:h1|p|button|span)[^>]*>|aria-label=")([^<"]*[А-Яа-яЁё][^<"]*)/g)) assert.ok(have.has(m[1]), `${f}: ${m[1]}`);
 });
