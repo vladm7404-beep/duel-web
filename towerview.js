@@ -131,18 +131,19 @@ function frame(title, name, src) { const old = tower; tower = api.el('iframe', {
 /** Зал призвания: сам открывается перед шестым этажом, пока у героя нет класса. */
 function calling(n = 0) { after = n; const h = me(); frame(tr('Зал призвания'), { why: n ? trf('Перед этажом {0} герой выбирает класс', n) : '', hero: h.story ? '' : label(h) }, 'tower/zal.html#' + tag3(h)); }
 export function climb(n) {
-  const h = me(), way = paths()[h.id]; if (!api.store.get('saga')) { first = n; saga(); return; } if (n >= 6 && !way) { calling(n); return; } level = hard();
+  const h = me(), way = paths()[h.id]; if (n === 1 && saw(h) < 2) { first = n; if (saw(h)) middle(); else saga('wake'); return; } if (n >= 6 && !way) { calling(n); return; } level = hard();
   frame(trf('Этаж {0}', n), { title: trf('Этаж {0}. {1}', n, floorName(n)), wait: tr('Загружаю этаж…'), hard: trf('Сложность: {0}', tr(HARD[level][0])), grow: pass(api, h.id), gear: gear(api), own: owned(api), know: api.store.get('vse') === '1' ? [] : met() }, `tower/play.html#f${n}-${tag3(h)}${way ? '-' + way : ''}-d${level}`);
 }
 /** Зал новичков (черновик): герой гуляет до первого этажа и сам подходит к алтарю. */
-export function newcomers() { first = 0; frame(tr('Зал новичков'), { gear: gear(api) }, 'tower/novik.html#' + tag3(me())); }
-/** Завязка: играет сама при первом входе в башню, потом по кнопке на экране этажей. */
-function saga() { api.store.set('saga', '1'); frame(tr('Башня предела'), {}, 'tower/altar.html'); }
-function descend() { if (!tower) return; tower.src = 'about:blank'; tower.remove(); tower = null; api.$('menu').inert = false; api.awake(false); if (first) { const n = first; first = 0; climb(n); return; } api.home(); }
+export function newcomers(n = 0) { first = n; frame(tr('Зал новичков'), { gear: gear(api) }, 'tower/novik.html#' + tag3(me())); }
+/** Завязка у каждого героя своя, играет один раз, до его первого этажа: дорога и пробуждение, потом зал новичков (пока черновик, только с ?vse), потом алтарь. saga.by: 1 очнулся, 2 был у алтаря. */
+let part = ''; const saw = h => count(h.id) ? 2 : json('saga.by', {})[h.id] | 0, middle = () => api.store.get('vse') === '1' ? newcomers(first) : saga('altar');
+function saga(p) { const h = me(); part = p; api.store.set('saga.by', JSON.stringify({ ...json('saga.by', {}), [h.id]: p === 'wake' ? 1 : 2 })); frame(tr('Башня предела'), {}, `tower/altar.html#${p}-${tag3(h)}`); }
+function descend() { if (!tower) return; const was = part; part = ''; if (was === 'wake') { middle(); return; } if (/novik/.test(tower.src)) first = 0; tower.src = 'about:blank'; tower.remove(); tower = null; api.$('menu').inert = false; api.awake(false); if (first) { const n = first; first = 0; climb(n); return; } api.home(); }
 addEventListener('message', e => {
   if (!tower || !sent(e, tower)) return; const d = e.data || {};
   if (d.wear && typeof d.wear === 'object') worn(api, d.wear);
-  if (d.altar) { first = 1; saga(); return; }
+  if (d.altar) { first ||= 1; saga('altar'); return; }
   if (typeof d.book === 'string') { const w = ware(d.book), k = w?.gem ? 'gem' : 'gold', ok = w?.s === 'book' && (api.store.get(k) | 0) >= w.cost && readBook.use(api, me().id, w.k, w.xp); tower.contentWindow.postMessage({ booked: 1, ok: !!ok, gem: !!w?.gem, cost: w?.cost | 0 }, '*'); return; }
   if (d.xp > 0) earn(api, me().id, +d.xp);
   if (GUESTS.some(g => g.body === d.met) && !met().includes(d.met)) api.store.set('met', JSON.stringify([...met(), d.met]));
