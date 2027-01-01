@@ -1,12 +1,12 @@
 // Отряды: враги стоят и ходят не по одному, а вместе, как охрана замка. Впереди бойцы, за ними стрелок, позади шаман или маг.
 const R = n => Math.random() * n, any = l => l[R(l.length) | 0];
 /** Кто с кем ходит. Чужие в один отряд не попадают. */
-const KIN = { goblin: ['gob', 'gobthief', 'gobarch', 'gobsham', 'hob', 'hobchief'], beast: ['spider', 'leech', 'flower', 'spitter'], ghost: ['ghost'], ash: ['book', 'mage'], fire: ['imp', 'spitfire'], ice: ['frost', 'frostbow'], clock: ['clock', 'turret'], throne: ['seraph', 'herald'], sea: ['drown'], dead: ['skel', 'bow', 'skelr', 'bowr', 'zomb', 'necro', 'dskl', 'brute'] };
+const KIN = { goblin: ['gob', 'gobthief', 'gobarch', 'gobsham', 'gobeld', 'hob', 'hobchief'], beast: ['spider', 'leech', 'flower', 'spitter'], ghost: ['ghost'], ash: ['book', 'mage'], fire: ['imp', 'spitfire'], ice: ['frost', 'frostbow'], clock: ['clock', 'turret'], throne: ['seraph', 'herald'], sea: ['drown'], curse: ['hollow', 'eye'], night: ['reaper'], dead: ['skel', 'bow', 'skelr', 'bowr', 'zomb', 'necro', 'dskl', 'brute', 'rev', 'flay', 'hagg', 'archd', 'archb', 'blig', 'axem'], rats: ['ratt', 'rat2'], shard: ['shrd'], rock: ['crago'] };
 export const kin = t => Object.keys(KIN).find(k => KIN[k].includes(t)) || 'dead';
 /** Кого можно взять в помощь, если своих стрелков или вожаков нет. */
-const LEND = { sea: ['bow', 'frostbow', 'brute'], fire: ['brute'], ice: ['brute'] };
+const LEND = { night: ['bowr', 'archb', 'eye', 'necro', 'herald', 'axem'], ghost: ['bowr', 'archd', 'eye', 'herald', 'shrd'], curse: ['crago', 'bowr', 'archb', 'axem', 'blig', 'shrd', 'necro', 'brute', 'herald', 'mage'], sea: ['bow', 'frostbow', 'brute'], fire: ['brute'], ice: ['brute', 'crago'], clock: ['crago'], throne: ['crago'] };
 /** Кому хватит одного на отряд. */
-const ONCE = new Set(['gobthief', 'gobsham', 'hobchief', 'brute', 'necro', 'mage']);
+const ONCE = new Set(['gobthief', 'gobsham', 'gobeld', 'crago', 'hobchief', 'brute', 'necro', 'mage', 'blig', 'axem', 'hagg', 'shrd', 'rat2']);
 /** Состав отряда из n: первым идёт старший. set: кто живёт на этаже, TY описания врагов. */
 export function compose(set, TY, n, name) { const all = [...new Set([...set.m, ...set.a, set.h].filter(t => TY[t] && !TY[t].still))], homes = [...new Set(set.m.map(kin))], k = name && homes.includes(name) ? name : any(homes), mine = all.filter(t => kin(t) === k || LEND[k]?.includes(t));
   const is = (...a) => t => a.includes(TY[t].ai), M = mine.filter(is('melee')), A = mine.filter(is('shoot')), H = mine.filter(is('mage', 'smash')), out = [], take = l => { const ok = l.filter(t => !(ONCE.has(t) && out.includes(t))); if (!ok.length) return false; const few = Math.min(...ok.map(t => out.filter(q => q === t).length)); out.push(any(ok.filter(t => out.filter(q => q === t).length === few))); return true; };

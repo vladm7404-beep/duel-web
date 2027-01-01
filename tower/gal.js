@@ -3,17 +3,19 @@ import { loadKit } from './kit.js';
 const PI = Math.PI, D2 = { side: 2 };
 // набор: [яркость, оттенок, свечение, прочее]
 const ST = { isle: [2.2, '#a8b8dc'], wals: [1.7, '#b4c4e4'], crag: [1.5, '#a4b4d8'] }, NT = { grav: [1.6, '#bcb0e0', 1.2], cryp: [1.9, '#c4b8e8'], shak: [2, '#c4b8e8', 0, D2], irgt: [1.9, '#ccc0ec', 0, D2], skst: [1.6, '#c0b4e4'] }, RF = { isle: [2.2, '#b0a4e4'], neon: [1.1, '#c0b8f4', .8, D2], alie: [1.1, '#b8b0f0', .6, D2] }, BD = { grav: [1.6, '#e8c0b8', 0], shak: [2, '#ecc4b8', 0, D2], skst: [1.6, '#e4bcb4'] };
+const DK = { deco: [1.7, '#f0e4d4'] };
 const KITS = {
-  26: ST, 27: ST, 28: ST, 29: { ...ST, fort: [1.7, '#a8bcf0', .8] }, 30: ST, 31: NT, 32: NT, 33: { ...NT, agrv: [1.8, '#c4b8e8', 0, D2] }, 34: { ...NT, fort: [1.7, '#b4a4e8', 1] }, 35: NT, 36: RF, 37: RF, 38: { ...RF, cita: [2, '#c8b8ff', 1] }, 39: { ...RF, cita: [2, '#d0b0ff', 1.1] }, 40: { ...RF, cita: [1.9, '#b8b8ff', 1] },
-  41: { ...BD, irgt: [1.9, '#f0c8bc', 0, D2], esha: [1.9, '#f0c8bc', 0, D2] }, 42: { ...BD, esha: [1.9, '#f0c8bc', 0, D2] }, 43: { ...BD, cryp: [1.9, '#ecb8b4'], irgt: [1.9, '#f0c0b8', 0, D2] }, 44: { ...BD, esha: [1.9, '#f0c8bc', 0, D2], cryp: [1.9, '#ecb8b4'] }, 45: { ...BD, esha: [1.9, '#f0c8bc', 0, D2] }, 46: { ...BD, embt: [1.9, '#ffffff', 1.2, D2], hole: [2.4, '#e0a8a0'] }, 47: { ...BD, crag: [1.5, '#dca8a4'] }, 48: { ...BD, fort: [1.7, '#f4b8ac', 1], isle: [2, '#d8a49c'] }, 49: { ...BD, cita: [1.9, '#ffb0b0', 1], embt: [1.9, '#ffffff', 1.2, D2] }, 50: { ...BD, cryp: [1.9, '#ecb0ac'], embt: [1.9, '#ffffff', 1.2, D2], isle: [2, '#d8a49c'] },
-  3: { shak: [2.1, '#c8d4f0', 0, D2] },
+  1: DK, 4: DK, 5: DK,
+  26: ST, 27: ST, 28: ST, 29: { ...ST, fort: [1.7, '#a8bcf0', .8] }, 30: ST, 31: { ...NT, afen: [1.8, '#c4b8e8', 0, D2], garg: [1.45, '#c8bcec', 0, D2] }, 32: { ...NT, ggat: [2, '#c4b8e8', 0, D2] }, 33: { ...NT, afen: [1.8, '#c4b8e8', 0, D2], agrv: [1.8, '#c4b8e8', 0, D2] }, 34: { ...NT, ...DK, fort: [1.7, '#b4a4e8', 1] }, 35: { ...NT, garg: [1.45, '#c8bcec', 0, D2] }, 36: RF, 37: RF, 38: { ...RF, cita: [2, '#c8b8ff', 1] }, 39: { ...RF, cita: [2, '#d0b0ff', 1.1] }, 40: { ...RF, cita: [1.9, '#b8b8ff', 1] },
+  41: { ...BD, irgt: [1.9, '#f0c8bc', 0, D2], esha: [1.9, '#f0c8bc', 0, D2] }, 42: { ...BD, ggat: [2, '#f0c8bc', 0, D2], esha: [1.9, '#f0c8bc', 0, D2] }, 43: { ...BD, garg: [1.45, '#f4d0c8', 0, D2], afen: [1.8, '#f0c8bc', 0, D2], cryp: [1.9, '#ecb8b4'], irgt: [1.9, '#f0c0b8', 0, D2] }, 44: { ...BD, ggat: [2, '#f0c8bc', 0, D2], esha: [1.9, '#f0c8bc', 0, D2], cryp: [1.9, '#ecb8b4'] }, 45: { ...BD, garg: [1.45, '#f4d0c8', 0, D2], esha: [1.9, '#f0c8bc', 0, D2] }, 46: { ...BD, embt: [1.9, '#ffffff', 1.2, D2], hole: [2.4, '#e0a8a0'] }, 47: { ...BD, ...DK, crag: [1.5, '#dca8a4'] }, 48: { ...BD, fort: [1.7, '#f4b8ac', 1], isle: [2, '#d8a49c'] }, 49: { ...BD, cita: [1.9, '#ffb0b0', 1], embt: [1.9, '#ffffff', 1.2, D2] }, 50: { ...BD, garg: [1.45, '#f4d0c8', 0, D2], cryp: [1.9, '#ecb0ac'], embt: [1.9, '#ffffff', 1.2, D2], isle: [2, '#d8a49c'] },
+  3: { ...DK, shak: [2.1, '#c8d4f0', 0, D2] },
   6: { lava: [1.9, '#ffffff', 1.5], pool: [1.5, '#ffffff', 1.6] },
   7: { icew: [1.15, '#d8ecff'] },
-  11: { agrv: [1.9, '#c8e0cc', 0, D2], grav: [1.75, '#c2dccb', 1.1], shak: [2, '#cfe6d4', 0, D2] },
-  12: { agrv: [1.9, '#ccd6ec', 0, D2], grav: [1.75, '#c2cee6', 1.3], irgt: [1.9, '#e4e4f0', 0, D2], skst: [1.7, '#ccd8ee'], cryp: [2, '#ccd8ee'] },
-  13: { shak: [2, '#f0d8c4', 0, D2], grav: [1.6, '#e0c8b8', 1] },
+  11: { ggat: [2, '#c8e0cc', 0, D2], afen: [1.9, '#c8e0cc', 0, D2], agrv: [1.9, '#c8e0cc', 0, D2], grav: [1.75, '#c2dccb', 1.1], shak: [2, '#cfe6d4', 0, D2] },
+  12: { garg: [1.45, '#d0dcf0', 0, D2], afen: [1.9, '#ccd6ec', 0, D2], agrv: [1.9, '#ccd6ec', 0, D2], grav: [1.75, '#c2cee6', 1.3], irgt: [1.9, '#e4e4f0', 0, D2], skst: [1.7, '#ccd8ee'], cryp: [2, '#ccd8ee'] },
+  13: { ...DK, ggat: [2, '#e8d0c0', 0, D2], shak: [2, '#f0d8c4', 0, D2], grav: [1.6, '#e0c8b8', 1] },
   14: { shak: [2, '#f0ccc4', 0, D2], grav: [1.6, '#dcc0b8', 1] },
-  15: { cryp: [1.9, '#ecc8c4'], shak: [2, '#f0ccc4', 0, D2] },
+  15: { ...DK, cryp: [1.9, '#ecc8c4'], shak: [2, '#f0ccc4', 0, D2] },
   16: { coni: [1.9, '#c8e0c4', 0, D2], crui: [1.7, '#d4ecd4', 1.5], wals: [1.7, '#ccdcc4'] },
   17: { coni: [1.9, '#dce4b8', 0, D2], skul: [1.9, '#dce8c4'], wals: [1.7, '#dce0c0'] },
   18: { alie: [1.25, '#c0b4d8', .55, D2], hole: [2.6, '#c4b8d4'] },
@@ -62,15 +64,24 @@ export function makeGal({ K }, FL, { mesh, T, M, R, solids, LV, puff }) {
     if (sea && K.crag) { put(q, 'crag', 0, 0, 3.4); patch(q, plants, 5, 1.5, 1.4); spot(x, z, 2, y, 3.2); return true; }
     if (FL === 24 && K.spir) { put(q, 'spir', 0, 0, 4.6); for (let i = 0; i < 7; i++) { const a = i * .9; patch2(q, Math.sin(a) * 1.7, Math.cos(a) * 1.7); } halo(q, 0, 2.6, 0, 6, LV.fx, .28); spot(x, z, 2, y, 4); return true; } return false; }
   const patch2 = (q, x, z) => { const k = pick(sea ? plants : ALIEN); put(q, k, x, z, HT[k] * R(.6, 1)); };
+  /** Хозяйство у стены: горшки, мешки, корыто с сеном, свечи, ниша с огарками. */
+  const clutter = q => { const k = R(), s = R() < .5 ? -1 : 1, warm = (x, y, z, w) => halo(q, x, y, z, w, '#ffb45a', .5);
+    if (k < .2) { put(q, 'nich', 0, .55, 2.1, R(-.05, .05), -.04); warm(0, .75, .95, 1.5); if (R() < .5) put(q, 'skub', s * 1.2, .8, .34); }
+    else if (k < .42) { put(q, 'crat', -.55 * s, .6, .78, R(-.3, .3)); put(q, 'saka', .45 * s, .65, .74); put(q, 'sakb', .05 * s, 1.2, .66); if (R() < .5) { put(q, 'cant', -.55 * s, .6, .5, R(6), .76); warm(-.55 * s, 1.15, .6, .9); } }
+    else if (k < .62) { put(q, 'poto', -.8 * s, .6, .6); put(q, 'vasa', -.1 * s, .5, .85); put(q, 'vasb', .55 * s, .65, .72); put(q, 'jugg', .2 * s, 1.15, .62); if (R() < .4) put(q, 'caul', 1.1 * s, .9, .55); }
+    else if (k < .8) { put(q, 'trou', -.3 * s, .7, .5, R(-.15, .15)); put(q, 'hayy', .4 * s, 1.2, .16); put(q, 'bask', 1 * s, .6, .6); put(q, 'lock', -.1 * s, 1.4, .4); }
+    else if (k < .92) { put(q, 'cand', 0, .7, 1.35, R(-.3, .3)); warm(0, 1.3, .75, 1.8); put(q, 'cans', .75 * s, .55, .8); warm(.75 * s, .7, .6, 1.1); put(q, 'plan', -.8 * s, .8, .1); }
+    else { put(q, 'ston', 0, .7, .75, R(-.4, .4)); put(q, 'coal', s, .9, .32); put(q, 'skub', -s * .9, 1, .32); } };
   /** У стены; +z в зал. */
   function wall(q) { const r = R();
     if (K.chained && r < (FL === 3 ? .3 : .16)) { put(q, 'chained', 0, .32, 2.7, R(-.08, .08), .85); return true; }
+    if (K.cand && R() < (FL < 6 ? .3 : .2)) { clutter(q); return true; }
     if (FL === 6 && r < .4 && K.pool) { r < .22 ? put(q, 'pool', 0, 1.05, .42) : put(q, 'tree', 0, .7, R(2.4, 3.6)); return true; }
     if (FL === 7 && r < .42 && K.wall) { put(q, 'wall', R(-.2, .2), .34, R(2.4, 3.3), R(-.12, .12), -.1); return true; }
     if ((storm || blood) && K.w1 && r < .3) { put(q, pick(['w1', 'w2', 'w4', 'w5', 'w7']), 0, .4, R(2.2, 3), R(-.06, .06), -.05); return true; }
     if (rift && r < .5) { patch(q, r < .3 || !K.slim ? NEON : ALIEN, 3, 1, .65); return true; }
     if (FL === 46 && r < .45 && put(q, 'ember', 0, .8, R(3, 4.4))) return true;
-    if ((FL === 11 || FL === 12 || night || blood) && K.fence && r < .75) { if (r < .34) { put(q, 'fence', 0, .75, 1.35, R(-.05, .05)); grave(q, R(-.5, .5), .25, .8); } else if (r < .6) { grave(q, -.6, .6); grave(q, .55, .55); } else if (r < .68) put(q, 'dead', 0, .6, R(3.6, 4.6)); else put(q, 'tomb', 0, .85, 1.35, R(-.1, .1)); return true; }
+    if ((FL === 11 || FL === 12 || night || blood) && K.g1 && r < .75) { if (K.rail && r < .3) { put(q, 'rail', 0, .62, R(2, 2.2), R(-.03, .03), -.05); if (r < .12) grave(q, R(-.5, .5), .1, .8); } else if (r < .34) { K.longf ? put(q, 'longf', 0, .78, 1.72, R(-.03, .03), -.05) : put(q, 'fence', 0, .75, 1.35, R(-.05, .05)); grave(q, R(-.5, .5), .25, .8); } else if (r < .6) { grave(q, -.6, .6); grave(q, .55, .55); } else if (r < .68) put(q, 'dead', 0, .6, R(3.6, 4.6)); else put(q, 'tomb', 0, .85, 1.35, R(-.1, .1)); return true; }
     if (wood && K.p1 && r < .62) { if (r < .5) { put(q, pick(PINES), R(-.3, .3), .35, R(4.2, 6.4)); if (R() < .4) put(q, 'p3', R(-1, 1), .7, R(1.6, 2.6)); } else put(q, 'p5', 0, .6, R(3, 4.2)); return true; }
     if (wood && K.w1 && r < .85) { put(q, pick(['w1', 'w2', 'w4', 'w5', 'w7']), 0, .4, R(2.2, 3), R(-.06, .06), -.05); return true; }
     if (green && K.slim && r < .6) { patch(q, green, 3, 1, .7); return true; }
@@ -84,15 +95,21 @@ export function makeGal({ K }, FL, { mesh, T, M, R, solids, LV, puff }) {
     if (green && K.slim) { if (ch === 't') { put(q, 'slim', 0, 0, R(3.4, 4.4)); return ok(.8, 3); } if (ch === 'n') { put(q, 'hole', 0, 0, .28); patch(q, green, 2, .8, .3); return ok(.7, 1); } if (ch === 'r') { put(q, 'spik', 0, 0, 1.9); return ok(.7, 1.4); } }
     if (sea) { if (ch === 't') { K.crag && R() < .5 ? put(q, 'crag', 0, 0, R(1.9, 2.6)) : patch(q, plants, 4, 1.35); return ok(.8, 2); } if (ch === 'n') { patch(q, plants, 5, 1.15); return ok(.6, .8); } } return false; }
   /** Арка поперёк прохода. На кладбище ворота, створки раскрываются, когда подходит герой. */
+  let arcs = 0;
   function arch(g, x, y, z, side) { const q = new T.Group(); q.position.set(x, y, z); if (side) q.rotation.y = PI / 2; const lay = (a, r) => spot(x + (side ? 0 : a), z + (side ? -a : 0), r, y, 4);
+    if (K.garg && arcs++ % 3 === 0) { const h = 7.8, w = 1.34; g.add(q); put(q, 'garg', 0, 0, h, 0, -.03).scale.x *= w; for (const s of [-1, 1]) { lay(s * 2.15, .74); lay(s * 3.5, .8); lay(s * 4.7, .6); halo(q, s * 2.1, 2.6, 1.2, 2.2, LV.fx, .3); } return true; }
+    if (K.archy && !K.gate) { const h = 5.4; g.add(q); put(q, 'archy', 0, 0, h, 0, -.04); for (const s of [-1, 1]) { const p = new T.Group(); p.position.set(s * 1.66, .05, 0); p.rotation.y = s * (1.25 + R(.2)); q.add(p); put(p, 'leafy', -s * .76, 0, 3, 0); lay(s * 2.14, .6); } return true; }
     if (K.gate) { const h = 6.4; g.add(q); put(q, 'gate', 0, 0, h, 0, -.04); for (const s of [-1, 1]) { const m = K[s < 0 ? 'leafL' : 'leafR']; if (!m) continue; const p = new T.Group(); p.position.set(s * .197 * h, -.04, -.006 * h); p.userData.piv = 1; q.add(p); mesh(m.g, m.m, p, -s * .197 * h, 0, .006 * h, h); doors.push({ p, s, x, y, z, a: 0 }); p.rotation.y = -s * 1.0; } for (const s of [-1, 1]) lay(s * 2.02, .72); return true; }
     if ((wood || storm) && K.w3) { const h = 5; g.add(q); put(q, 'w3', -.015 * h, 0, h, 0, -.05); for (const s of [-1, 1]) lay(s * 1.75, .62); return true; } return false; }
   /** Мелочь на полу. */
-  function litter(g, x, y, z) { if (storm) return true; if (rift) { const q0 = new T.Group(); q0.position.set(x, y, z); g.add(q0); const k = pick(NEON); put(q0, k, 0, 0, HT[k] * .55); return true; } const q = new T.Group(); q.position.set(x, y, z); if (sea) { g.add(q); const k = pick(plants.filter(k => k !== 'kelp')); put(q, k, 0, 0, HT[k] * .55); return true; } if (green && K.spik) { g.add(q); const k = pick(['spik', 'trum']); put(q, k, 0, 0, .6); return true; } return false; }
+  function litter(g, x, y, z) { if (storm) return true; if (K.cand && R() < .5) { const q = new T.Group(); q.position.set(x, y, z); g.add(q); const k = pick(['skub', 'coal', 'hayy', 'plan', 'vasb', 'bask', 'skub']); put(q, k, 0, 0, { skub: .32, coal: .3, hayy: .15, plan: .09, vasb: .6, bask: .5 }[k]); return true; } if (rift) { const q0 = new T.Group(); q0.position.set(x, y, z); g.add(q0); const k = pick(NEON); put(q0, k, 0, 0, HT[k] * .55); return true; } const q = new T.Group(); q.position.set(x, y, z); if (sea) { g.add(q); const k = pick(plants.filter(k => k !== 'kelp')); put(q, k, 0, 0, HT[k] * .55); return true; } if (green && K.spik) { g.add(q); const k = pick(['spik', 'trum']); put(q, k, 0, 0, .6); return true; } return false; }
+  /** Ограда у края зала: смотрит вдоль него, за неё не пройти. */
+  const railing = (g, x, y, z, a, b) => { const q = new T.Group(); q.position.set(x + a * .6, y, z + b * .6); q.rotation.y = Math.atan2(-a, -b); put(q, K.rail && (!K.longf || R() < .6) ? 'rail' : 'longf', 0, 0, K.rail ? 2 : 1.8, 0, -.04); g.add(q); for (const o of [-1.05, 0, 1.05]) spot(q.position.x + b * o, q.position.z - a * o, o ? .34 : .4, y, 1.9); return true; };
   /** Свободная клетка у края зала: деревья, скалы, могилы. a, b смотрит наружу. */
   function edge(g, x, y, z, a, b) { const r = R(), q = new T.Group(); q.position.set(x + a * .55, y, z + b * .55); const ok = (r, h) => { g.add(q); spot(q.position.x, q.position.z, r, y, h); return true; };
     if (wood && K.p1 && r < .3) { r < .22 ? put(q, pick(PINES), 0, 0, R(4.6, 7.2)) : put(q, 'p5', 0, 0, R(3.4, 4.6)); return ok(.55, 5); }
     if ((FL === 12 || night || blood) && r < (FL === 12 ? .16 : .09)) { q.rotation.y = Math.atan2(-a, -b); grave(q, 0, 0, 1.05); return ok(.5, 1.2); }
+    if ((K.rail || K.longf) && r > .9) return railing(g, x, y, z, a, b);
     if (green && K.slim && r < .1) { put(q, pick(['slim', 'spir', 'lotu']), 0, 0, R(2, 3.6)); return ok(.55, 3); }
     if (rift && r < .08) { patch(q, NEON, 3, 1.1); return ok(.6, 1); }
     if (sea && r < .1) { K.crag && r < .035 ? put(q, 'crag', 0, 0, R(1.5, 2.3)) : patch(q, plants, 3, 1.1); return ok(.65, 1.5); } return false; }
