@@ -12,7 +12,7 @@ bad=[];d=sys.argv[1]
 s=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory=d));threading.Thread(target=s.serve_forever,daemon=True).start()
 with sync_playwright() as pw:
     b=pw.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
-    for f in ('4-ella-kill-d1','1-torg-fight-d1','12-lulu-mage-d1'):
+    for f in ('4-ella-kill-d1','1-torg-fight-d1','12-lulu-mage-d1','30-torg-tank-d1','41-vados-mage-d1'):
         p=b.new_page(viewport={'width':300,'height':200});p.set_default_timeout(150000);e=[];p.on('pageerror',lambda x:e.append(str(x)));p.on('console',lambda m:e.append(m.text) if m.type=='error' and '404' not in m.text else None)
         p.add_init_script('window.hold=1');p.goto(f'http://127.0.0.1:{s.server_port}/tower/play.html#f{f}')
         try:p.wait_for_function("document.body.classList.contains('ready')&&window.probe");print(f,p.evaluate(JS),flush=True)

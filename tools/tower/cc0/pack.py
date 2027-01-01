@@ -25,6 +25,7 @@ def run(k,s):
         if 'at' in v:
             a,b=[0,2] if v.get('ax','xz')=='xz' else [0,1];Q=m if v.get('by','t')=='c' else C;x0,x1,y0,y1=v['at'];sel=(Q[:,a]>x0)&(Q[:,a]<x1)&(Q[:,b]>y0)&(Q[:,b]<y1)
             if 'ymin' in v:sel&=C[:,1]>v['ymin']
+        elif 'expr' in v:x,y,z=C.T;sel=eval(v['expr'])
         else:sel=np.ones(len(I),bool)
         p,u,n,i=sub(P,U,N,I[sel])
         if 'leaf' in v or 'noleaf' in v:

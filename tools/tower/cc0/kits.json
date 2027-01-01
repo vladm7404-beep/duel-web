@@ -677,5 +677,180 @@
 "tri": 13000
 }
 }
+},
+"varg": {
+"src": "varg",
+"size": 2048,
+"rel": 1,
+"items": {
+"seat": {
+"expr": "~(((x<-.255)&(z<-.17)&~((x>-.33)&(y>.0)))|((x<-.255)&(z>=-.17)&(z<.12)&~((x>-.33)&(y>.0)))|((x<-.255)&(z>=.12)&~((x>-.33)&(y>.0)))|((x>.255)&(z<-.2-(x-.27)*.9)&~((x<.33)&(y>.0)))|((x>.255)&(z>=-.2-(x-.27)*.9)&(z<-.09)&(x>.33))|((x>.255)&(z>=-.09)&(z<.15)&~((x<.33)&(y>.0)))|((x>.255)&(z>=.15)&~((x<.33)&(y>.0))))",
+"tri": 9000
+},
+"La": {
+"expr": "(x<-.255)&(z<-.17)&~((x>-.33)&(y>.0))",
+"tri": 1000
+},
+"Lb": {
+"expr": "(x<-.255)&(z>=-.17)&(z<.12)&~((x>-.33)&(y>.0))",
+"tri": 1000
+},
+"Lc": {
+"expr": "(x<-.255)&(z>=.12)&~((x>-.33)&(y>.0))",
+"tri": 1000
+},
+"Ra": {
+"expr": "(x>.255)&(z<-.2-(x-.27)*.9)&~((x<.33)&(y>.0))",
+"tri": 1000
+},
+"Rb": {
+"expr": "(x>.255)&(z>=-.2-(x-.27)*.9)&(z<-.09)&(x>.33)",
+"tri": 1000
+},
+"Rc": {
+"expr": "(x>.255)&(z>=-.09)&(z<.15)&~((x<.33)&(y>.0))",
+"tri": 1000
+},
+"Rd": {
+"expr": "(x>.255)&(z>=.15)&~((x<.33)&(y>.0))",
+"tri": 1000
+}
+}
+},
+"tarb": {
+"src": "tarb",
+"size": 1024,
+"glow": "cyan",
+"items": {
+"hammer": {
+"tri": 2600
+}
+}
+},
+"malb": {
+"src": "malb",
+"size": 1024,
+"items": {
+"staff": {
+"tri": 4200
+}
+}
+},
+"kaeb": {
+"src": "kaeb",
+"size": 1024,
+"glow": "red",
+"items": {
+"kblade": {
+"tri": 1800
+}
+}
+},
+"esha": {
+"src": "esha",
+"size": 1024,
+"items": {
+"scaffold": {
+"expr": "~((abs(x)<.16)&(y>-.07)&(y<.47)&(abs(z)<.3))",
+"tri": 6000
+}
+},
+"bake": 1
+},
+"eyes": {
+"src": "1Eye",
+"size": 1024,
+"glow": "red",
+"bake": 1,
+"items": {
+"eyeb": {
+"tri": 3600
+}
+}
+},
+"cita": {
+"src": "Citadel_of_a_Thousand_Eyes",
+"size": 2048,
+"glow": "neon",
+"bake": 1,
+"items": {
+"citadel": {
+"tri": 18000
+}
+}
+},
+"fort": {
+"src": "Fortress_Of_Shadows",
+"size": 2048,
+"bake": 1,
+"glow": "neon",
+"items": {
+"fort": {
+"tri": 18000
+}
+}
+},
+"isle": {
+"src": "Floating_Rock_Arena_Foundation",
+"size": 1024,
+"bake": 1,
+"items": {
+"isle": {
+"tri": 2200
+}
+}
+},
+"blug": {
+"src": "Crimson_Gate_of_the_Forsaken",
+"size": 2048,
+"bake": 1,
+"items": {
+"bgate": {
+"tri": 20000
+}
+}
+},
+"scyt": {
+"src": "Grim_Lantern_Scythe",
+"size": 1024,
+"bake": 1,
+"items": {
+"scythe": {
+"tri": 1800
+}
+}
+},
+"doom": {
+"src": "Crimson_Doomblade",
+"size": 512,
+"glow": "red",
+"bake": 1,
+"items": {
+"doom": {
+"tri": 900
+}
+}
+},
+"gsw": {
+"src": "Bloodthorn_Greatsword",
+"size": 1024,
+"glow": "red",
+"bake": 1,
+"items": {
+"gsw": {
+"tri": 1600
+}
+}
+},
+"embt": {
+"src": "Emberthorn_Tree",
+"size": 1024,
+"glow": "red",
+"bake": 1,
+"items": {
+"ember": {
+"tri": 5000
+}
+}
 }
 }

@@ -1,10 +1,10 @@
 // Отряды: враги стоят и ходят не по одному, а вместе, как охрана замка. Впереди бойцы, за ними стрелок, позади шаман или маг.
 const R = n => Math.random() * n, any = l => l[R(l.length) | 0];
 /** Кто с кем ходит. Чужие в один отряд не попадают. */
-const KIN = { goblin: ['gob', 'gobthief', 'gobarch', 'gobsham', 'hob', 'hobchief'], beast: ['spider', 'leech', 'flower', 'spitter'], ghost: ['ghost'], ash: ['book', 'mage'], fire: ['imp', 'spitfire'], ice: ['frost', 'frostbow'], clock: ['clock', 'turret'], throne: ['seraph', 'herald'], sea: ['drown'], dead: ['skel', 'bow', 'skelr', 'bowr', 'zomb', 'necro', 'dskl', 'brute'] };
+const KIN = { goblin: ['gob', 'gobthief', 'gobarch', 'gobsham', 'hob', 'hobchief'], beast: ['spider', 'leech', 'flower', 'spitter'], ghost: ['ghost'], ash: ['book', 'mage'], fire: ['imp', 'spitfire'], ice: ['frost', 'frostbow'], clock: ['clock', 'turret'], throne: ['seraph', 'herald'], sea: ['drown'], curse: ['hollow', 'eye'], night: ['reaper'], dead: ['skel', 'bow', 'skelr', 'bowr', 'zomb', 'necro', 'dskl', 'brute'] };
 export const kin = t => Object.keys(KIN).find(k => KIN[k].includes(t)) || 'dead';
 /** Кого можно взять в помощь, если своих стрелков или вожаков нет. */
-const LEND = { sea: ['bow', 'frostbow', 'brute'], fire: ['brute'], ice: ['brute'] };
+const LEND = { night: ['bowr', 'eye', 'necro', 'herald'], ghost: ['bowr', 'eye', 'herald'], curse: ['bowr', 'necro', 'brute', 'herald', 'mage'], sea: ['bow', 'frostbow', 'brute'], fire: ['brute'], ice: ['brute'] };
 /** Кому хватит одного на отряд. */
 const ONCE = new Set(['gobthief', 'gobsham', 'hobchief', 'brute', 'necro', 'mage']);
 /** Состав отряда из n: первым идёт старший. set: кто живёт на этаже, TY описания врагов. */
