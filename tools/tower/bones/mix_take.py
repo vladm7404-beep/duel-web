@@ -6,8 +6,8 @@ rot=lambda M:R.from_matrix(M[...,:3,:3])
 def arc(a,b):
     a=a/np.linalg.norm(a);b=b/np.linalg.norm(b);q=np.append(np.cross(a,b),1+a@b);return R.from_quat(q/np.linalg.norm(q))
 out={}
-def take(name,f,a=0,b=None,mir=0):
-    W,B,n=load('/root/work/mix/'+f+'.fbx');F=np.arange(a,min(n,b or n));h=W['Hips'][F][:,:3,3];S=.95/B['Hips'][1,3];q=[]
+def take(name,f,a=0,b=None,mir=0,st=1,seq=None):
+    W,B,n=load('/root/work/mix/'+f+'.fbx');F=np.array(seq) if seq is not None else np.arange(a,min(n,b or n),st);h=W['Hips'][F][:,:3,3];S=.95/B['Hips'][1,3];q=[]
     for k in ROT:
         r=rot(W[MAP[k]][F])*rot(B[MAP[k]][None]).inv()
         if k in NEXT and k in REST:r=r*arc(np.array(REST[k]),B[NEXT[k]][:3,3]-B[MAP[k]][:3,3])
@@ -16,7 +16,7 @@ def take(name,f,a=0,b=None,mir=0):
             if x[t]@x[t-1]<0:x[t]*=-1
         q.append(x)
     q=np.stack(q,1);x=(h[:,0]-h[0,0])*S;z=(h[:,2]-h[0,2])*S
-    def put(nm,q,x):out[nm]={'sec':round(len(F)/30,3),'speed':0,'n':len(F),'y':((h[:,1]-B['Hips'][1,3])*S).round(3).tolist(),'x':x.round(3).tolist(),'z':z.round(3).tolist(),'q':(q*1000).round().astype(int).reshape(len(F),-1).tolist()}
+    def put(nm,q,x):out[nm]={'sec':round(len(F)*st/30,3),'speed':0,'n':len(F),'y':((h[:,1]-B['Hips'][1,3])*S).round(3).tolist(),'x':x.round(3).tolist(),'z':z.round(3).tolist(),'q':(q*1000).round().astype(int).reshape(len(F),-1).tolist()}
     put(name,q,x)
     if mir:
         sw={'R':'L','L':'R'};m=[ROT.index(k[:-1]+sw[k[-1]]) if k[-1] in 'RL' and k!='handR' else ROT.index('foreL' if k=='handR' else k) for k in ROT];put(name+'L',q[:,m]*[1,-1,-1,1],-x)
@@ -33,6 +33,7 @@ take('zwalk','zom/zombie walk');take('zrun','zom/zombie run');take('zidle','zom/
 take('axD','axe/standing melee attack downward',4,52);take('axH','axe/standing melee attack horizontal',4,54);take('axS','axe/standing melee attack 360 low',2,56);take('axB','axe/standing melee attack backhand',6,62);take('thump','axe/standing taunt chest thump',6,62)
 out['zwalk']['speed']=.31;out['zrun']['speed']=2.7
 take('talk','one/Talking_1',6,104)
+take('calmA','axe/unarmed idle looking ver. 1',0,None,0,3);_f=[*range(88,108,2),*range(0,25,2)];take('fight','ss/sword and shield idle',0,None,0,2,_f+_f[-2:0:-1]);take('fidA','mg/Standing Idle 04',0,None,0,2);take('fidB','ss/sword and shield idle (2)',0,None,0,2);take('fidC','ss/sword and shield idle (3)',0,None,0,2);take('fidD','bow/standing idle 03 examine',0,None,0,2);take('fidE','adv/idle',0,None,0,2)
 for k in('sideL','sideR'):out[k]['speed']=1.35
 open('/home/claude/bashnya/mix.js','w').write('// Движения Mixamo, снято tools/tower/bones/mix_take.py: реакции на удар (r), падения (d), подъём и новые удары. Дополняют CLIPS, повороты в тысячных\nimport { CLIPS } from \'./clips.js\';\nconst M = '+json.dumps(out,separators=(',',':'))+';\nfor (const c of Object.values(M)) for (const f of c.q) for (let i = 0; i < f.length; i++) f[i] /= 1000;\nObject.assign(CLIPS, M);\n')
 print({k:v['n'] for k,v in out.items()})

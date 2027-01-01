@@ -64,8 +64,8 @@ export const ware = k => WARES.find(w => w.k === k);
 export const SLOTS = ['hand', 'back', 'head', 'body', 'arms', 'feet', 'neck', 'ring1', 'ring2', 'charm'], base = s => s.replace(/\d$/, '');
 /** Куда надеть вещь: свободное место её вида, иначе первое. */
 export const place = (w, g) => { const l = SLOTS.filter(s => base(s) === w.s); return l.find(s => g[s] === w.k) || l.find(s => !g[s]) || l[0]; };
-/** Ранг вещи и героя, от E до S. */
-export const RANKS = ['E', 'D', 'C', 'B', 'A', 'S'], rankOf = w => w.gem ? 'S' : w.win || w.cost >= 1000 ? 'A' : w.cost >= 700 ? 'B' : w.cost >= 450 ? 'C' : w.cost >= 300 ? 'D' : 'E', rise = lv => RANKS[lv >= 10 ? 5 : lv >= 8 ? 4 : lv >= 6 ? 3 : lv >= 4 ? 2 : lv >= 2 ? 1 : 0];
+/** Ранг вещи и героя: F, E, D, C, B, A, S. Выше будут SSS и SSS+ для особых героев. */
+export const RANKS = ['F', 'E', 'D', 'C', 'B', 'A', 'S'], rankOf = w => w.gem ? 'S' : w.win || w.cost >= 1000 ? 'A' : w.cost >= 800 ? 'B' : w.cost >= 600 ? 'C' : w.cost >= 450 ? 'D' : w.cost >= 320 ? 'E' : 'F', rise = lv => RANKS[lv >= 10 ? 6 : lv >= 9 ? 5 : lv >= 8 ? 4 : lv >= 6 ? 3 : lv >= 4 ? 2 : lv >= 2 ? 1 : 0];
 /** Тяжёлое под силу крепким героям и тем, кто выбрал класс бойца или стража. tag: герой и класс, как в адресе этажа. */
 export const strong = tag => /torg|kon|orkk|gnom|dwar|voin/.test(tag) || /-(fight|ward)/.test(tag), may = (w, tag) => !w.heavy || strong(tag);
 const WHOM = (() => { try { return location.hash; } catch { return ''; } })(); export const mine = w => may(w, WHOM);
