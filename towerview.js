@@ -135,11 +135,11 @@ export function climb(n) {
   frame(trf('Этаж {0}', n), { title: trf('Этаж {0}. {1}', n, floorName(n)), wait: tr('Загружаю этаж…'), hard: trf('Сложность: {0}', tr(HARD[level][0])), grow: pass(api, h.id), gear: gear(api), own: owned(api), know: api.store.get('vse') === '1' ? [] : met() }, `tower/play.html#f${n}-${tag3(h)}${way ? '-' + way : ''}-d${level}`);
 }
 /** Зал новичков (черновик): герой гуляет до первого этажа и сам подходит к алтарю. */
-export function newcomers(n = 0) { first = n; frame(tr('Зал новичков'), { gear: gear(api) }, 'tower/novik.html#' + tag3(me())); }
+export function newcomers(n = 0, from = '') { const h = me(); first = n; frame(tr('Зал новичков'), { gear: gear(api), hero: label(h), lv: rank(h).lv, elem: tr(elem(h)[0]), skills: skills(h).map(q => tr(q)), chosen: saw(h) >= 2 ? 1 : 0, next: next(), from }, 'tower/novik.html#' + tag3(h)); }
 /** Завязка у каждого героя своя, играет один раз, до его первого этажа: дорога и пробуждение, потом зал новичков (пока черновик, только с ?vse), потом алтарь. saga.by: 1 очнулся, 2 был у алтаря. */
 let part = ''; const saw = h => count(h.id) ? 2 : json('saga.by', {})[h.id] | 0, middle = () => api.store.get('vse') === '1' ? newcomers(first) : saga('altar');
 function saga(p) { const h = me(); part = p; api.store.set('saga.by', JSON.stringify({ ...json('saga.by', {}), [h.id]: p === 'wake' ? 1 : 2 })); frame(tr('Башня предела'), {}, `tower/altar.html#${p}-${tag3(h)}`); }
-function descend() { if (!tower) return; const was = part; part = ''; if (was === 'wake') { middle(); return; } if (/novik/.test(tower.src)) first = 0; tower.src = 'about:blank'; tower.remove(); tower = null; api.$('menu').inert = false; api.awake(false); if (first) { const n = first; first = 0; climb(n); return; } api.home(); }
+function descend() { if (!tower) return; const was = part; part = ''; if (was === 'wake') { middle(); return; } if (was === 'altar' && api.store.get('vse') === '1') { newcomers(0, 'altar'); return; } if (/novik/.test(tower.src)) first = 0; tower.src = 'about:blank'; tower.remove(); tower = null; api.$('menu').inert = false; api.awake(false); if (first) { const n = first; first = 0; climb(n); return; } api.home(); }
 addEventListener('message', e => {
   if (!tower || !sent(e, tower)) return; const d = e.data || {};
   if (d.wear && typeof d.wear === 'object') worn(api, d.wear);
