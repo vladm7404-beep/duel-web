@@ -5,6 +5,12 @@ ROOT = os.environ.get('SITE') or os.path.dirname(os.path.dirname(os.path.abspath
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 s = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=ROOT)); threading.Thread(target=s.serve_forever, daemon=True).start(); URL = f'http://127.0.0.1:{s.server_port}/'
+def wait_frame(p, name):
+    for _ in range(300):
+        for x in p.frames:
+            if name in x.url: return x
+        p.wait_for_timeout(200)
+    raise AssertionError('не открылось: ' + name)
 def enter(p):
     p.locator('#splash.ready').wait_for(timeout=20000)
     if not p.locator('#splash.play').count(): p.locator('#splash').click()
@@ -24,9 +30,9 @@ with sync_playwright() as pw:
     p.click('#tiles .heroes'); assert p.locator('.climbers .shut').count() == 3; p.click('[data-id=gorkk]'); assert p.locator('.stick .main').is_disabled(); p.click('[data-id=gvoin]'); p.wait_for_timeout(600); p.screenshot(path=f'{OUT}/heroes.png'); p.get_by_role('button', name='Выбрать').click(); assert get(p, 'hero') == 'gvoin'; print('призванные: двое открыты, трое закрыты')
     p.click('#card'); p.click('.plus'); p.get_by_role('button', name='Эльф', exact=True).click(); p.get_by_role('button', name='Пистолеты').click(); p.get_by_role('button', name='Огонь').click(); p.fill('.sheet input', '<b>Левиан'); p.screenshot(path=f'{OUT}/maker.png'); p.get_by_role('button', name='Создать').click()
     own = json.loads(get(p, 'own')); assert len(own) == 1 and own[0]['body'] == 'elfm' and own[0]['arm'] == 'vados' and own[0]['el'] == 'zuza'; assert p.locator('#card b').inner_text() == '<b>Левиан'; print('свой герой создан')
-    p.evaluate("localStorage.setItem('duel.gold','5000')"); p.click('#tiles .shop'); p.get_by_text('Щиты').click(); p.locator('details[open] .tile').first.click(); p.get_by_role('button', name='Купить').first.click(); p.get_by_role('button', name='Назад').click(); assert int(p.locator('#coins').inner_text()) < 5000; print('магазин продаёт')
+    p.evaluate("localStorage.setItem('duel.gold','5000')"); p.click('#tiles .shop'); p.get_by_text('Щиты').click(); p.locator('details[open] .tile').first.click(); p.locator('.about').get_by_role('button', name='Купить').click(); p.wait_for_function("+localStorage.getItem('duel.gold')<5000", timeout=8000); p.get_by_role('button', name='Назад').click(); assert int(p.locator('#coins').inner_text()) < 5000; print('магазин продаёт')
     # первый вход: сначала завязка, за ней сам этаж
-    p.click('#go'); f = p.frame_locator('.tower3d'); f.locator('body').wait_for(); assert 'altar.html' in p.locator('.tower3d').get_attribute('src'); p.evaluate("postMessage({menu:1},'*')"); p.wait_for_function("document.querySelector('.tower3d')?.src.match(/play\\.html\\S*#f1-zuza-wvados-belfm-d1$/)"); fr = next(x for x in p.frames if 'play.html' in x.url); fr.wait_for_function("document.body.classList.contains('ready')&&window.probe", timeout=180000); print('этаж 1 своим героем: ок')
+    p.click('#go'); f = p.frame_locator('.tower3d'); f.locator('body').wait_for(); assert 'altar.html' in p.locator('.tower3d').get_attribute('src'); p.evaluate("postMessage({menu:1},'*')"); p.wait_for_function("document.querySelector('.tower3d')?.src.match(/play\\.html\\S*#f1-zuza-wvados-belfm-d1$/)"); fr = wait_frame(p, 'play.html'); fr.wait_for_function("document.body.classList.contains('ready')&&window.probe", timeout=180000); print('этаж 1 своим героем: ок')
     p.evaluate("postMessage({met:'orkk'},'*');postMessage({xp:900},'*');postMessage({win:1,time:77,xp:0},'*');postMessage({menu:1},'*')"); p.locator('.tower3d').wait_for(state='detached'); assert json.loads(get(p, 'met')) == ['orkk'] and json.loads(get(p, 'tower')) == {'1': 77} and json.loads(get(p, 'grow'))[own[0]['id']]['xp'] == 900; assert 'Этаж 2' in p.locator('#go').inner_text()
     p.click('#tiles .heroes'); assert p.locator('.climbers .shut').count() == 2; p.locator(f"[data-id={own[0]['id']}]").click(); d = p.get_by_role('button', name='Удалить героя'); d.click(); p.get_by_role('button', name='Точно удалить?').click(); p.wait_for_timeout(200); assert json.loads(get(p, 'own')) == []; p.get_by_role('button', name='Назад').click(); assert 'Торгрим' in p.locator('#card').inner_text(); print('встреча, опыт, этаж и удаление: ок')
     p.click('#tiles .floors'); p.screenshot(path=f'{OUT}/floors.png'); p.get_by_role('button', name='Назад').click(); p.goto(URL + '?vse'); enter(p); p.click('#tiles .heroes'); assert p.locator('.climbers .shut').count() == 0; assert not errs, errs; print('ВСЁ ПРОШЛО')

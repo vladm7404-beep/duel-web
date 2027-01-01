@@ -5,6 +5,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 s = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=ROOT)); threading.Thread(target=s.serve_forever, daemon=True).start()
+def wait_frame(p, name):
+    for _ in range(300):
+        for x in p.frames:
+            if name in x.url: return x
+        p.wait_for_timeout(200)
+    raise AssertionError('не открылось: ' + name)
 def enter(p):
     p.locator('#splash.ready').wait_for(timeout=20000)
     if not p.locator('#splash.play').count(): p.locator('#splash').click()
@@ -22,5 +28,5 @@ with sync_playwright() as pw:
     fr.evaluate('window.hold = 0'); n = 0
     while not p.locator('.tower3d[src*="play.html"]').count() and n < 40:
         n += 1; k = fr.evaluate("async () => { await probe.skip(); return document.getElementById('out').classList.contains('on'); }") if not fr.is_detached() else True; p.wait_for_timeout(1500 if k else 100)
-    print('глав пропущено:', n); p.locator('.tower3d[src*="play.html"]').wait_for(timeout=60000); fr = next(x for x in p.frames if 'play.html' in x.url); fr.wait_for_function("document.body.classList.contains('ready')&&window.probe", timeout=240000); print('завязка и первый этаж: ок')
+    print('глав пропущено:', n); p.locator('.tower3d[src*="play.html"]').wait_for(timeout=60000); fr = wait_frame(p, 'play.html'); fr.wait_for_function("document.body.classList.contains('ready')&&window.probe", timeout=240000); print('завязка и первый этаж: ок')
     assert not errs, errs; print('ошибок нет')
