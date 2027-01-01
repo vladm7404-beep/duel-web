@@ -104,3 +104,5 @@ html[lang^=zh] h1{font-size:clamp(4rem,26vw,8rem);letter-spacing:0;transform:non
 .stand{height:min(29rem,56vh)}.curtain{scroll-margin-block:.6rem 5.5rem}
 @media (orientation:landscape) and (max-height:520px){.scene3{display:grid;grid-template-columns:1fr 1fr;align-items:center}.scene3 .pose{height:78vh}.stage3,.stand{height:74vh}}
 .guests{display:block}.segs.races button{flex:1 1 28%}
+
+.rk{display:inline-grid;place-items:center;min-width:1.25rem;height:1.25rem;padding:0 .2rem;font:900 .8rem/1 var(--cond);font-style:normal;color:#14100c;background:#9a958c}.rk.rD{background:#58b85a}.rk.rC{background:#4a9cf0}.rk.rB{background:#a66af0}.rk.rA{background:#f0b030}.rk.rS{background:#ff4a3a;color:#fff}.tile{position:relative}.tile .rk{position:absolute;left:.3rem;top:.3rem}.about small.heavy{color:#ff8a6a}

@@ -4,7 +4,7 @@ import { geometry, skinned } from './skin.js';
 import { ROT, REST, CLIPS } from './clips.js';
 import './mix.js';
 import './strafe.js';
-import { GRIP, OWN, weapon } from './arms.js';
+import { GRIP, OWN, POLE as LONG, weapon } from './arms.js';
 import { UP, MOVE } from './moves.js';
 import { makeHands } from './grip.js';
 import { makeAura } from './aura.js';
@@ -47,7 +47,7 @@ export async function dress(H, ctx, who = armed(), o = {}) { const body = o.body
   const q = skinned(ctx.lod && !W.npc ? await ctx.lod(file, geometry(B)) : geometry(B), B.BONES, mat), by = q.by, bone = k => { const i = B.BONES.findIndex(b => b[0] === k); return V(...B.BONES[i][2]); }, root = new T.Group(); q.m.scale.setScalar(W.s); q.m.position.y = W.foot * W.s; root.add(q.m); H.g.add(root); H.legs.forEach(l => l.visible = false); H.b.visible = false;
   const mount = new T.Group(); H.g.add(mount); mount.add(H.gun); H.gun.position.set(0, 0, 0); H.gun.rotation.set(0, 0, 0); rifle(H.gun, H.f, ctx, W); H.f.position.z = .74;
   // своё оружие: у стволов две руки на автомате, у остальных руки свободны (free): пара пистолетов, клинки, топор
-  const free = o.two ? undefined : o.one ? 'pair' : { vados: 'pair', ella: 'knife', torg: 'axe' }[who], GR = o.gear || {}, GP = GRIP[GR.hand], inHand = GR.hand && (GP ? GP === (free || 'long') : free === 'axe' || free === 'knife'), own = await weapon(inHand ? 'x_' + GR.hand : o.own || OWN[who]), LH = V(.006, -.03, .27); for (const m of [...H.gun.children]) if (m !== H.f) H.gun.remove(m); if (!free) { own.position.set(-.012, -.085, -.085); H.gun.add(own); LH.copy(own.userData.fore).add(own.position); }
+  const free = o.two ? undefined : o.one ? 'pair' : { vados: 'pair', ella: 'knife', torg: 'axe' }[who], GR = o.gear || {}, GP = GRIP[GR.hand], inHand = GR.hand && !(free === 'knife' && LONG.has(GR.hand)) && (GP ? GP === (free || 'long') : free === 'axe' || free === 'knife'), own = await weapon(inHand ? 'x_' + GR.hand : o.own || OWN[who]), LH = V(.006, -.03, .27); for (const m of [...H.gun.children]) if (m !== H.f) H.gun.remove(m); if (!free) { own.position.set(-.012, -.085, -.085); H.gun.add(own); LH.copy(own.userData.fore).add(own.position); }
   if (inHand && free === 'knife') own.scale.setScalar(.68); // у Эллы пара, поэтому клинки короче
   const tipV = own.userData.tip, bits = [];
   const ch = bone('chest'), arms = ['R', 'L'].map(k => { const S = bone('arm' + k), E = bone('fore' + k), P = V((k === 'R' ? -1 : 1) * W.hand[0], W.hand[1], W.hand[2]); return { a: by['arm' + k], f: by['fore' + k], S: S.clone().sub(ch), E0: E.clone().sub(S), H0: P.sub(E), pole: k === 'R' ? V(-.55, -1, -.25) : V(.5, -1, .1) }; }), to = V(), y0 = by.hips.position.y, a = { up: 0, yaw: 0, age: 0, ph: 0, v: 0, bp: 0 }; let RL = CLIPS.roll;

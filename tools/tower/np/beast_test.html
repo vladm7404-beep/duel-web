@@ -1,0 +1,8 @@
+<body style="margin:0;background:#556"><script type="module">
+import * as T from './three.module.min.js';import {loadBeast} from './beast.js';
+const gl=new T.WebGLRenderer({preserveDrawingBuffer:true,antialias:true});gl.setSize(450,300);document.body.append(gl.domElement);gl.toneMapping=T.ACESFilmicToneMapping;gl.shadowMap.enabled=true;
+const k=location.hash.slice(1),B=await loadBeast(k),e=await new T.TextureLoader().loadAsync(`./${k}_e.jpg`);e.flipY=false;e.colorSpace=T.SRGBColorSpace;const mat=new T.MeshStandardMaterial({map:B.map,normalMap:B.normalMap,emissiveMap:e,emissive:'#fff',emissiveIntensity:1.9,roughness:.8,side:T.DoubleSide});mat.color.setScalar(1.7);
+const S=new T.Scene();S.background=new T.Color('#39414d');S.add(new T.HemisphereLight('#aab','#443',1.6));const L=new T.DirectionalLight('#ffe8cc',2.4);L.position.set(2,4,3);L.castShadow=true;S.add(L);const fl=new T.Mesh(new T.PlaneGeometry(20,20),new T.MeshStandardMaterial({color:'#667'}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;S.add(fl);
+const b=B.make(mat),g=new T.Group();g.add(b.mesh);b.mesh.scale.setScalar(1.55);S.add(g);const cam=new T.PerspectiveCamera(38,1.5,.1,50);cam.position.set(4.2,1.3,.5);cam.lookAt(0,.6,0);
+window.shot=(c,n,once)=>{b.play(c,.01);for(let i=0;i<n;i++)b.pose(1/30,1,once);gl.render(S,cam);return gl.domElement.toDataURL()};window.ok=1;
+</script>
