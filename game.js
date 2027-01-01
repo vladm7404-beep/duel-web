@@ -81,7 +81,7 @@ function grades() { const v = store.get('gfx'), now = /^[0-2]$/.test(v) ? +v + 1
 function settings() {
   const flip = (k, was, yes, no, fn) => { const b = btn(was ? yes : no, () => { store.set(k, was ? '1' : '0'); fn(!was); settings(); }, was ? 'main' : ''); b.setAttribute('aria-pressed', was); return b; };
   sheet(el('h2', { textContent: 'Настройки' }), el('div', { className: 'langs' }, flip('mute', !mute, 'Звук включён', 'Звук выключен', v => { mute = !v; play('clap', .6); }), flip('nomusic', tune.on, 'Музыка включена', 'Музыка выключена', v => { tune.on = v; music(); }),
-    ...(canFeel() ? [flip('still', store.get('still') !== '1', 'Вибрация включена', 'Вибрация выключена', v => { setFeel(v); feel('heavy'); })] : []), btn('Язык', () => askLang(settings))), el('h3', { className: 'who', textContent: 'Графика' }), ...grades(), row(btn('Назад', home)));
+    ...(canFeel() ? [flip('still', store.get('still') !== '1', 'Вибрация включена', 'Вибрация выключена', v => { setFeel(v); feel('heavy'); })] : []), (() => { const top = store.get('cam') === 'top', b = btn(top ? 'Камера: сверху' : 'Камера: за спиной', () => { store.set('cam', top ? '' : 'top'); play('mag_in', .6); settings(); }, 'main'); return b; })(), btn('Язык', () => askLang(settings))), el('h3', { className: 'who', textContent: 'Графика' }), ...grades(), row(btn('Назад', home)));
 }
 $('gear').onclick = settings;
 

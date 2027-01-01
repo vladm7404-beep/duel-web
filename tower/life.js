@@ -21,7 +21,7 @@ const GAIT = { rat: [4.6, 0], beetle: [2.2, 0], frog: [2.6, .3], hare: [6, .34],
 export async function makeLife({ scene, chunks, LV, FL, R, puff, S, solids, H0, at, blocks }) {
   const K = HOME[LV.deco] || HOME.ruins, o = new T.Object3D(), m0 = new T.Matrix4(), m1 = new T.Matrix4(), LEN = 10, root = new T.Group(); scene.add(root);
   const inst = (g, m, n) => { const q = new T.InstancedMesh(g, m, n); q.frustumCulled = false; q.count = n; for (let i = 0; i < n; i++) q.setMatrixAt(i, m0.makeScale(0, 0, 0)); root.add(q); return q; }, none = (q, i) => q.setMatrixAt(i, m0.makeScale(0, 0, 0));
-  const free = (x, z, y) => { const h = H0(x, z), c = at(x, z); return h !== null && Math.abs(h - y) < .5 && !c.gate?.shut && !blocks.includes(c.c) ? h : null; };
+  const free = (x, z, y) => { const h = H0(x, z), c = at(x, z); return h !== null && Math.abs(h - y) < .5 && !c?.gate?.shut && !(c && blocks.includes(c.c)) ? h : null; };
   const spot = (p, a, b) => { for (let i = 0; i < 14; i++) { const t = R(2 * PI), r = R(a, b), x = p.x + Math.sin(t) * r, z = p.z + Math.cos(t) * r, h = H0(x, z), c = at(x, z); if (h !== null && c && !c.hid && !c.ramp && !blocks.includes(c.c) && Math.abs(h - (p.y || 0)) < 2.4) return { x, z, y: h }; } return null; };
   // ---- зверьки на полу
   const [kind, c1, c2] = K.ground, gm = new T.MeshStandardMaterial({ vertexColors: true, roughness: .75, metalness: kind === 'beetle' ? .45 : 0, emissive: '#ffffff', emissiveIntensity: 0, color: '#b0aaa6' }), crit = inst(merge(BODY[kind](c1, c2)), gm, LEN), C = Array.from({ length: LEN }, (_, i) => ({ on: 0, t: i * .7 })), [V0, HOP] = GAIT[kind]; crit.castShadow = true;

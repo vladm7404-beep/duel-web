@@ -856,6 +856,8 @@ const ROWS = [
   ['Авто', 'Auto', 'Авто', 'Auto', '自动', 'Auto', 'Auto'],
   ['Низкая', 'Low', 'Низька', 'Basse', '低', 'Baja', 'Baixa'],
   ['Высокая', 'High', 'Висока', 'Élevée', '高', 'Alta', 'Alta'],
+  ['Камера: за спиной', 'Camera: behind the hero', 'Камера: за спиною', 'Caméra : derrière le héros', '视角：背后', 'Cámara: detrás del héroe', 'Câmera: atrás do herói'],
+  ['Камера: сверху', 'Camera: from above', 'Камера: зверху', 'Caméra : vue de dessus', '视角：俯视', 'Cámara: desde arriba', 'Câmera: de cima'],
   ['Графика', 'Graphics', 'Графіка', 'Graphismes', '画质', 'Gráficos', 'Gráficos'],
   ['Игра сама подберёт качество под ваш телефон.', 'The game picks the best quality for your phone.', 'Гра сама підбере якість під ваш телефон.', 'Le jeu choisit la qualité adaptée à votre téléphone.', '游戏会根据你的手机自动选择画质。', 'El juego elige la calidad adecuada para tu teléfono.', 'O jogo escolhe a qualidade ideal para o seu celular.'],
   ['Для слабых телефонов: без теней, меньше искр и врагов сразу.', 'For weaker phones: no shadows, fewer sparks and enemies at once.', 'Для слабких телефонів: без тіней, менше іскор і ворогів одразу.', 'Pour les téléphones modestes : sans ombres, moins d’étincelles et d’ennemis à la fois.', '适合性能较弱的手机：无阴影，火花和同屏敌人更少。', 'Para teléfonos modestos: sin sombras, con menos chispas y enemigos a la vez.', 'Para celulares mais fracos: sem sombras, com menos faíscas e inimigos ao mesmo tempo.'],
