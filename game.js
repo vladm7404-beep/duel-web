@@ -7,8 +7,8 @@ import { shop } from './shopview.js';
 const $ = id => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); for (const k of ['textContent', 'alt']) if (k in props) e[k] = tr(props[k]); if (props.style) e.setAttribute('style', props.style); e.append(...kids.map(k => typeof k === 'string' ? tr(k) : k)); return e; };
 const store = { get(k) { try { return localStorage.getItem('duel.' + k); } catch { return null; } }, set(k, v) { try { localStorage.setItem('duel.' + k, v); } catch { /* приватный режим */ } } };
-// Ссылка с ?vse открывает всех призванных: для проверки игры её хозяином.
-if (new URLSearchParams(location.search).has('vse')) { store.set('vse', '1'); history.replaceState(null, '', location.pathname); }
+// Ссылка с ?vse для проверки игры её хозяином: все призванные открыты, вещи за этажи выданы, монет и алмазов вдоволь. Метка остаётся в адресе, чтобы перейти и на значок с домашнего экрана.
+if (new URLSearchParams(location.search).has('vse')) { store.set('vse', '1'); for (const [k, n] of [['gold', 50000], ['gem', 2000]]) store.set(k, String(Math.max(n, store.get(k) | 0))); }
 
 // ---------- звук ----------
 const audio = { ctx: null, buf: {} }, SOUNDS = ['mag_in', 'swap', 'clap', 'win', 'bolt', 'smash', 'swing', 'boom', 'hit', 'pump', 'chop', 'spin', 'shot_50', 'shot_12', 'shot_57', 'shot_556', 'shot_762'];
@@ -52,18 +52,22 @@ const SIGNS = { heroes: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-
 /** Кто выбран, какой этаж следующий, сколько монет. */
 function drawMenu() {
   const h = me(), r = rank(h), n = next();
-  $('coins').textContent = String(Math.max(0, store.get('gold') | 0));
+  $('coins').textContent = String(Math.max(0, store.get('gold') | 0)); $('gems').textContent = String(Math.max(0, store.get('gem') | 0));
   $('card').replaceChildren(el('img', { src: face(h), alt: '' }), el('span', { className: 'who3' }, el('b', {}, label(h)), el('small', {}, trf('Уровень {0}', r.lv) + ' · ' + tr(elem(h)[0])), el('i', {}, el('u', { style: `width:${r.need ? Math.round(r.xp / r.need * 100) : 100}%` }))), el('em', { textContent: 'Сменить' }));
   $('go').replaceChildren(el('b', { textContent: 'Играть' }), el('small', {}, trf('Этаж {0}. {1}', n, floorName(n))));
   $('tiles').replaceChildren(...[['heroes', 'Герои', heroes], ['shop', 'Магазин', store3], ['floors', 'Этажи', floors]].map(([k, t, fn]) => { const b = el('button', { type: 'button', className: k, onclick: () => { play('swap', .5); fn(); } }); b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${SIGNS[k]}</svg>`; b.append(el('b', { textContent: t })); return b; }));
 }
-const store3 = () => shop(api, { beat, id: me().id, name: label(me()) }, home);
+const store3 = () => shop(api, { beat: n => beat(n) || store.get('vse') === '1', id: me().id, name: label(me()) }, home);
 function home() { closeSheet(); drawMenu(); }
+/** Монета или алмаз крупно: крутится сама и под пальцем. */
+const MONEY = { coin: ['Монета башни', 'Чёрное железо в золотом ободке. С одной стороны глаз, с другой башня.', 'Монеты лежат в сундуках, их роняют вожаки и стражи этажей.'], gem: ['Алмаз предела', 'В глубине камня заперта тень башни. Поверните его и посмотрите сквозь грани.', 'Алмазы дают боссы: за первую победу на этаже больше, дальше по одному.'] };
+function money(k) { play('mag_in', .6); const [name, say, how] = MONEY[k]; sheet(el('h2', { textContent: name }), el('div', { className: 'look' }, el('iframe', { className: 'pose', title: tr(name), tabIndex: -1, src: 'tower/ware.html#' + k })), el('p', { className: 'lookp', textContent: say }), el('p', { className: 'lookp dim', textContent: how }), row(btn('Назад', home))); }
+$('purse').onclick = () => money('coin'); $('jewel').onclick = () => money('gem');
 $('card').onclick = () => { play('swap', .5); heroes(); }; $('go').onclick = () => { wakeAudio(); climb(next()); };
 
 /** Выбор языка: сразу переводит всё, что на экране. */
 function applyLang() {
-  document.documentElement.lang = lang() === 'zh' ? 'zh-Hans' : lang(); document.title = tr('За пределом'); const h = document.querySelector('h1'); h.textContent = tr('ПРЕДЕЛОМ'); document.documentElement.style.setProperty('--nl', h.textContent.length); h.setAttribute('aria-label', tr('За пределом')); document.querySelector('.tag').textContent = tr('ЗА');
+  document.documentElement.lang = lang() === 'zh' ? 'zh-Hans' : lang(); document.title = tr('За пределом'); $('purse').setAttribute('aria-label', tr('Монета башни')); $('jewel').setAttribute('aria-label', tr('Алмаз предела')); const h = document.querySelector('h1'); h.textContent = tr('ПРЕДЕЛОМ'); document.documentElement.style.setProperty('--nl', h.textContent.length); h.setAttribute('aria-label', tr('За пределом')); document.querySelector('.tag').textContent = tr('ЗА');
   const L = LANGS.find(l => l[0] === lang()); $('gear').querySelector('span').textContent = L[2]; $('gear').setAttribute('aria-label', `${tr('Настройки')}, ${tr('Язык')}: ${L[1]}`); drawMenu();
 }
 function askLang(back) {
