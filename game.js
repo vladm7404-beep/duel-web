@@ -1,7 +1,7 @@
 // Оболочка игры «За пределом»: заставка, главное меню, звук и настройки. Герои и этажи в towerview.js, магазин в shopview.js, сама башня в папке tower.
 import { LANGS, guess, setLang, lang, tr, trf } from './lang.js';
 import { feel, awake, canFeel, setFeel, inApp } from './phone.js';
-import { wire, heroes, floors, climb, me, label, elem, face, rank, next, floorName, beat, inTower } from './towerview.js';
+import { wire, heroes, floors, climb, me, label, elem, face, rank, next, floorName, beat, inTower, newcomers } from './towerview.js';
 import { shop } from './shopview.js';
 
 const $ = id => document.getElementById(id);
@@ -56,6 +56,8 @@ function drawMenu() {
   $('card').replaceChildren(el('img', { src: face(h), alt: '' }), el('span', { className: 'who3' }, el('b', {}, label(h)), el('small', {}, trf('Уровень {0}', r.lv) + ' · ' + tr(elem(h)[0])), el('i', {}, el('u', { style: `width:${r.need ? Math.round(r.xp / r.need * 100) : 100}%` }))), el('em', { textContent: 'Сменить' }));
   $('go').replaceChildren(el('b', { textContent: 'Играть' }), el('small', {}, trf('Этаж {0}. {1}', n, floorName(n))));
   $('tiles').replaceChildren(...[['heroes', 'Герои', heroes], ['shop', 'Магазин', store3], ['floors', 'Этажи', floors]].map(([k, t, fn]) => { const b = el('button', { type: 'button', className: k, onclick: () => { play('swap', .5); fn(); } }); b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${SIGNS[k]}</svg>`; b.append(el('b', { textContent: t })); return b; }));
+  // черновик: зал видит только хозяин игры по ссылке с ?vse, пока мы его обставляем
+  if (store.get('vse') === '1') $('tiles').append(el('button', { type: 'button', className: 'newhall', textContent: 'Зал новичков', onclick: () => { wakeAudio(); newcomers(); } }));
 }
 const store3 = () => shop(api, { beat: n => beat(n) || store.get('vse') === '1', id: me().id, name: label(me()) }, home);
 function home() { closeSheet(); drawMenu(); }

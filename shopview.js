@@ -2,6 +2,7 @@
 import { WARES, SLOTS, BAG, ware } from './tower/wares.js';
 import { readBook } from './growview.js';
 import { trf, tr } from './lang.js';
+export { ware };
 let api; const gold = () => Math.max(0, +api.store.get('gold') | 0), rich = w => Math.max(0, +api.store.get(w.gem ? 'gem' : 'gold') | 0), load = k => { try { const g = JSON.parse(api.store.get(k) || '{}'); return g && typeof g === 'object' ? g : {}; } catch { return {}; } }, save = (k, g) => api.store.set(k, JSON.stringify(g)), read = () => { const g = load('gear'); return { ...g, own: Array.isArray(g.own) ? g.own.filter(ware) : [] }; };
 /** Надетое уходит на этаж вместе с уровнем героя. */
 export const gear = a => { api = a; const g = read(); return Object.fromEntries(SLOTS.map(s => [s, g.own.includes(g[s]) && ware(g[s]).s === s ? g[s] : null])); };
