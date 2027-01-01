@@ -32,7 +32,7 @@ jobs:
           $B -c "Add :NSMotionUsageDescription string 'По движению телефона игра понимает, куда вы повернулись.'" $P
           $B -c "Add :NSLocalNetworkUsageDescription string 'Телефоны игроков соединяются напрямую, когда они в одной сети.'" $P
           $B -c "Add :ITSAppUsesNonExemptEncryption bool false" $P; $B -c "Add :UIRequiresFullScreen bool true" $P; $B -c "Add :UIStatusBarHidden bool true" $P
-          I=ios/App/App/Assets.xcassets/AppIcon.appiconset; ls $I; F=$(ls $I/*.png | head -1); sips -g pixelWidth ../icon.png; sips -z 1024 1024 ../icon.png --out $F >/dev/null; plutil -p $P
+          I=ios/App/App/Assets.xcassets/AppIcon.appiconset; ls $I; F=$(ls $I/*.png | head -1); sips -g pixelWidth ../tools/ios/icon.png; sips -z 1024 1024 ../tools/ios/icon.png --out $F >/dev/null; plutil -p $P
           for f in ios/App/App/Assets.xcassets/Splash.imageset/*.png; do cp ../tools/ios/splash.png "$f"; done; ls -la ios/App/App/Assets.xcassets/Splash.imageset
       - name: Сборка для телефона
         working-directory: app/ios/App
