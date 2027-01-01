@@ -3,6 +3,7 @@ import * as T from './three.module.min.js';
 import { ire, makeCast } from './aura.js';
 import { CLASS, K, GIFT } from './cls.js';
 import { tr } from './words.js';
+import { EDGE } from './wares.js';
 const PI = Math.PI, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), R = (a, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 /** n магазин, cd пауза между выстрелами, re перезарядка, dmg урон пули, sp разброс, crit шанс и множитель, far докуда достаёт. Чем ближе надо подойти, тем больнее бьёт. */
 export const ARM = {
@@ -12,7 +13,7 @@ export const ARM = {
   kon: { n: 8, far: 6.5, cd: .75, re: 1.8, dmg: 16.5, sp: .15, pel: 9, crit: [.3, 1.8], c: '#ffd08a', snd: 'shotgun' },
   ella: { back: 1, two: 1, cd: .42, dmg: 30, ret: 15, v: 24, far: 5.5, r: .55, crit: [.12, 3], c: '#ff1428', near: 1.75, cut: 34, cutT: .34 },
   torg: { back: 1, cd: .4, dmg: 82, ret: 48, v: 21, far: 7, r: .9, crit: [.15, 2.6], c: '#8fd4ff', near: 2.1, cut: 50, last: 104 } };
-for (const w of Object.values(ARM)) { if (w.n) w.n = Math.round(w.n * K.mag); if (w.back) w.far *= K.far; w.crit = [w.crit[0] + K.crit, w.crit[1]]; }
+for (const w of Object.values(ARM)) { if (w.n) w.n = Math.round(w.n * K.mag); if (w.back) w.far *= K.far; w.crit = [w.crit[0] + K.crit + EDGE.crit, w.crit[1]]; }
 export function makeFight(who, E) { const W = ARM[who], { H, scene, S, noise, tone, ribbon, sparks, fire, smoke, flash } = E, fly = [], btn = document.getElementById('F'), tag = document.createElement('b'); tag.id = 'ammo'; tag.hidden = !W.n; document.getElementById('hud').append(tag);
   const css = document.createElement('style'); css.textContent = `#F{--k:0}#F:before{content:"";position:absolute;inset:-7px;border-radius:50%;background:conic-gradient(#d6ff2e calc(var(--k)*360deg),#0000 0);-webkit-mask:radial-gradient(closest-side,#0000 calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(closest-side,#0000 calc(100% - 5px),#000 calc(100% - 4px));pointer-events:none}#ammo{position:absolute;right:calc(env(safe-area-inset-right) + 84px);bottom:calc(env(safe-area-inset-bottom) + 88px);min-width:30px;text-align:center;font:900 24px/1 Montserrat,system-ui,sans-serif;color:#fff;text-shadow:0 1px 5px #000,0 0 3px #000;pointer-events:none}#ammo.low{color:#ff4a3a}`; document.head.append(css);
   if (CLASS) { const t = document.createElement('b'); t.id = 'cls'; t.textContent = tr(K.name); t.style.cssText = `position:absolute;left:calc(env(safe-area-inset-left) + 14px);top:calc(env(safe-area-inset-top) + 40px);font:800 13px Montserrat,system-ui,sans-serif;color:${K.c};text-shadow:0 1px 5px #000,0 0 3px #000;pointer-events:none;transition:opacity .3s`; document.getElementById('hud').append(t); }

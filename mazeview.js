@@ -1,5 +1,6 @@
 // Экран режима «Лабиринт»: вид сверху, свет фонаря, два джойстика.
 import { strip, tree, earn, pass } from './growview.js';
+import { shop, shopButton, gear } from './shopview.js';
 import { Run, LEVELS, BOSSES, REELS, WALL, PROP, DOOR, FLOOR, PITCH, FULL, POWER_MS, GIFT, LOADOUT, BUFFS, GUARD, onBoss, mineOf, wrap } from './maze.js';
 import { castle, CASTLE_ART, inCastle } from './castleview.js';
 import { limb, loadSuit, drawFighter } from './suits.js';
@@ -153,7 +154,7 @@ const HARD = [['Лёгкая', 'Врагов много, но они слабы�
 const hard = () => { const v = api.store.get('hard'); return /^[0-3]$/.test(v) ? +v : 1; }, beaten = () => { try { return JSON.parse(api.store.get('tower.hard') || '{}'); } catch { return {}; } }; let level = 1;
 function climb(n) {
   const way = paths()[climber()]; if (n >= 6 && !way) { calling(n); return; } level = hard(); const hero = CLIMB[climber()] + (way ? '-' + way : '') + '-d' + level;
-  const old = tower; tower = api.el('iframe', { className: 'tower3d', title: trf('Этаж {0}', n), allow: 'autoplay', name: JSON.stringify({ title: trf('Этаж {0}. {1}', n, tr(HALL[n - 1])), wait: tr('Загружаю этаж…'), hard: trf('Сложность: {0}', tr(HARD[level][0])), grow: pass(api, runner = climber()) }), src: `tower/play.html#f${n}-${hero}` });
+  const old = tower; tower = api.el('iframe', { className: 'tower3d', title: trf('Этаж {0}', n), allow: 'autoplay', name: JSON.stringify({ title: trf('Этаж {0}. {1}', n, tr(HALL[n - 1])), wait: tr('Загружаю этаж…'), hard: trf('Сложность: {0}', tr(HARD[level][0])), grow: pass(api, runner = climber()), gear: gear(api) }), src: `tower/play.html#f${n}-${hero}` });
   tower.onload = () => { try { tower?.contentWindow.focus(); } catch { /* окно уже закрыто */ } };
   if (old) { old.src = 'about:blank'; old.remove(); } document.body.append(tower); api.$('menu').inert = true; api.awake(true);
 }
@@ -209,7 +210,7 @@ function towerMenu(a) {
   const floor = ([n, name, about, tag]) => el('button', { type: 'button', className: tag ? 'floor boss' + (n % 10 ? '' : ' warden') : 'floor', onclick: () => climb(n) }, img(n), el('div', {}, el('i', { textContent: n }), ...(tag ? [el('em', { textContent: tag })] : []), el('strong', { textContent: tag ? HALL[n - 1] : name }), ...(tag ? [el('b', { className: 'lord', textContent: name })] : []), el('span', { textContent: about }), ...(done[n] ? [el('small', { textContent: trf('Пройден за {0}', mmss(done[n])) + (n in best ? ' · ' + tr(HARD[best[n]][0]) : '') })] : [])));
   const way = paths()[climber()]?.split('-')[0], hallCard = () => el('button', { type: 'button', className: 'floor boss calling', disabled: !done[5] && !way, onclick: () => calling() }, el('img', { src: 'art/t_zal.webp', alt: '', loading: 'lazy' }), el('div', {}, el('em', { textContent: way ? trf('Ваш класс: {0}', tr(PATH[way])) : done[5] ? 'Коснуться статуи' : 'Откроется после пятого этажа' }), el('strong', { textContent: 'Зал призвания' }), el('span', { textContent: 'Пять статуй и пять путей. Герой касается одной и получает класс.' })));
   new Image().src = 'tower/art/s_gate.webp';
-  const growBar = el('div', { className: 'growbox' }), growth = () => growBar.replaceChildren(strip(api, climber(), CLIMB[climber()], () => tree(api, climber(), CLIMB[climber()], CAST.find(q => q[0] === climber())?.[1] || '', SKILLS[climber()], () => towerMenu(api)))); growth(); addEventListener('duel-hero', growth, { signal: AbortSignal.timeout(36e5) });
+  const growBar = el('div', { className: 'growbox' }), growth = () => growBar.replaceChildren(strip(api, climber(), CLIMB[climber()], () => tree(api, climber(), CLIMB[climber()], CAST.find(q => q[0] === climber())?.[1] || '', SKILLS[climber()], () => towerMenu(api))), shopButton(api, () => shop(api, n => !!times()[n], () => towerMenu(api)))); growth(); addEventListener('duel-hero', growth, { signal: AbortSignal.timeout(36e5) });
   const told = el('p', { className: 'hardly', textContent: HARD[hard()][1] }), hards = el('div', { className: 'seg hard' }, ...HARD.map(([name], i) => { const b = el('button', { type: 'button', className: i === 3 ? 'limit' : '', textContent: name, onclick: () => { api.store.set('hard', String(i)); [...hards.children].forEach((q, k) => q.setAttribute('aria-pressed', k === i)); told.textContent = tr(HARD[i][1]); api.play('mag_in', .6); } }); b.setAttribute('aria-pressed', i === hard()); return b; }));
   api.sheet(el('h2', { textContent: 'Башня предела' }), el('p', { textContent: 'Место, где проверяются возможности каждого' }), btn('Как всё началось', saga, 'tale3'), ...team3(false), growBar, el('h3', { className: 'who', textContent: 'Сложность' }), hards, told,
     el('p', { className: 'part', textContent: 'Первая часть' }), ...TOWER.map(([zone, about, list]) => el('section', { className: 'zone' }, el('h3', { textContent: zone }), ...(about ? [el('p', { textContent: about })] : []), ...list.flatMap(f => f[0] === 5 ? [floor(f), hallCard()] : [floor(f)]))),
