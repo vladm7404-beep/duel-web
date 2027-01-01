@@ -1,16 +1,27 @@
-// Магазин снаряжения в меню башни: мечи, топоры и щиты за монеты с этажей. Что они дают, написано в tower/wares.js.
-import { WARES, ware } from './tower/wares.js';
-import { trf } from './lang.js';
-let api; const gold = () => Math.max(0, +api.store.get('gold') | 0), read = () => { try { const g = JSON.parse(api.store.get('gear') || '{}'); return { own: Array.isArray(g.own) ? g.own.filter(ware) : [], hand: g.hand || null, back: g.back || null }; } catch { return { own: [], hand: null, back: null }; } }, write = g => api.store.set('gear', JSON.stringify(g));
+// Магазин в меню башни: разделы раскрываются галочкой, по нажатию на вещь опускается шторка с живой моделью. Что вещи дают, написано в tower/wares.js.
+import { WARES, SLOTS, BAG, ware } from './tower/wares.js';
+import { readBook } from './growview.js';
+import { trf, tr } from './lang.js';
+let api; const gold = () => Math.max(0, +api.store.get('gold') | 0), load = k => { try { const g = JSON.parse(api.store.get(k) || '{}'); return g && typeof g === 'object' ? g : {}; } catch { return {}; } }, save = (k, g) => api.store.set(k, JSON.stringify(g)), read = () => { const g = load('gear'); return { ...g, own: Array.isArray(g.own) ? g.own.filter(ware) : [] }; };
 /** Надетое уходит на этаж вместе с уровнем героя. */
-export const gear = a => { api = a; const g = read(); return { hand: g.own.includes(g.hand) ? g.hand : null, back: g.own.includes(g.back) ? g.back : null }; };
+export const gear = a => { api = a; const g = read(); return Object.fromEntries(SLOTS.map(s => [s, g.own.includes(g[s]) && ware(g[s]).s === s ? g[s] : null])); };
 /** Кнопка в меню башни. */
-export function shopButton(a, open) { api = a; const g = gear(a), { el } = a, pic = [g.hand, g.back].filter(Boolean); return el('button', { type: 'button', className: 'toshop', onclick: open }, el('strong', { textContent: 'Магазин ' }), ...pic.map(k => el('img', { src: `tower/art/x_${k}.webp`, alt: '' })), el('b', { className: 'coins', textContent: gold() })); }
-/** Лист магазина. beat(n): пройден ли этаж n. */
-export function shop(a, beat, back) { api = a; const { el, btn } = a, purse = el('b', { className: 'coins' }), list = el('div', { className: 'wares' });
-  function draw() { const g = read(), n = gold(); for (const w of WARES) if (w.win && beat(w.win) && !g.own.includes(w.k)) { g.own.push(w.k); write(g); } purse.textContent = n;
-    list.replaceChildren(...[['hand', 'Оружие'], ['back', 'Щиты']].flatMap(([s, title]) => [el('h3', { textContent: title }), el('div', { className: 'shelf' }, ...WARES.filter(w => w.s === s).map(w => { const own = g.own.includes(w.k), on = own && g[s] === w.k, poor = !own && (w.win || n < w.cost);
-      const act = () => { if (!own) { if (poor || gold() < w.cost) return; a.store.set('gold', String(gold() - w.cost)); g.own.push(w.k); g[s] = w.k; a.play('win', .5); } else { g[s] = on ? null : w.k; a.play('mag_in', .7); } write(g); draw(); };
-      const b = btn(own ? on ? 'Снять' : 'Надеть' : w.win ? trf('Пройдите этаж {0}', w.win) : String(w.cost), act, own || !w.cost ? '' : 'cost'); b.disabled = !!poor;
-      return el('div', { className: 'ware' + (on ? ' on' : own ? ' own' : '') }, el('img', { src: `tower/art/x_${w.k}.webp`, alt: '', loading: 'lazy' }), el('strong', { textContent: w.name }), el('span', { textContent: w.say }), b); }))])); }
-  draw(); a.sheet(el('div', { className: 'shophead' }, el('h2', { textContent: 'Магазин ' }), purse), list, el('div', { className: 'row stick' }, btn('Назад', back))); }
+export function shopButton(a, open) { api = a; const { el } = a, pic = Object.values(gear(a)).filter(Boolean).slice(0, 4); return el('button', { type: 'button', className: 'toshop', onclick: open }, el('strong', { textContent: 'Магазин ' }), el('span', { className: 'worn' }, ...pic.map(k => el('img', { src: `tower/art/x_${k}.webp`, alt: '' }))), el('b', { className: 'coins', textContent: gold() })); }
+/** Разделы: какие места снаряжения в них лежат, цвет шторки. */
+const RACKS = [['Оружие', ['hand'], '#4a1620'], ['Щиты', ['back'], '#2b2450'], ['Броня', ['body', 'arms'], '#4a2410'], ['Зелья', ['bag'], '#123f3a'], ['Артефакты', ['charm'], '#3a1650'], ['Книги навыков', ['book'], '#123052']];
+/** Лист магазина. o.beat(n): пройден ли этаж n; o.id и o.name: герой, который выбран. */
+export function shop(a, o, back) { api = a; const { el, btn } = a, purse = el('b', { className: 'coins' });
+  { const g = read(); let got = 0; for (const w of WARES) if (w.win && o.beat(w.win) && !g.own.includes(w.k)) { g.own.push(w.k); got = 1; } if (got) save('gear', g); }
+  const mark = w => { const g = read(); return w.s === 'bag' ? (load('bag')[w.k] | 0) || '' : g.own.includes(w.k) ? g[w.s] === w.k ? '✓' : '•' : ''; };
+  const racks = RACKS.map(([title, slots, bg]) => { const list = WARES.filter(w => slots.includes(w.s)), view = el('iframe', { className: 'pose', title: tr('Магазин '), tabIndex: -1 }), say = el('div', { className: 'about' }), inner = el('div', { className: 'duo' }, el('div', { className: 'stage3' }, view), say), curtain = el('div', { className: 'curtain' }, inner); inner.style.setProperty('--bg', bg); let shown = null, live = false;
+    const tiles = list.map(w => { const b = el('button', { type: 'button', className: 'tile', onclick: () => open(w) }, el('img', { src: `tower/art/x_${w.k}.webp`, alt: '', loading: 'lazy' }), el('strong', { textContent: w.name }), el('b', { className: 'badge' })); b.w = w; return b; }), box = el('details', { className: 'zone soon rack' }, el('summary', {}, el('h3', { textContent: title })), el('div', { className: 'tiles' }, ...tiles), curtain);
+    const paint = () => { purse.textContent = gold(); for (const t of tiles) { const m = mark(t.w); t.lastChild.textContent = m; t.lastChild.hidden = !m; t.classList.toggle('worn', m === '✓'); t.setAttribute('aria-pressed', t.w === shown); } if (shown) tell(shown); };
+    const shut = () => { shown = null; curtain.classList.remove('open'); if (live) { live = false; view.src = 'about:blank'; } paint(); };
+    const pay = n => { if (gold() < n) return false; a.store.set('gold', String(gold() - n)); a.play('win', .5); return true; };
+    function act(w) { const g = read(); if (w.s === 'bag') { const b = load('bag'); if ((b[w.k] | 0) >= BAG || !pay(w.cost)) return; b[w.k] = (b[w.k] | 0) + 1; save('bag', b); } else if (w.s === 'book') { if (!readBook.can(a, o.id, w.k) || !pay(w.cost)) return; readBook.use(a, o.id, w.k, w.xp); } else if (g.own.includes(w.k)) { g[w.s] = g[w.s] === w.k ? null : w.k; save('gear', g); a.play('mag_in', .7); } else { if (w.win || !pay(w.cost)) return; g.own.push(w.k); g[w.s] = w.k; save('gear', g); } paint(); }
+    function tell(w) { const g = read(), own = g.own.includes(w.k), n = load('bag')[w.k] | 0, full = w.s === 'bag' && n >= BAG, done = w.s === 'book' && !readBook.can(a, o.id, w.k), sell = !own && !w.win && !full && !done;
+      const b = own ? btn(g[w.s] === w.k ? 'Снять' : 'Надеть', () => act(w), g[w.s] === w.k ? '' : 'main') : btn(full ? 'Сумка полна' : done ? 'Прочитано' : w.win ? trf('Пройдите этаж {0}', w.win) : 'Купить', () => act(w), 'main'); if (sell) b.append(el('b', { className: 'coins', textContent: w.cost })); b.disabled = !own && (!sell || gold() < w.cost);
+      say.replaceChildren(el('strong', { textContent: w.name }), el('em', { textContent: w.say }), el('p', { textContent: w.tale }), ...(w.s === 'bag' ? [el('small', { textContent: trf('В сумке: {0} из {1}', n, BAG) })] : w.s === 'book' ? [el('small', { textContent: trf('Читает: {0}', tr(o.name)) })] : []), b); }
+    function open(w) { if (shown === w) { shut(); return; } shown = w; paint(); if (live) view.contentWindow.postMessage({ ware: w.k }, '*'); else { live = true; view.src = 'tower/ware.html#' + w.k; } a.play('mag_in', .5); curtain.classList.add('open'); setTimeout(() => curtain.isConnected && curtain.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 340); }
+    box.addEventListener('toggle', () => { if (box.open) { for (const q of racks) if (q.box !== box) q.box.open = false; } else shut(); }); paint(); return { box }; });
+  a.sheet(el('div', { className: 'shophead' }, el('h2', { textContent: 'Магазин ' }), purse), ...racks.map(q => q.box), el('div', { className: 'row stick' }, btn('Назад', back))); }

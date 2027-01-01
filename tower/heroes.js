@@ -7,6 +7,7 @@ import { OWN, weapon } from './arms.js';
 import { UP, MOVE } from './moves.js';
 import { makeHands } from './grip.js';
 import { makeAura } from './aura.js';
+import { wear } from './wear.js';
 export const WHO = { torg: { s: 1.02, foot: .951, bright: 2.1, metal: .12, hand: [.565, .05, .08], axe: 1, gun: ['#5c5140', '#9fe0ff'] },
   ella: { s: .97, foot: .951, bright: 1.5, metal: .1, hand: [.515, .07, .06], gun: ['#7c1c26', '#ff7a6a'], slim: 1 },
   vados: { s: 1, foot: .951, bright: 2.2, metal: .12, hand: [.595, .1, .07], gun: ['#39495c', '#8dff9a'], drum: 1 },
@@ -48,6 +49,7 @@ export async function dress(H, ctx, who = chosen(), o = {}) { const W = WHO[who]
   if (GR.back || GR.hand && !inHand) { const p = q.m.geometry.attributes.position, c0 = bone('chest'); let z = 0; for (let i = 0; i < p.count; i++) { const y = p.getY(i) - c0.y; if (y > -.02 && y < .2 && Math.abs(p.getX(i)) < .13) z = Math.min(z, p.getZ(i)); } z -= c0.z;
     if (GR.hand && !inHand) { const w = await weapon('x_' + GR.hand); w.scale.setScalar(.82); w.rotation.set(0, 0, Math.PI + .62); w.position.set(-.27, .33, z - .035); by.chest.add(w); z -= .05; }
     if (GR.back) { const w = await weapon('x_' + GR.back); w.scale.setScalar(.74); w.rotation.set(-.06, Math.PI, 0); w.position.set(0, .06, z - .04); by.chest.add(w); } }
+  for (const k of [GR.body, GR.arms]) if (k) try { await wear(q, B.BONES, root, k); } catch (e) { console.warn('броня', k, e); }
   H.aura = makeAura({ mesh: q.m, mat, who, blades: free && free !== 'pair' ? bits : [], glow: own, tip: tipV, wide: .085 });
   /** Место дула, острия или ладони: side 0 правая рука, 1 левая. */
   H.muz = (v, side = 0) => { H.g.updateMatrixWorld(true); return free ? free === 'pair' ? bits[side].localToWorld(v.copy(tipV)) : bits[side].getWorldPosition(v) : own.localToWorld(v.copy(tipV)); };
@@ -97,4 +99,6 @@ export async function dress(H, ctx, who = chosen(), o = {}) { const W = WHO[who]
     root.worldToLocal(by.chest.getWorldPosition(gP)); const rel2 = v => v.applyQuaternion(mount.quaternion).add(mount.position).sub(gP).divideScalar(W.s); if (rw < .99) HN.reach('R', 'gun', rel2(vx.copy(own.position)).clone(), mount.quaternion.clone(), QB, 1 - rw, POLE.R);
     HN.apply(QB); H.g.updateMatrixWorld(true); { const w = by.handR; w.getWorldQuaternion(gQ).premultiply(H.g.getWorldQuaternion(qm).invert()).multiply(HN.turn('R', 'gun')); vy.copy(HN.point('R', 'gun')); w.localToWorld(vy); H.g.worldToLocal(vy); mount.quaternion.copy(gQ); mount.position.copy(vy).sub(vx.copy(own.position).applyQuaternion(gQ)); }
     vx.copy(LH); const wl = 1 - rw * .98; HN.curl('L', HN.squeeze('fore') + rw * .15); magz.visible = rw > .5 && p.re > .3 && p.re < .6; HN.reach('L', 'fore', rel2(vx).clone(), mount.quaternion.clone(), QB, wl, POLE.L); HN.apply(QB); };
+  // артефакт парит за плечом
+  if (GR.charm) try { const c = await (await import('./waremodel.js')).model(GR.charm), was = H.tick, o = new T.Group(); c.scale.setScalar(GR.charm === 'eyeb' ? .34 : .26); c.traverse(m => { if (m.isMesh) m.castShadow = true; }); o.add(c); H.g.add(o); let t = 0; H.charm = o; H.tick = (p, dt, ...a) => { was(p, dt, ...a); t += dt; o.visible = !p.dead; o.position.set(.52 + Math.sin(t * .9) * .05, 1.72 + Math.sin(t * 1.7) * .06, -.2 + Math.cos(t * .9) * .06); if (GR.charm === 'eyeb') c.rotation.set(0, Math.sin(t * .6) * .5, 0); else c.rotation.y = t * 1.3; }; } catch (e) { console.warn('артефакт', e); }
   H.tick({ v: 0, w: 0 }, .01, 0, 0, false); return true; } catch (e) { console.warn('герой', e); return false; } }

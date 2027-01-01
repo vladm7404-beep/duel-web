@@ -7,7 +7,9 @@ Image.MAX_IMAGE_PIXELS=None;os.makedirs('/tmp/pk',exist_ok=True);O='/home/claude
 # папка, угол, хват (x,y), длина в метрах, грани, порог свечения
 N={'night':('Obsidian_Nightblade',0,(0,-.48),1.05,5000,999),'plague':('Plague_Sword',213.26,(-.04,-.63),1.0,6500,95),'thorn':('Bloodthorn_Reaver',0,(0,-.52),1.1,6000,90),'great':('Bloodthorn_Greatsword',180,(0,-.68),1.2,5000,70),
  'rift':('Riftbound_Mythic_Sword_3D',180,(0,-.65),1.15,6000,75),'doom':('Crimson_Doomblade',180,(0,-.65),1.15,5000,80),'necro':('Necrotic_Reaver',-90,(.16,-.38),.98,6500,95),'moon':('Crimson_Moon_Reaper',0,(0,-.35),1.18,7000,100),
- 'phoen':('Infernal_Phoenix_Aegis',0,(0,0),.82,7000,90),'wrai':('Wraithbone_Bulwark',0,(0,0),.82,7000,60),'abys':('bulwark_of_the_abyss_3d',0,(0,0),.84,7000,60)}
+ 'phoen':('Infernal_Phoenix_Aegis',0,(0,0),.82,7000,90),'wrai':('Wraithbone_Bulwark',0,(0,0),.82,7000,60),'abys':('bulwark_of_the_abyss_3d',0,(0,0),.84,7000,60),
+ 'cind':('balrogs_cinderplate_3d',0,(0,0),1.9,9000,90),'void':('Voidspike_Battlegear',0,(0,0),1.9,12000,60),'brac':('Crimson_Ivory_Gauntlets',0,(0,0),1.9,9000,999),
+ 'eyeb':('1Eye',0,(0,0),.5,6000,90)}
 for n in sys.argv[1:] or N:
     d,a,g,L,tri,th=N[n];d='/root/work/cc0/'+d;P=np.fromfile(d+'/pos.bin','<f4').reshape(-1,3);U=np.fromfile(d+'/uv.bin','<f4').reshape(-1,2);I=np.fromfile(d+'/idx.bin','<u4').reshape(-1,3)
     t=np.radians(a);P=P@np.array([[np.cos(t),-np.sin(t),0],[np.sin(t),np.cos(t),0],[0,0,1]],'f4').T;P=(P*(.95/abs(P[:,1]).max())).astype('<f4')
@@ -16,7 +18,7 @@ for n in sys.argv[1:] or N:
         for b in range(3):M[:,b]+=np.bincount(w[I[:,k]],f[:,b],len(M))
     M/=np.maximum(np.linalg.norm(M,axis=1,keepdims=True),1e-12)
     im=Image.open(d+'/c.img').convert('RGB');im.thumbnail((4096,4096));img=np.asarray(im).copy()
-    if n in ('plague','necro','phoen','wrai','abys'):p,v,u,i,A,Q=bake(P,U,M[w],I,img,tri,1024)
+    if n in ('plague','necro','phoen','wrai','abys','cind','void','brac','eyeb'):p,v,u,i,A,Q=bake(P,U,M[w],I,img,tri,1024)
     else: # лёгкие модели: родная развёртка и родные картинки
         T_='/tmp/pk/w';os.makedirs(T_,exist_ok=True);P.tofile(T_+'/pos.bin');M[w].astype('<f4').tofile(T_+'/nrm.bin');U.tofile(T_+'/uv.bin');I.tofile(T_+'/idx.bin')
         if len(I)>tri+2000 and n!='thorn':
@@ -24,6 +26,8 @@ for n in sys.argv[1:] or N:
         else:p,v,u,i=P,M[w],U,I
         ok=lambda f:np.asarray(Image.open(f).convert('RGB').resize((1024,1024),Image.LANCZOS));A=ok(d+'/c.img');Q=ok(d+'/n.img')
     s=L/1.9;p=(p-[g[0],g[1],0])*s;tip=p[:,1].max();V=len(p);assert V<65536
+    if n=='brac': # нужны только наручи, без кистей
+        i=i[(p[i][:,:,1]>-.04).all(1)];uq,i=np.unique(i,return_inverse=True);i=i.reshape(-1,3);p,v,u=p[uq],v[uq],u[uq];V=len(p)
     b=p.astype('<f4').tobytes()+v.astype('<f4').tobytes()+u.astype('<f4').tobytes()+i.astype('<u2').tobytes()
     open(O+f'x_{n}.js','w').write(f'// {d.split("/")[-1]}: модель из общей галереи Meshy, CC0.\nexport const V = {V}, F = {len(i)}, FORE = null, TIP = [0, {tip:.3f}, 0];\nexport const DATA = "{base64.b64encode(b).decode()}";\n')
     c=A.astype(float);mx,mn=c.max(2),c.min(2);m=np.clip((mx-mn-th)/60,0,1)*np.clip((mx-95)/70,0,1);E=(c*m[...,None]).clip(0,255).astype('u1')

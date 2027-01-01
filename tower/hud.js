@@ -2,7 +2,8 @@
 import { tr } from './words.js';
 import { CLASS, K as CL } from './cls.js';
 import { KIT } from './icons.js';
-import { gold } from './gold.js';
+import { gold, bag } from './gold.js';
+import { WARES } from './wares.js';
 const $ = i => document.getElementById(i), css = document.createElement('style');
 css.textContent = `
 :root{--br:#b8986a;--br2:#6d5535;--ink:#120d0a;--el:#7cc8ff}
@@ -46,6 +47,8 @@ css.textContent = `
 @media(orientation:landscape){#goal{right:calc(env(safe-area-inset-right) + 122px);top:calc(env(safe-area-inset-top) + 64px)}}
 @media(orientation:portrait){#boss{margin-top:132px!important}}
 #buff{left:calc(env(safe-area-inset-left) + 18px)!important;top:calc(env(safe-area-inset-top) + 88px)!important}
+#belt{position:absolute;left:calc(env(safe-area-inset-left) + 16px);top:calc(env(safe-area-inset-top) + 112px);display:flex;gap:9px}#belt button{position:relative;width:46px;height:46px;border:0;padding:3px;border-radius:50%;background:#0d0a09c8;box-shadow:0 0 0 1.5px var(--ink),0 0 0 3px var(--br2);pointer-events:auto;touch-action:none}#belt button:active{transform:scale(.92)}#belt img{width:100%;height:100%;object-fit:contain;pointer-events:none}#belt b{position:absolute;right:-5px;bottom:-4px;min-width:19px;height:19px;padding:0 4px;display:grid;place-items:center;border-radius:10px;background:#0d0a09;box-shadow:0 0 0 1.5px var(--br);font:900 11.5px Montserrat,system-ui;color:#f4f1ea}#belt .no{animation:no .25s}.edit #belt{visibility:hidden}@keyframes no{30%{transform:translateX(-4px)}70%{transform:translateX(4px)}}
+@media(orientation:portrait){#belt{flex-direction:column}}
 #sn{position:absolute;right:calc(env(safe-area-inset-right) + 18px);bottom:calc(env(safe-area-inset-bottom) + var(--ny));font:900 17px Montserrat,system-ui;color:#fff;text-shadow:0 0 10px var(--el),0 2px 6px #000,0 0 3px #000;opacity:0;transition:opacity .3s}#sn.on{opacity:1;transition:opacity .08s}
 :root{--q:.86;--fx:119px;--fy:93px;--fs:86px;--ny:300px}
 @media(orientation:landscape){:root{--fx:46px;--fy:46px;--fs:68px;--ny:10px}#sn{right:auto;left:50%;transform:translateX(-50%)}}
@@ -70,6 +73,8 @@ export function makeHud(who, L) { const Q = KIT[who], S = L.skills, hud = $('hud
   const goal = el('div', { id: 'goal' }), name = el('div', { id: 'sn' }); hud.append(top, map, gear, goal, name); let nt = 0;
   const fit = () => { const w = innerWidth, h = innerHeight; root.setProperty('--q', (w > h ? Math.max(.74, Math.min(1.15, h / 285)) : Math.max(.74, Math.min(.9, h / 810))).toFixed(3)); }; fit(); addEventListener('resize', fit);
   const put = (e, [s, z], [p, l]) => { for (const [k, v] of [['--ps', s], ['--ls', z], ['--px', p[0]], ['--py', p[1]], ['--lx', l[0]], ['--ly', l[1]]]) e.style.setProperty(k, v + 'px'); hud.append(e); return e; }, n = Q.sk.length, spots = [SPOT.a, SPOT.b, SPOT.c];
+  // склянки из магазина: касание выпивает одну
+  if (L.sip) { const belt = el('div', { id: 'belt' }); hud.append(belt); const fill = () => belt.replaceChildren(...WARES.filter(w => w.s === 'bag' && bag.n(w.k) > 0).map(w => { const b = el('button', { type: 'button', innerHTML: `<img src="art/x_${w.k}.webp" alt=""><b>${bag.n(w.k)}</b>` }); b.setAttribute('aria-label', tr(w.name)); b.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); if (bag.n(w.k) > 0 && L.sip(w.k)) { bag.put(w.k, -1); fill(); } else { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); } }; return b; })); fill(); }
   const press = (b, i) => { b.setAttribute('aria-label', tr(S.KIT[i].name)); b.onpointerdown = e => { e.preventDefault(); tap(i); }; }, tap = i => { if (S.use(i)) { name.textContent = tr(S.KIT[i].name); name.classList.add('on'); nt = 1.3; } else { const b = i < n ? sks[i] : ult; b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); } };
   const sks = Q.sk.map((q, i) => { const b = put(el('button', { type: 'button', className: 'sk', innerHTML: q.i + `<span class="cd"></span><em></em><span class="co">${S.cost(i)}</span>` }), [58, 44], spots[i]); press(b, i); return b; });
   const ult = put(el('button', { type: 'button', className: 'sk ult', innerHTML: '<span class="ch"></span>' + Q.ult.i }), [66, 52], SPOT.ult); press(ult, n);

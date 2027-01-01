@@ -2,6 +2,7 @@
 import * as T from './three.module.min.js';
 import { K, GIFT } from './cls.js';
 import { mine, mods } from './grow.js';
+import { EDGE } from './wares.js';
 const PI = Math.PI, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), R = (a, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), sat = v => Math.max(0, Math.min(1, v));
 export const MANA = 100, REGEN = 1.5, FULLULT = 2600; // запас, в секунду, урон до полной ульты. За врагов маны нет: её дают синие склянки
 /** cost мана, cd перезарядка, name подпись. Последняя у каждого ульта: ей нужна не мана, а заряд. */
@@ -113,7 +114,7 @@ export function makeSkills(who, E) { const KIT = KITS[who], [CC, RGB] = COL[who]
     get tough() { return fort > 0 ? .35 : 1; }, get swift() { return fly > 0 ? 1.3 : 1; },
     /** Что с врагом: 0 заморожен, иначе во сколько раз он медленнее. */
     pace(f, dt) { if (f.froze > 0) { f.froze -= dt; return 0; } if (f.slowT > 0) { f.slowT -= dt; return f.slowK; } return 1; },
-    step(dt) { clock += dt; const p = st().p; if (!p.dead) mana = Math.min(top, mana + REGEN * F.flow * dt); if (busy > 0) busy -= dt; else ult = Math.min(1, ult + dt / 150); for (let i = 0; i < n; i++) cd[i] = Math.max(0, cd[i] - dt); if (fort > 0) fort -= dt; if (fly > 0) fly -= dt;
+    step(dt) { clock += dt; const p = st().p; if (!p.dead) mana = Math.min(top, mana + REGEN * F.flow * EDGE.flow * dt); if (busy > 0) busy -= dt; else ult = Math.min(1, ult + dt / 150); for (let i = 0; i < n; i++) cd[i] = Math.max(0, cd[i] - dt); if (fort > 0) fort -= dt; if (fly > 0) fly -= dt;
       if (p.cast) { const c = p.cast, t0 = c.t; c.t += dt; if (p.dead) p.cast = null; else { if (t0 < c.at && c.t >= c.at) c.go?.(p); if (c.t >= c.d) p.cast = null; } }
       for (const f of E.foes) { if (!f.on) { f.froze = f.slowT = f.burn = 0; continue; } if (f.burn > 0) { f.burn -= dt; if (R() < dt * 16) fire.add({ x: f.x + R(-.25, .25), y: (f.y || 0) + R(.3, 1.5), z: f.z + R(-.25, .25), vy: R(.8, 2), s: R(.15, .32), grow: -.3, life: .4, r: 1.8, gr: .6, b: .1 }); if ((f.burnT -= dt) <= 0) { f.burnT = .5; if (alive(f)) E.hurtFoe(f, 9 * K.zap, 0, 0, '#ffa04a', 16); } } if (f.froze > 0 && R() < dt * 6) fire.add({ x: f.x + R(-.3, .3), y: (f.y || 0) + R(.4, 1.8), z: f.z + R(-.3, .3), vy: .4, s: .1, life: .4, r: RGB[0], gr: RGB[1], b: RGB[2] }); }
       for (let i = fx.length; i--;) { const q = fx[i]; q.t += dt; const u = Math.min(1, q.t / q.d); cur = q.cur; echo = q.echo; if (q.step(u, dt) === true || u >= 1) { fx.splice(fx.indexOf(q), 1); kill(q); } } cur = -1; echo = 1; },

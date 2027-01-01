@@ -26,7 +26,7 @@ export const TREE = {
   ella: [['d', 'heal', 'cd', 'cost'], ['d', 'r', 'heal', 'twice'], ['charge', 'd', 'heal', 'keep']],
   vados: [['d', 'h', 'cd', 'twice'], ['t', 'h', 'cd', 'd'], ['cd', 't', 'd', 'cost'], ['charge', 'r', 't', 'keep']] };
 /** Изученное: строки вида "0a": номер ветки и узел (1 начало, a и b развилка, 2 вершина). */
-export const SLOT = ['1', 'a', 'b', '2'], canTake = (got, i, s) => !got.includes(i + s) && (s === '1' || (s === '2' ? got.includes(i + 'a') || got.includes(i + 'b') : got.includes(i + '1') && !got.includes(i + (s === 'a' ? 'b' : 'a'))));
+export const SLOT = ['1', 'a', 'b', '2'], canTake = (got, i, s, both) => !got.includes(i + s) && (s === '1' || (s === '2' ? got.includes(i + 'a') || got.includes(i + 'b') : got.includes(i + '1') && (both || !got.includes(i + (s === 'a' ? 'b' : 'a')))));
 export const mods = (who, got) => TREE[who].map((row, i) => { const m = { d: 1, r: 1, t: 1, h: 1, cd: 1, cost: 1, far: 1, n: 0, heal: 0, twice: 0, charge: 1, keep: 0 }; row.forEach((k, j) => { if (got.includes(i + SLOT[j])) for (const [q, v] of Object.entries(NODE[k][2])) m[q] = q === 'n' || q === 'heal' || q === 'twice' || q === 'keep' ? m[q] + v : m[q] * v; }); return m; });
 /** Сам уровень тоже делает крепче: урон +2% и защита +1% за каждый. */
 export const might = lv => 1 + .02 * (lv - 1), guard = lv => 1 - .01 * (lv - 1);
