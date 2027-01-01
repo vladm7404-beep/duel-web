@@ -17,6 +17,8 @@ export const TROPHY = {
   hook: { name: 'Мясницкий крюк', of: ['brute'], cost: 6, pic: S('M21 4h7v17c9 2 13 8 12 14-2 8-13 12-21 7-5-3-7-8-6-13l6-1c0 6 3 9 7 9 5 0 8-3 8-7 0-5-5-8-13-8z', '#9aa0a8') },
   orb: { name: 'Глаз жреца', of: ['necro'], cost: 6, pic: S('M4 24C12 12 36 12 44 24 36 36 12 36 4 24z', '#e9f3e0', '<circle cx="24" cy="24" r="8" fill="#3fae6a" stroke="#1a120c" stroke-width="2"/><circle cx="24" cy="24" r="3.4"/>') },
   shard: { name: 'Осколок силы', of: [], cost: 4, pic: S('M26 4l9 15-8 25L13 27z', '#8a6cff', L('M26 4l-2 21 3 19M24 25l11-6', '#3b2a80')) },
+  rag: { name: 'Красный платок', of: ['bandit', 'bandbow'], cost: 4, pic: S('M6 12c12 5 24 5 36 0-2 14-9 24-18 31C15 36 8 26 6 12z', '#a32626', L('M12 19c8 4 16 4 24 0M17 27c5 3 9 3 14 0', '#4d0d0d')) },
+  seal: { name: 'Перстень атамана', of: [], cost: 45, pic: S('M24 17a14 14 0 1 0 .1 0zm0 7a7 7 0 1 1-.1 0z', '#a9adb5', '<path d="M13 4h22l3 9-14 9-14-9z" fill="#a32626" stroke="#1a120c" stroke-width="2.4" stroke-linejoin="round"/><path d="M18 9l12 7M30 9l-12 7" stroke="#f0dcae" stroke-width="2.6" stroke-linecap="round"/>') },
   mark: { name: 'Знак стража этажа', of: [], cost: 25, pic: S('M24 4l17 6v14c0 10-7 16-17 20C14 40 7 34 7 24V10z', '#d6a33a', '<path d="M24 12l3.6 7.4 8 1.1-5.8 5.6 1.4 8L24 30.3l-7.2 3.8 1.4-8-5.8-5.6 8-1.1z" fill="#5a1a1c" stroke="#1a120c" stroke-width="1.5"/>') } };
 const BY = Object.fromEntries(Object.entries(TROPHY).flatMap(([k, t]) => t.of.map(o => [o, k])));
 const read = () => { try { const b = JSON.parse(localStorage.getItem('duel.loot')) || {}; return b && typeof b === 'object' ? b : {}; } catch { return {}; } }, keep = b => { try { localStorage.setItem('duel.loot', JSON.stringify(b)); } catch { /* приватный режим */ } };
@@ -24,4 +26,4 @@ export const loot = { all: () => Object.entries(read()).filter(([k, n]) => TROPH
 /** Гильдия пока живёт в черновике зала, поэтому и трофеи падают только там, где он открыт. */
 const OPEN = (() => { try { return localStorage.getItem('duel.vse') === '1'; } catch { return false; } })();
 /** Упало ли что-нибудь с врага: со стража этажа всегда, с остальных изредка. */
-export function drop(type, elite, champ) { if (!OPEN) return null; const k = elite ? 'mark' : Math.random() < (champ ? .6 : .2) ? BY[type] || 'shard' : null; if (k) loot.put(k); return k && TROPHY[k]; }
+export function drop(type, elite, champ) { if (!OPEN) return null; const k = elite ? 'mark' : type === 'bandlord' ? 'seal' : Math.random() < (champ ? .6 : .2) ? BY[type] || 'shard' : null; if (k) loot.put(k); return k && TROPHY[k]; }
