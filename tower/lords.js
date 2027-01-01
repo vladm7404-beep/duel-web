@@ -3,7 +3,7 @@ import { loadKit } from './kit.js';
 const PI = Math.PI, cl = (v, a, b) => Math.max(a, Math.min(b, v));
 /** Модели со скелетом: для какого врага какой файл. */
 export const LDEF = { targ: { files: ['targor'], metal: .55, bright: 2, glow: '#ffffff', gi: 2 }, malv: { files: ['malveris'], metal: .4, bright: 2.1, glow: '#ffffff', gi: 1.5 }, null: { files: ['nullar'], metal: .5, bright: 2.2, glow: '#ffffff', gi: 2.5 }, kaed: { files: ['kaedron'], metal: .05, bright: 1.7, glow: '#ffffff', gi: 1.5 }, holl: { files: ['hollow', 'hollowlord'], metal: .1, bright: 2.3, glow: '#ffffff', gi: 2.4 }, reap: { files: ['reaper', 'reaplord'], metal: 0, bright: 2.3, glow: '#ffffff', gi: 1.5 } };
-const NEED = { targor: 'tarb', malveris: 'malb', kaedron: 'kaeb', vargras: 'varg', hollow: 'doom', hollowlord: 'gsw', reaper: 'scyt', reaplord: 'scyt', eye: 'eyes', eyelord: 'eyes' };
+const NEED = { ironb: 'gsw', ironlord: 'gsw', targor: 'tarb', malveris: 'malb', kaedron: 'kaeb', vargras: 'varg', hollow: 'doom', hollowlord: 'gsw', reaper: 'scyt', reaplord: 'scyt', eye: 'eyes', eyelord: 'eyes' };
 const LOOK = { tarb: [2, '#ffffff', 2], malb: [1.9], kaeb: [1.9, '#ffffff', 1.6], varg: [2], doom: [1.9, '#ffffff', 1.4], gsw: [1.8, '#ffffff', 1.2], scyt: [2, '#ffffff', 0, { side: 2 }], eyes: [1.7, '#ffffff', 1.3] };
 export async function loadLords(types) { const ks = [...new Set(types.map(t => NEED[t]).filter(Boolean))]; if (!ks.length) return null; return loadKit({}, Object.fromEntries(ks.map(k => [k, LOOK[k]]))); }
 export function lordModels({ T, mods, scene, body, mesh, puff, walk }) { const out = {}, K = mods.kit || {};

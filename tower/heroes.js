@@ -3,7 +3,7 @@ import * as T from './three.module.min.js';
 import { geometry, skinned } from './skin.js';
 import { ROT, REST, CLIPS } from './clips.js';
 import './mix.js';
-import { OWN, weapon } from './arms.js';
+import { GRIP, OWN, weapon } from './arms.js';
 import { UP, MOVE } from './moves.js';
 import { makeHands } from './grip.js';
 import { makeAura } from './aura.js';
@@ -35,7 +35,7 @@ export async function dress(H, ctx, who = chosen(), o = {}) { const W = WHO[who]
   const q = skinned(ctx.lod ? await ctx.lod(who, geometry(B)) : geometry(B), B.BONES, mat), by = q.by, bone = k => { const i = B.BONES.findIndex(b => b[0] === k); return V(...B.BONES[i][2]); }, root = new T.Group(); q.m.scale.setScalar(W.s); q.m.position.y = W.foot * W.s; root.add(q.m); H.g.add(root); H.legs.forEach(l => l.visible = false); H.b.visible = false;
   const mount = new T.Group(); H.g.add(mount); mount.add(H.gun); H.gun.position.set(0, 0, 0); H.gun.rotation.set(0, 0, 0); rifle(H.gun, H.f, ctx, W); H.f.position.z = .74;
   // своё оружие: у стволов две руки на автомате, у остальных руки свободны (free): пара пистолетов, клинки, топор
-  const free = o.two ? undefined : o.one ? 'pair' : { vados: 'pair', ella: 'knife', torg: 'axe' }[who], GR = o.gear || {}, inHand = GR.hand && (free === 'axe' || free === 'knife'), own = await weapon(inHand ? 'x_' + GR.hand : o.own || OWN[who]), LH = V(.006, -.03, .27); for (const m of [...H.gun.children]) if (m !== H.f) H.gun.remove(m); if (!free) { own.position.set(-.012, -.085, -.085); H.gun.add(own); LH.copy(own.userData.fore).add(own.position); }
+  const free = o.two ? undefined : o.one ? 'pair' : { vados: 'pair', ella: 'knife', torg: 'axe' }[who], GR = o.gear || {}, GP = GRIP[GR.hand], inHand = GR.hand && (GP ? GP === (free || 'long') : free === 'axe' || free === 'knife'), own = await weapon(inHand ? 'x_' + GR.hand : o.own || OWN[who]), LH = V(.006, -.03, .27); for (const m of [...H.gun.children]) if (m !== H.f) H.gun.remove(m); if (!free) { own.position.set(-.012, -.085, -.085); H.gun.add(own); LH.copy(own.userData.fore).add(own.position); }
   if (inHand && free === 'knife') own.scale.setScalar(.68); // у Эллы пара, поэтому клинки короче
   const tipV = own.userData.tip, bits = [];
   const ch = bone('chest'), arms = ['R', 'L'].map(k => { const S = bone('arm' + k), E = bone('fore' + k), P = V((k === 'R' ? -1 : 1) * W.hand[0], W.hand[1], W.hand[2]); return { a: by['arm' + k], f: by['fore' + k], S: S.clone().sub(ch), E0: E.clone().sub(S), H0: P.sub(E), pole: k === 'R' ? V(-.55, -1, -.25) : V(.5, -1, .1) }; }), to = V(), y0 = by.hips.position.y, a = { up: 0, yaw: 0, age: 0, ph: 0, v: 0, bp: 0 }; let RL = CLIPS.roll;
@@ -47,7 +47,7 @@ export async function dress(H, ctx, who = chosen(), o = {}) { const W = WHO[who]
   if (free) for (const k of free === 'axe' ? ['R'] : ['R', 'L']) { const g = bits.length ? own.clone() : own; g.userData = own.userData; HN.fit(k, g, KIND); bits.push(g); }
   // снаряжение из магазина: щит на спине у всех, клинок у стрелков тоже за спиной, у Торгрима и Эллы он в руках
   if (GR.back || GR.hand && !inHand) { const p = q.m.geometry.attributes.position, c0 = bone('chest'); let z = 0; for (let i = 0; i < p.count; i++) { const y = p.getY(i) - c0.y; if (y > -.02 && y < .2 && Math.abs(p.getX(i)) < .13) z = Math.min(z, p.getZ(i)); } z -= c0.z;
-    if (GR.hand && !inHand) { const w = await weapon('x_' + GR.hand); w.scale.setScalar(.82); w.rotation.set(0, 0, Math.PI + .62); w.position.set(-.27, .33, z - .035); by.chest.add(w); z -= .05; }
+    if (GR.hand && !inHand) { const w = await weapon('x_' + GR.hand); if (GP === 'pair') { w.rotation.set(Math.PI / 2, 0, 0); w.position.set(-.175, -.02, .02); by.hips.add(w); } else { const t = new T.Group(); t.add(w); w.scale.setScalar(.82); if (GP) { w.rotation.set(-Math.PI / 2, 0, 0); t.rotation.set(0, 0, .62); t.position.set(.1, -.02, z - .05); } else { t.rotation.set(0, 0, Math.PI + .62); t.position.set(-.27, .33, z - .035); } by.chest.add(t); z -= .05; } }
     if (GR.back) { const w = await weapon('x_' + GR.back); w.scale.setScalar(.74); w.rotation.set(-.06, Math.PI, 0); w.position.set(0, .06, z - .04); by.chest.add(w); } }
   for (const k of [GR.body, GR.arms]) if (k) try { await wear(q, B.BONES, root, k); } catch (e) { console.warn('броня', k, e); }
   H.aura = makeAura({ mesh: q.m, mat, who, blades: free && free !== 'pair' ? bits : [], glow: own, tip: tipV, wide: .085 });

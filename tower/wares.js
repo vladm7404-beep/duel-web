@@ -9,8 +9,23 @@ export const WARES = [
   { k: 'rift', s: 'hand', name: 'Меч разлома', say: 'Каждый шестой удар двойной', tale: 'В клинке застряла трещина между мирами. Иногда удар приходит сразу с двух сторон.', cost: 650, m: { six: 1 } },
   { k: 'doom', s: 'hand', name: 'Клинок рока', say: 'Урон +35%, когда вы ранены', tale: 'Просыпается, когда хозяин ранен, и бьёт так, будто это последний бой.', cost: 700, m: { low: 1.35 } },
   { k: 'moon', s: 'hand', name: 'Кровавая луна', say: 'Урон +20%', tale: 'Полумесяц на древке наливается красным перед каждым большим боем.', cost: 900, m: { dmg: 1.2 } },
+  { k: 'lava', s: 'hand', name: 'Лавовый меч', say: 'Поджигает врагов, урон +10%', tale: 'Вынут из расселины ещё жидким. Остывать он так и не захотел.', cost: 950, m: { psn: 1, dmg: 1.1 } },
+  { k: 'jade', s: 'hand', name: 'Изумрудный ятаган', say: 'Травит врагов, крит чаще на 6%', tale: 'Камни в рукояти впитывают чужой страх и светятся ярче с каждым боем.', cost: 800, m: { psn: 1, crit: .06 } },
+  { k: 'wyrm', s: 'hand', name: 'Лунный змей', say: 'Урон +10%, каждый шестой удар двойной', tale: 'Узор на лезвии движется, если долго смотреть. Лучше долго не смотреть.', cost: 1100, m: { dmg: 1.1, six: 1 } },
+  { k: 'sick', s: 'hand', name: 'Терновый серп', say: 'Лечит за убийство, урон +10%', tale: 'Лоза ещё живая. После боя её приходится уговаривать отпустить руку.', cost: 900, m: { leech: 2, dmg: 1.1 } },
+  { k: 'kat', s: 'hand', name: 'Катана тени', say: 'Атака чаще на 15%', tale: 'Чёрная сталь без единого блика. Её слышно раньше, чем видно.', cost: 600, m: { haste: 1.15 } },
+  { k: 'thread', s: 'hand', name: 'Багровая нить', say: 'Крит чаще на 10%', tale: 'Тонкий клинок режет темноту, как нитка режет воск.', cost: 750, m: { crit: .1 } },
+  { k: 'emer', s: 'hand', name: 'Коготь изумруда', say: 'Крит сильнее на 50%', tale: 'Рукоять сама обхватывает ладонь. Говорят, это был чей-то коготь.', cost: 850, m: { critx: 1.5 } },
+  { k: 'horn', s: 'hand', name: 'Кровавый рог', say: 'Урон +15%, по боссам ещё +20%', tale: 'Рога на топоре настоящие. Прежний владелец очень просил их вернуть.', cost: 1200, m: { dmg: 1.15, boss: 1.2 } },
+  { k: 'viol', s: 'hand', name: 'Пламя пустоты', say: 'Урон +25%', tale: 'Горит, но не греет. Тень от него падает не в ту сторону.', cost: 1300, m: { dmg: 1.25 } },
+  { k: 'infer', s: 'hand', gun: 1, name: 'Адская резьба', say: 'Урон по боссам +25%', tale: 'Пара револьверов. Фигурки на рукояти иногда меняют позу.', cost: 650, m: { boss: 1.25 } },
+  { k: 'onyx', s: 'hand', gun: 1, name: 'Ониксовая пара', say: 'Урон +12%, мана копится быстрее на 20%', tale: 'Два револьвера из чёрного камня. Внутри ствола светится небо.', cost: 700, m: { dmg: 1.12, flow: 1.2 } },
+  { k: 'skulr', s: 'hand', gun: 1, name: 'Багровые черепа', say: 'Лечит за убийство, крит чаще на 5%', tale: 'Пара револьверов. Черепа на рукоятях считают попадания.', cost: 900, m: { leech: 2, crit: .05 } },
+  { k: 'wing', s: 'hand', gun: 1, name: 'Крылатый автомат', say: 'Атака чаще на 15%, урон +8%', tale: 'Крыло не украшение: с ним отдачи почти не чувствуешь.', cost: 1000, m: { haste: 1.15, dmg: 1.08 } },
+  { k: 'rose', s: 'hand', gun: 1, name: 'Синяя роза', say: 'Урон +18%, крит чаще на 5%', tale: 'Снайперская винтовка в железных лепестках. Пахнет грозой, а не порохом.', cost: 1100, m: { dmg: 1.18, crit: .05 } },
   { k: 'abys', s: 'back', name: 'Щит бездны', say: 'Урон по вам −10%', tale: 'Пасть на щите глотает часть удара. Руку в неё лучше не совать.', cost: 300, m: { armor: .1 } },
   { k: 'wrai', s: 'back', name: 'Костяной щит', say: 'Урон по вам −18%', tale: 'Щит Ксарис. Его не купить, его можно только забрать.', win: 15, m: { armor: .18 } },
+  { k: 'sent', s: 'back', name: 'Щит стража', say: 'Урон по вам −22%', tale: 'Красный глаз в середине не закрывается никогда. Даже ночью.', cost: 900, m: { armor: .22 } },
   { k: 'phoen', s: 'back', name: 'Щит феникса', say: 'Один раз поднимет после гибели', tale: 'Птица на щите сгорает вместо хозяина. Один раз за подъём.', cost: 1000, m: { life: 1 } },
   { k: 'brac', s: 'arms', name: 'Костяные наручи', say: 'Атака чаще на 12%', tale: 'Лёгкие, как кость птицы. Рука в них опережает мысль.', cost: 450, m: { haste: 1.12 } },
   { k: 'cind', s: 'body', name: 'Пепельный панцирь', say: 'Жжёт врагов рядом', tale: 'Под пластинами до сих пор течёт лава. Хозяина она греет, остальных сжигает.', cost: 600, m: { armor: .08, burn: 1 } },
@@ -34,7 +49,7 @@ export const SLOTS = ['hand', 'back', 'body', 'arms', 'charm'];
 /** Что надето: приходит из меню вместе с этажом. */
 export const WORN = (() => { try { const g = JSON.parse(window.name).gear || {}, ok = s => ware(g[s])?.s === s ? g[s] : null; return Object.fromEntries(SLOTS.map(k => [k, ok(k)])); } catch { return Object.fromEntries(SLOTS.map(k => [k, null])); } })();
 export const EDGE = (() => {
-  const m = { dmg: 1, crit: 0, critx: 1, boss: 1, low: 1, leech: 0, psn: 0, six: 0, armor: 0, life: 0, haste: 1, burn: 0, flow: 1, gold: 1, xp: 1 }; for (const k of Object.values(WORN)) for (const [q, v] of Object.entries(k ? ware(k).m : {})) m[q] = q === 'armor' ? 1 - (1 - m.armor) * (1 - v) : v; let n = 0, t = 0, mute = false, bossT = 0; const buff = { power: 0, speed: 0 };
+  const m = { dmg: 1, crit: 0, critx: 1, boss: 1, low: 1, leech: 0, psn: 0, six: 0, armor: 0, life: 0, haste: 1, burn: 0, flow: 1, gold: 1, xp: 1 }; for (const k of Object.values(WORN)) for (const [q, v] of Object.entries(k ? ware(k).m : {})) m[q] = q === 'armor' ? 1 - (1 - m.armor) * (1 - v) : q === 'crit' ? m.crit + v : ['dmg', 'critx', 'boss', 'low', 'haste', 'flow', 'gold', 'xp'].includes(q) ? m[q] * v : Math.max(m[q], v); let n = 0, t = 0, mute = false, bossT = 0; const buff = { power: 0, speed: 0 };
   return { ...m, buff,
     /** Множитель урона героя; w: враг или 'b', если это босс. */
     hit(p, w) { if (mute) return 1; if (m.psn) { if (w === 'b') bossT = 3; else w.psn = 3; } return m.dmg * (w === 'b' || w.D?.elite || w.D?.boss ? m.boss : 1) * (buff.power > 0 ? 1.8 : 1) * (p.hp < 50 ? m.low : 1) * (m.six && ++n % 6 === 0 ? 2 : 1); },

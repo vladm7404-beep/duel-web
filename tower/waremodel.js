@@ -1,7 +1,7 @@
 // Модель вещи из магазина: центр в нуле, самая длинная сторона равна единице. Её показывают шторка магазина и сам герой, если вещь парит рядом с ним.
 import * as T from './three.module.min.js';
 import { geometry } from './skin.js';
-import { weapon } from './arms.js';
+import { weapon, GRIP } from './arms.js';
 import { loadKit } from './kit.js';
 const tex = async (f, c) => { const x = await new T.TextureLoader().loadAsync('./' + f + '.jpg'); x.flipY = false; x.anisotropy = 8; if (c) x.colorSpace = T.SRGBColorSpace; return x; }, std = o => new T.MeshStandardMaterial(o);
 async function packed(n, tint, bright, glow = 0, metal = .2) { const [B, c, m, b] = await Promise.all([import(`./${n}.js`), tex(n + '_c', 1), tex(n + '_m'), tex(n + '_n')]), q = std({ map: c, metalnessMap: m, roughnessMap: m, normalMap: b, metalness: metal, roughness: 1, side: T.DoubleSide }); q.color.set(tint).multiplyScalar(bright); if (glow) { q.emissiveMap = c; q.emissive.set(tint); q.emissiveIntensity = glow; } const g = geometry(B); g.deleteAttribute('skinIndex'); g.deleteAttribute('skinWeight'); return new T.Mesh(g, q); }
@@ -12,4 +12,4 @@ const MADE = { heal: () => weapon('x_pheal'), mana: () => weapon('x_pmana'), pow
   key: async () => { const q = await packed('key', '#ffd27a', 1.7, .35, .6); q.rotation.z = Math.PI / 2; const g = new T.Group(); g.add(q); return g; },
   skull: async () => { const K = await loadKit({}, { skul: [1.9, '#ffd98a', 0, { metalness: .35, roughness: .5 }] }); return new T.Mesh(K.skull.g, K.skull.m); },
   bookxp: turned('x_tomec', Math.PI / 2, 0, -Math.PI / 2), bookwyrm: () => weapon('x_tomed'), bookpt: turned('x_tomeb', 0, -Math.PI / 2, 0), bookfork: () => weapon('x_tomea') };
-export async function model(k) { const m = MADE[k] ? await MADE[k]() : await weapon('x_' + k), g = new T.Group(); g.add(m); const b = new T.Box3().setFromObject(g, true), c = b.getCenter(new T.Vector3()), s = b.getSize(new T.Vector3()); m.position.sub(c); const o = new T.Group(); g.scale.setScalar(1 / Math.max(s.x, s.y, s.z)); o.add(g); return o; }
+export async function model(k) { const m = MADE[k] ? await MADE[k]() : GRIP[k] ? await turned('x_' + k, 0, -Math.PI / 2, 0)() : await weapon('x_' + k), g = new T.Group(); g.add(m); const b = new T.Box3().setFromObject(g, true), c = b.getCenter(new T.Vector3()), s = b.getSize(new T.Vector3()); m.position.sub(c); const o = new T.Group(); g.scale.setScalar(1 / Math.max(s.x, s.y, s.z)); o.add(g); return o; }
