@@ -5,6 +5,10 @@ import { trf, tr } from './lang.js';
 let api; const gold = () => Math.max(0, +api.store.get('gold') | 0), load = k => { try { const g = JSON.parse(api.store.get(k) || '{}'); return g && typeof g === 'object' ? g : {}; } catch { return {}; } }, save = (k, g) => api.store.set(k, JSON.stringify(g)), read = () => { const g = load('gear'); return { ...g, own: Array.isArray(g.own) ? g.own.filter(ware) : [] }; };
 /** Надетое уходит на этаж вместе с уровнем героя. */
 export const gear = a => { api = a; const g = read(); return Object.fromEntries(SLOTS.map(s => [s, g.own.includes(g[s]) && ware(g[s]).s === s ? g[s] : null])); };
+/** Всё купленное: это видно в рюкзаке на этаже. */
+export const owned = a => { api = a; return read().own; };
+/** На этаже переоделись: запоминаем, что надето. */
+export function worn(a, w) { api = a; const g = read(); for (const s of SLOTS) g[s] = g.own.includes(w?.[s]) && ware(w[s]).s === s ? w[s] : null; save('gear', g); }
 /** Кнопка в меню башни. */
 export function shopButton(a, open) { api = a; const { el } = a, pic = Object.values(gear(a)).filter(Boolean).slice(0, 4); return el('button', { type: 'button', className: 'toshop', onclick: open }, el('strong', { textContent: 'Магазин ' }), el('span', { className: 'worn' }, ...pic.map(k => el('img', { src: `tower/art/x_${k}.webp`, alt: '' }))), el('b', { className: 'coins', textContent: gold() })); }
 /** Разделы: какие места снаряжения в них лежат, цвет шторки. */

@@ -1,6 +1,6 @@
 // Экран режима «Лабиринт»: вид сверху, свет фонаря, два джойстика.
 import { strip, tree, earn, pass } from './growview.js';
-import { shop, shopButton, gear } from './shopview.js';
+import { shop, shopButton, gear, owned, worn } from './shopview.js';
 import { Run, LEVELS, BOSSES, REELS, WALL, PROP, DOOR, FLOOR, PITCH, FULL, POWER_MS, GIFT, LOADOUT, BUFFS, GUARD, onBoss, mineOf, wrap } from './maze.js';
 import { castle, CASTLE_ART, inCastle } from './castleview.js';
 import { limb, loadSuit, drawFighter } from './suits.js';
@@ -154,7 +154,7 @@ const HARD = [['Лёгкая', 'Врагов много, но они слабы�
 const hard = () => { const v = api.store.get('hard'); return /^[0-3]$/.test(v) ? +v : 1; }, beaten = () => { try { return JSON.parse(api.store.get('tower.hard') || '{}'); } catch { return {}; } }; let level = 1;
 function climb(n) {
   const way = paths()[climber()]; if (n >= 6 && !way) { calling(n); return; } level = hard(); const hero = CLIMB[climber()] + (way ? '-' + way : '') + '-d' + level;
-  const old = tower; tower = api.el('iframe', { className: 'tower3d', title: trf('Этаж {0}', n), allow: 'autoplay', name: JSON.stringify({ title: trf('Этаж {0}. {1}', n, tr(HALL[n - 1])), wait: tr('Загружаю этаж…'), hard: trf('Сложность: {0}', tr(HARD[level][0])), grow: pass(api, runner = climber()), gear: gear(api) }), src: `tower/play.html#f${n}-${hero}` });
+  const old = tower; tower = api.el('iframe', { className: 'tower3d', title: trf('Этаж {0}', n), allow: 'autoplay', name: JSON.stringify({ title: trf('Этаж {0}. {1}', n, tr(HALL[n - 1])), wait: tr('Загружаю этаж…'), hard: trf('Сложность: {0}', tr(HARD[level][0])), grow: pass(api, runner = climber()), gear: gear(api), own: owned(api) }), src: `tower/play.html#f${n}-${hero}` });
   tower.onload = () => { try { tower?.contentWindow.focus(); } catch { /* окно уже закрыто */ } };
   if (old) { old.src = 'about:blank'; old.remove(); } document.body.append(tower); api.$('menu').inert = true; api.awake(true);
 }
@@ -163,6 +163,7 @@ function saga() { api.store.set('saga', '1'); const old = tower; tower = api.el(
 function descend() { if (!tower) return; tower.src = 'about:blank'; tower.remove(); tower = null; api.$('menu').inert = false; api.awake(false); towerMenu(api); }
 addEventListener('message', e => {
   if (!tower || !sent(e, tower)) return; const d = e.data || {};
+  if (d.wear && typeof d.wear === 'object') worn(api, d.wear);
   if (d.xp > 0) earn(api, runner || climber(), +d.xp);
   if (d.win >= 1 && d.win <= LAST) { const t = times(); t[d.win] = Math.min(t[d.win] || 1e9, Math.round(d.time) || 0); api.store.set('tower', JSON.stringify(t)); const h = beaten(); h[d.win] = Math.max(h[d.win] ?? 0, level); api.store.set('tower.hard', JSON.stringify(h)); }
   if (PATH[d.cls]) { const q = paths(); q[climber()] = d.cls + (d.gift ? '-gift' : ''); api.store.set('paths', JSON.stringify(q)); if (after) climb(after); else descend(); return; }

@@ -48,11 +48,15 @@ export const ware = k => WARES.find(w => w.k === k);
 export const SLOTS = ['hand', 'back', 'body', 'arms', 'charm'];
 /** Что надето: приходит из меню вместе с этажом. */
 export const WORN = (() => { try { const g = JSON.parse(window.name).gear || {}, ok = s => ware(g[s])?.s === s ? g[s] : null; return Object.fromEntries(SLOTS.map(k => [k, ok(k)])); } catch { return Object.fromEntries(SLOTS.map(k => [k, null])); } })();
+const SUM = () => { const m = { dmg: 1, crit: 0, critx: 1, boss: 1, low: 1, leech: 0, psn: 0, six: 0, armor: 0, life: 0, haste: 1, burn: 0, flow: 1, gold: 1, xp: 1 }; for (const k of Object.values(WORN)) for (const [q, v] of Object.entries(k ? ware(k).m : {})) m[q] = q === 'armor' ? 1 - (1 - m.armor) * (1 - v) : q === 'crit' ? m.crit + v : ['dmg', 'critx', 'boss', 'low', 'haste', 'flow', 'gold', 'xp'].includes(q) ? m[q] * v : Math.max(m[q], v); return m; }, FIT = [];
 export const EDGE = (() => {
-  const m = { dmg: 1, crit: 0, critx: 1, boss: 1, low: 1, leech: 0, psn: 0, six: 0, armor: 0, life: 0, haste: 1, burn: 0, flow: 1, gold: 1, xp: 1 }; for (const k of Object.values(WORN)) for (const [q, v] of Object.entries(k ? ware(k).m : {})) m[q] = q === 'armor' ? 1 - (1 - m.armor) * (1 - v) : q === 'crit' ? m.crit + v : ['dmg', 'critx', 'boss', 'low', 'haste', 'flow', 'gold', 'xp'].includes(q) ? m[q] * v : Math.max(m[q], v); let n = 0, t = 0, mute = false, bossT = 0; const buff = { power: 0, speed: 0 };
+  const m = SUM(); FIT.push(() => { Object.assign(m, SUM()); Object.assign(EDGE, m); }); let n = 0, t = 0, mute = false, bossT = 0; const buff = { power: 0, speed: 0 };
   return { ...m, buff,
     /** Множитель урона героя; w: враг или 'b', если это босс. */
     hit(p, w) { if (mute) return 1; if (m.psn) { if (w === 'b') bossT = 3; else w.psn = 3; } return m.dmg * (w === 'b' || w.D?.elite || w.D?.boss ? m.boss : 1) * (buff.power > 0 ? 1.8 : 1) * (p.hp < 50 ? m.low : 1) * (m.six && ++n % 6 === 0 ? 2 : 1); },
     /** Яд: каждые полсекунды понемногу от здоровья цели. */
     step(dt, foes, boss, hurtFoe, hurtBoss, p) { buff.power = Math.max(0, buff.power - dt); buff.speed = Math.max(0, buff.speed - dt); if (!(m.psn || m.burn) || (t += dt) < .5) return; t -= .5; mute = true; try { if (m.burn && p && !p.dead) { for (const f of foes) if (f.on && f.hp > 0 && f.s !== 'rise' && Math.hypot(f.x - p.x, f.z - p.z) < 2.6 && Math.abs((f.y || 0) - (p.y || 0)) < 2) hurtFoe(f, Math.max(1, (f.max || 60) * (f.D?.elite || f.D?.boss ? .003 : .014)), 1); if (boss && !boss.dead && Math.hypot(boss.x - p.x, boss.z - p.z) < 3.4) hurtBoss(5, 1); } for (const f of foes) if (f.psn > 0) { f.psn -= .5; if (f.on && f.hp > 0) hurtFoe(f, Math.max(1, (f.max || 60) * (f.D?.elite || f.D?.boss ? .003 : .012))); } if (bossT > 0) { bossT -= .5; if (boss && !boss.dead) hurtBoss(Math.max(2, (boss.max || 2000) * .002)); } } finally { mute = false; } } };
 })();
+/** Переодеться на этаже: поправки считаются заново, выбор помнят и окно этажа, и меню. */
+export const refit = f => FIT.push(f);
+export function wear(slot, k) { WORN[slot] = k; for (const f of FIT) f(); try { const o = JSON.parse(window.name); o.gear = { ...WORN }; window.name = JSON.stringify(o); } catch { /* этаж открыт сам по себе */ } try { if (parent !== window) parent.postMessage({ wear: { ...WORN } }, '*'); } catch { /* нет родителя */ } }
