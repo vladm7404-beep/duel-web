@@ -459,16 +459,16 @@ let BUSH = null; const CRYPT = makeCrypt({ foes: () => foes, hero: () => st.p, z
 const LV0 = LV, setOf = k => k.set || LV; { let n = 0; if (LV.stage) for (const k of chunks) if (!k.boss && k.e.length > 3) k.set = LV.stage[n++ % LV.stage.length]; }
 /** Волн из воздуха больше нет: все враги зала уже стоят в нём отрядами. Поднимается только страж этажа. */
 const waves = q => q.boss ? [[1, LV0.elite, 1]] : [];
-var scout = makeScout({ scene, at, nbr, hAt, H0, sees, foes, st: () => st, tone, spotted: () => { if (chunks[st.ci].lock && !chunks[st.ci].boss) S.gate(); } });
+var scout = makeScout({ scene, at, nbr, hAt, H0, sees, foes, st: () => st, tone, bushes: () => BUSH?.spots || [], spotted: () => { if (chunks[st.ci].lock && !chunks[st.ci].boss) S.gate(); } });
 /** Расставить жителей зала. Отряд либо обходит зал строем, либо стоит на посту; ключи и сундуки стережёт отдельная охрана. */
 const mix = l => l.map(q => [R(), q]).sort((a, b) => a[0] - b[0]).map(q => q[1]);
 function settle(k, i) { k.live = 1; k.calm = 1; k.wt = 0; k.w = []; k.way = scout.reachable(k.entry); k.sl = []; const SK = setOf(k), S = Math.max(3, DIFF.pack - (FL === 1 && i < 4 ? 1 : 0)), gap = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), door = [...k.entry, ...(k.exit || [])];
   const flat = k.cells.filter(c => c.walk && !c.ramp && k.way.has(c) && '.012345e'.includes(c.c)), room = mix(flat.filter(c => door.every(d => gap(c, d) > 8))), near = k.entry[0], base = room.length ? room : mix(flat.filter(c => gap(c, near) > 5));
   for (const c of k.e) if (!k.way.has(c)) k.sl.push({ c, men: [SK.m[0]], vault: 1 });
   const loot = mix(items.filter(o => o.q === k && 'KC'.includes(o.k) && !o.got && (k.way.has(o.c) || flat.some(c => gap(c, o) < 2.5)))).sort((a, b) => (b.k === 'K') - (a.k === 'K')).slice(0, 3), big = flat.length > 70, homes = [...new Set(SK.m.map(kin))], one = homes[(i + (R(homes.length) | 0)) % homes.length];
-  const men = compose(SK, TY, S, one), first = base.sort((a, b) => Math.abs(gap(a, near) - 15) - Math.abs(gap(b, near) - 15)).slice(0, 8), c1 = first[R(first.length) | 0]; if (c1) k.sl.push({ c: c1, men, walk: R() < .6 });
+  const men = compose(SK, TY, S, one), first = base.sort((a, b) => Math.abs(gap(a, near) - 15) - Math.abs(gap(b, near) - 15)).slice(0, 8), c1 = first[R(first.length) | 0]; if (c1) k.sl.push({ c: c1, men, walk: R() < .85 });
   // большой зал ближе к концу этажа держат два отряда, второй стоит поодаль
-  if (c1 && big && (i > 2 || FL > 1)) { const far = flat.filter(c => gap(c, c1) > 11 && gap(c, near) > 10), c2 = far[R(far.length) | 0]; if (c2) k.sl.push({ c: c2, men: compose(SK, TY, Math.max(3, S - 2), homes.find(h => h !== one)), walk: R() < .4 }); }
+  if (c1 && big && (i > 2 || FL > 1)) { const far = flat.filter(c => gap(c, c1) > 11 && gap(c, near) > 10), c2 = far[R(far.length) | 0]; if (c2) k.sl.push({ c: c2, men: compose(SK, TY, Math.max(3, S - 2), homes.find(h => h !== one)), walk: R() < .6 }); }
   const guard = SK.m.filter(t => TY[t].ai === 'melee' && t !== 'gobthief'), post = guard.length ? guard : SK.m; for (const o of loot.slice(0, loot.some(q => q.k === 'K') ? 3 : 1)) { const c = mix(flat.filter(c => Math.abs(c.y - o.y) < .3 && gap(c, o) > 1 && gap(c, o) < 3.2))[0]; if (c) k.sl.push({ c, men: [post[R(post.length) | 0]], prize: o }); }
   // цветы, плевуны и турели растут на своих местах
   const still = SK.a.filter(t => TY[t].still); if (still.length) for (const c of mix(k.a).slice(0, 2)) k.sl.push({ c, men: [still[R(still.length) | 0]], fix: 1 }); }
