@@ -1,8 +1,7 @@
 // Оболочка игры «За пределом»: заставка, главное меню, звук и настройки. Герои и этажи в towerview.js, магазин в shopview.js, сама башня в папке tower.
-import { rise } from './tower/wares.js';
 import { LANGS, guess, setLang, lang, tr, trf } from './lang.js';
 import { feel, awake, canFeel, setFeel, inApp } from './phone.js';
-import { wire, heroes, floors, climb, me, label, elem, face, rank, next, floorName, beat, inTower, newcomers, heroTag } from './towerview.js';
+import { wire, heroes, floors, climb, me, label, elem, face, rank, next, floorName, beat, inTower, newcomers, heroTag, grade } from './towerview.js';
 import { shop } from './shopview.js';
 
 const $ = id => document.getElementById(id);
@@ -54,7 +53,7 @@ const SIGNS = { heroes: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-
 function drawMenu() {
   const h = me(), r = rank(h), n = next();
   $('coins').textContent = String(Math.max(0, store.get('gold') | 0)); $('gems').textContent = String(Math.max(0, store.get('gem') | 0));
-  $('card').replaceChildren(el('img', { src: face(h), alt: '' }), el('span', { className: 'who3' }, el('b', {}, label(h)), el('small', {}, el('i', { className: 'rk r' + rise(r.lv), textContent: rise(r.lv) }), ' ' + trf('Уровень {0}', r.lv) + ' · ' + tr(elem(h)[0])), el('i', {}, el('u', { style: `width:${r.need ? Math.round(r.xp / r.need * 100) : 100}%` }))), el('em', { textContent: 'Сменить' }));
+  $('card').replaceChildren(el('img', { src: face(h), alt: '' }), el('span', { className: 'who3' }, el('b', {}, label(h)), el('small', {}, el('i', { className: 'rk r' + grade(h), textContent: grade(h) }), ' ' + trf('Уровень {0}', r.lv) + ' · ' + tr(elem(h)[0])), el('i', {}, el('u', { style: `width:${r.need ? Math.round(r.xp / r.need * 100) : 100}%` }))), el('em', { textContent: 'Сменить' }));
   $('go').replaceChildren(el('b', { textContent: 'Играть' }), el('small', {}, trf('Этаж {0}. {1}', n, floorName(n))));
   $('tiles').replaceChildren(...[['heroes', 'Герои', heroes], ['shop', 'Магазин', store3], ['floors', 'Этажи', floors]].map(([k, t, fn]) => { const b = el('button', { type: 'button', className: k, onclick: () => { play('swap', .5); fn(); } }); b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${SIGNS[k]}</svg>`; b.append(el('b', { textContent: t })); return b; }));
   // черновик: зал видит только хозяин игры по ссылке с ?vse, пока мы его обставляем

@@ -1,4 +1,5 @@
 // Башня: герои, этажи, вход в бой и возвращение. Сама башня живёт в папке tower, открывается поверх меню; герой, оружие, тело и сложность уходят в адресе.
+import { RANKS, rankNow, side } from './tower/rank.js';
 import { strip, tree, earn, pass, readBook, hero as level3 } from './growview.js';
 import { gear, owned, worn, ware } from './shopview.js';
 import { tr, trf } from './lang.js';
@@ -130,9 +131,11 @@ export const heroTag = () => tag3(me()) + (paths()[me().id] ? '-' + paths()[me()
 function frame(title, name, src) { const old = tower; tower = api.el('iframe', { className: 'tower3d', title, allow: 'autoplay', name: JSON.stringify(name), src }); tower.onload = () => { try { tower?.contentWindow.focus(); } catch { /* окно уже закрыто */ } }; if (old) { old.src = 'about:blank'; old.remove(); } document.body.append(tower); api.$('menu').inert = true; api.awake(true); }
 /** Зал призвания: сам открывается перед шестым этажом, пока у героя нет класса. */
 function calling(n = 0) { after = n; const h = me(); frame(tr('Зал призвания'), { why: n ? trf('Перед этажом {0} герой выбирает класс', n) : '', hero: h.story ? '' : label(h) }, 'tower/zal.html#' + tag3(h)); }
+/** Ранг героя (буква): что назначил алтарь, но не ниже того, чего он достиг уровнем. */
+export const grade = h => RANKS[rankNow(tag3(h), rank(h).lv, saw(h) >= 2)];
 export function climb(n) {
   const h = me(), way = paths()[h.id]; if (n === 1 && saw(h) < 2) { first = n; if (saw(h)) middle(); else saga('wake'); return; } if (n >= 6 && !way) { calling(n); return; } level = hard();
-  frame(trf('Этаж {0}', n), { title: trf('Этаж {0}. {1}', n, floorName(n)), wait: tr('Загружаю этаж…'), hard: trf('Сложность: {0}', tr(HARD[level][0])), grow: pass(api, h.id), gear: gear(api), own: owned(api), know: api.store.get('vse') === '1' ? [] : met() }, `tower/play.html#f${n}-${tag3(h)}${way ? '-' + way : ''}-d${level}`);
+  frame(trf('Этаж {0}', n), { title: trf('Этаж {0}. {1}', n, floorName(n)), wait: tr('Загружаю этаж…'), hard: trf('Сложность: {0}', tr(HARD[level][0])), grow: pass(api, h.id), rank: grade(h), side: side(tag3(h))?.g || '', gear: gear(api), own: owned(api), know: api.store.get('vse') === '1' ? [] : met() }, `tower/play.html#f${n}-${tag3(h)}${way ? '-' + way : ''}-d${level}`);
 }
 /** Зал новичков (черновик): герой гуляет до первого этажа и сам подходит к алтарю. */
 export function newcomers(n = 0, from = '') { const h = me(); first = n; frame(tr('Зал новичков'), { gear: gear(api), hero: label(h), lv: rank(h).lv, elem: tr(elem(h)[0]), skills: skills(h).map(q => tr(q)), chosen: saw(h) >= 2 ? 1 : 0, next: next(), from }, 'tower/novik.html#' + tag3(h)); }

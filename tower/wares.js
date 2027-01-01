@@ -1,4 +1,5 @@
 // Снаряжение из магазина: что продаётся, что даёт и как надето. Правила читают и меню, и сам этаж.
+import { SIDES } from './rank.js';
 /** s: hand оружие, back щит; say: что даёт; cost: цена, win: не продаётся, а достаётся за этаж; m: поправки. */
 export const WARES = [
   { k: 'night', s: 'hand', name: 'Ночной клинок', say: 'Крит чаще на 8%', tale: 'Выкован в безлунную ночь. Лезвие не блестит, и враг замечает его слишком поздно.', cost: 200, m: { crit: .08 } },
@@ -73,7 +74,9 @@ const WHOM = (() => { try { return location.hash; } catch { return ''; } })(); e
 export const WORN = (() => { try { const g = JSON.parse(window.name).gear || {}, ok = s => { const w = ware(g[s]); return w?.s === base(s) && mine(w) ? g[s] : null; }; return Object.fromEntries(SLOTS.map(k => [k, ok(k)])); } catch { return Object.fromEntries(SLOTS.map(k => [k, null])); } })();
 /** Выспался в таверне: на этом этаже опыта на четверть больше. */
 export const REST = { on: (() => { try { if (!/(play|tron)\.html/.test(location.pathname)) return false; const f = 'f' + (location.hash.match(/\d+/) || [1])[0], v = localStorage.getItem('duel.rest'); if (v === '1') localStorage.setItem('duel.rest', f); else if (v && v !== f) localStorage.removeItem('duel.rest'); return v === '1' || v === f; } catch { return false; } })(), done() { if (REST.on) try { localStorage.removeItem('duel.rest'); } catch { /* приватный режим */ } } };
-export const SUM = () => { const m = { dmg: 1, crit: 0, critx: 1, boss: 1, low: 1, leech: 0, psn: 0, six: 0, armor: 0, life: 0, haste: 1, burn: 0, flow: 1, gold: 1, xp: 1 }; if (REST.on) m.xp *= 1.25; for (const k of Object.values(WORN)) for (const [q, v] of Object.entries(k ? ware(k).m : {})) m[q] = q === 'armor' ? 1 - (1 - m.armor) * (1 - v) : q === 'crit' ? m.crit + v : ['dmg', 'critx', 'boss', 'low', 'haste', 'flow', 'gold', 'xp'].includes(q) ? m[q] * v : Math.max(m[q], v); return m; }, FIT = [];
+/** Гильдия героя помогает ему в башне: приходит из меню вместе с этажом. */
+const SIDE = (() => { try { return JSON.parse(window.name).side || ''; } catch { return ''; } })();
+export const SUM = () => { const m = { dmg: 1, crit: 0, critx: 1, boss: 1, low: 1, leech: 0, psn: 0, six: 0, armor: 0, life: 0, haste: 1, burn: 0, flow: 1, gold: 1, xp: 1, hush: 1 }; if (REST.on) m.xp *= 1.25; for (const [q, v] of Object.entries(SIDES[SIDE]?.m || {})) m[q] = q === 'armor' ? 1 - (1 - m.armor) * (1 - v) : (m[q] ?? 1) * v; for (const k of Object.values(WORN)) for (const [q, v] of Object.entries(k ? ware(k).m : {})) m[q] = q === 'armor' ? 1 - (1 - m.armor) * (1 - v) : q === 'crit' ? m.crit + v : ['dmg', 'critx', 'boss', 'low', 'haste', 'flow', 'gold', 'xp'].includes(q) ? m[q] * v : Math.max(m[q], v); return m; }, FIT = [];
 export const EDGE = (() => {
   const m = SUM(); FIT.push(() => { Object.assign(m, SUM()); Object.assign(EDGE, m); }); let n = 0, t = 0, mute = false, bossT = 0; const buff = { power: 0, speed: 0 };
   return { ...m, buff,
