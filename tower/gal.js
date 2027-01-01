@@ -10,7 +10,7 @@ const KITS = {
   41: { ...BD, irgt: [1.9, '#f0c8bc', 0, D2], esha: [1.9, '#f0c8bc', 0, D2] }, 42: { ...BD, ggat: [2, '#f0c8bc', 0, D2], esha: [1.9, '#f0c8bc', 0, D2] }, 43: { ...BD, garg: [1.45, '#f4d0c8', 0, D2], afen: [1.8, '#f0c8bc', 0, D2], cryp: [1.9, '#ecb8b4'], irgt: [1.9, '#f0c0b8', 0, D2] }, 44: { ...BD, ggat: [2, '#f0c8bc', 0, D2], esha: [1.9, '#f0c8bc', 0, D2], cryp: [1.9, '#ecb8b4'] }, 45: { ...BD, garg: [1.45, '#f4d0c8', 0, D2], esha: [1.9, '#f0c8bc', 0, D2] }, 46: { ...BD, embt: [1.9, '#ffffff', 1.2, D2], hole: [2.4, '#e0a8a0'] }, 47: { ...BD, ...DK, crag: [1.5, '#dca8a4'] }, 48: { ...BD, fort: [1.7, '#f4b8ac', 1], isle: [2, '#d8a49c'] }, 49: { ...BD, cita: [1.9, '#ffb0b0', 1], embt: [1.9, '#ffffff', 1.2, D2] }, 50: { ...BD, garg: [1.45, '#f4d0c8', 0, D2], cryp: [1.9, '#ecb0ac'], embt: [1.9, '#ffffff', 1.2, D2], isle: [2, '#d8a49c'] },
   3: { ...DK, shak: [2.1, '#c8d4f0', 0, D2] },
   6: { lava: [1.9, '#ffffff', 1.5], pool: [1.5, '#ffffff', 1.6] },
-  7: { icew: [1.15, '#d8ecff'] },
+  7: { icew: [1.15, '#d8ecff'], icla: [1.35, '#e4f0ff'], iclb: [1.25, '#e0f2ff'] },
   11: { ggat: [2, '#c8e0cc', 0, D2], afen: [1.9, '#c8e0cc', 0, D2], agrv: [1.9, '#c8e0cc', 0, D2], grav: [1.75, '#c2dccb', 1.1], shak: [2, '#cfe6d4', 0, D2] },
   12: { garg: [1.45, '#d0dcf0', 0, D2], afen: [1.9, '#ccd6ec', 0, D2], agrv: [1.9, '#ccd6ec', 0, D2], grav: [1.75, '#c2cee6', 1.3], irgt: [1.9, '#e4e4f0', 0, D2], skst: [1.7, '#ccd8ee'], cryp: [2, '#ccd8ee'] },
   13: { ...DK, ggat: [2, '#e8d0c0', 0, D2], shak: [2, '#f0d8c4', 0, D2], grav: [1.6, '#e0c8b8', 1] },
@@ -48,6 +48,7 @@ export function makeGal({ K }, FL, { mesh, T, M, R, solids, LV, puff }) {
     if (night || blood) { if (K.yard && n % 2) { put(q, 'yard', 0, 0, 3.3, .15, -.08); spot(x, z, 2.05, y, 2.6); return true; } if (K.queen && n % 2) { put(q, 'queen', 0, 0, 5.4, .2); halo(q, 0, 2, 1, 5, LV.fx, .3); spot(x, z, 2.1, y, 4.5); return true; } if (put(q, n % 3 === 2 ? 'crypt' : 'angel', 0, 0, n % 3 === 2 ? 4.4 : 5.4, .12)) { spot(x, z, n % 3 === 2 ? 2.1 : 1.35, y, 4.5); return true; } }
     if (storm || rift) { const a = storm && K.crag ? 'crag' : null; if (rift && K.spir) { put(q, n % 2 ? 'spir' : 'eye', 0, 0, 4.4); for (let i = 0; i < 6; i++) { const b = i * 1.05; put(q, pick(NEON), Math.sin(b) * 1.7, Math.cos(b) * 1.7); } halo(q, 0, 2.4, 0, 6, LV.fx, .3); spot(x, z, 1.9, y, 4); return true; } if (a) { put(q, a, 0, 0, 3.6); halo(q, 0, 3, 0, 6, LV.fx, .32); spot(x, z, 2, y, 3.2); return true; } }
     if (FL === 6 && put(q, 'tree', 0, 0, 5.4, .5)) { halo(q, 0, 2.4, 0, 6, '#ff6a1c', .3); spot(x, z, 1.5, y, 5); return true; }
+    if (FL === 7 && K.icla && n % 2 === 0) { put(q, 'icla', 0, 0, 5, .3, -.1); halo(q, 0, 2.4, 0, 6, '#8fd8ff', .28); spot(x, z, 1.75, y, 4.5); return true; }
     if (FL === 7 && K.wall) { for (let i = 0; i < 4; i++) { const a = i * PI / 2 + .5; put(q, 'wall', Math.sin(a) * 1.05, Math.cos(a) * 1.05, i % 2 ? 2.6 : 3.4, a); } halo(q, 0, 1.6, 0, 5, '#8fd8ff', .3); spot(x, z, 1.8, y, 4); return true; }
     if (K.yard && (FL === 11 ? n % 2 : n % 3 === 1)) { put(q, 'yard', 0, 0, 3.3, .15, -.08); spot(x, z, 2.05, y, 2.6); return true; }
     if (FL === 11 && put(q, 'angel', 0, 0, 5.4, PI * .1)) { spot(x, z, 1.35, y, 5); return true; }
@@ -78,6 +79,7 @@ export function makeGal({ K }, FL, { mesh, T, M, R, solids, LV, puff }) {
     if (K.cand && R() < (FL < 6 ? .3 : .2)) { clutter(q); return true; }
     if (FL === 6 && r < .4 && K.pool) { r < .22 ? put(q, 'pool', 0, 1.05, .42) : put(q, 'tree', 0, .7, R(2.4, 3.6)); return true; }
     if (FL === 7 && r < .42 && K.wall) { put(q, 'wall', R(-.2, .2), .34, R(2.4, 3.3), R(-.12, .12), -.1); return true; }
+    if (FL === 7 && K.icla) { r < .68 ? put(q, 'icla', R(-.15, .15), .55, R(1.5, 2.5), R(6.28), -.05) : put(q, 'iclb', R(-.2, .2), .5, R(1.1, 2.1), R(6.28), -.05); if (R() < .5) put(q, 'iclb', R(.55, .8) * (R() < .5 ? -1 : 1), .45, R(.5, .9), R(6.28), -.04); return true; }
     if ((storm || blood) && K.w1 && r < .3) { put(q, pick(['w1', 'w2', 'w4', 'w5', 'w7']), 0, .4, R(2.2, 3), R(-.06, .06), -.05); return true; }
     if (rift && r < .5) { patch(q, r < .3 || !K.slim ? NEON : ALIEN, 3, 1, .65); return true; }
     if (FL === 46 && r < .45 && put(q, 'ember', 0, .8, R(3, 4.4))) return true;

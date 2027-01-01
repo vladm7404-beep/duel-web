@@ -1157,5 +1157,25 @@
     "tri": 700
    }
   }
+ },
+ "icla": {
+  "src": "Ice_Crystal_Cluster",
+  "size": 1024,
+  "bake": 1,
+  "items": {
+   "icla": {
+    "tri": 2600
+   }
+  }
+ },
+ "iclb": {
+  "src": "Blue_Crystal_Cluster",
+  "size": 512,
+  "bake": 1,
+  "items": {
+   "iclb": {
+    "tri": 1500
+   }
+  }
  }
 }
