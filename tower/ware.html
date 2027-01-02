@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>Вещь</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:transparent;touch-action:pan-y}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .25s;cursor:grab}canvas.on{opacity:1}
+#wait{position:fixed;inset:0;display:grid;place-items:center;transition:opacity .2s;pointer-events:none}#wait.off{opacity:0}
+#wait i{width:44px;height:44px;border-radius:50%;border:4px solid #fff3;border-top-color:#d6ff2e;animation:r .9s linear infinite}@keyframes r{to{transform:rotate(1turn)}}
+</style></head><body><canvas id="c"></canvas><div id="wait"><i></i></div><script type="module" src="ware.js?7cc6ffff"></script></body></html>
