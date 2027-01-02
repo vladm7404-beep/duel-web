@@ -52,8 +52,12 @@ def run(k,s):
     if 'glow' in s:
         a=np.asarray(c).astype(float);R_,G,B=a.transpose(2,0,1);g=s['glow'];mx=a.max(2);sat=(mx-a.min(2))/np.maximum(mx,1)
         m_={'red':np.clip((R_-np.maximum(G*.9,B)-38)/70,0,1)*np.clip((R_-70)/70,0,1),'cyan':np.clip((B-R_-40)/60,0,1)*np.clip((mx-110)/60,0,1),'neon':np.clip((sat-.35)/.3,0,1)*np.clip((mx-90)/80,0,1),'warm':np.clip((R_-B-90)/60,0,1)*np.clip((mx-170)/50,0,1)}[g];Image.fromarray((a*m_[...,None]).astype('u1')).resize((z//2,)*2,Image.LANCZOS).save(O+f'k_{k}_e.jpg',quality=84);print('светится',round(float((m_>.3).mean()),3))
-    c.save(O+f'k_{k}_c.jpg',quality=86);n=Image.fromarray(new[1]) if new else Image.open(W+s['src']+'/n.img').convert('RGB') if os.path.exists(W+s['src']+'/n.img') else Image.new('RGB',(64,64),(128,128,255));n.resize((z//2,)*2,Image.LANCZOS).save(O+f'k_{k}_n.jpg',quality=84)
-    for f in 'cne':
+    if s.get('metal'):
+        a=np.asarray(c).astype(float);R_,G,B=a.transpose(2,0,1);mx=a.max(2);sat=(mx-a.min(2))/np.maximum(mx,1);yel=np.clip((R_-B)/np.maximum(mx,1)*1.0,0,1)*(G>B)*(R_>=G)
+        au=np.clip((yel-.42)/.16,0,1)*np.clip((mx-38)/40,0,1);blue=np.clip((B-R_-4)/14,0,1)*np.clip((120-mx)/50,0,1);from scipy.ndimage import gaussian_filter as gf;au=gf(au,.8);blue=gf(blue,.8)
+        ro=.78*(1-au)*(1-blue)+au*.34+blue*.22;print('золото',round(float(au.mean()),3),'стекло',round(float(blue.mean()),3));Image.fromarray(np.stack([np.full_like(au,255),ro*255,au*255],2).clip(0,255).astype('u1')).resize((z//2,)*2,Image.LANCZOS).save(O+f'k_{k}_m.jpg',quality=88)
+    c.save(O+f'k_{k}_c.jpg',quality=86);n=Image.fromarray(new[1]) if new else Image.open(W+s['src']+'/n.img').convert('RGB') if os.path.exists(W+s['src']+'/n.img') else Image.new('RGB',(64,64),(128,128,255));n.resize((z if s.get('nfull') else z//2,)*2,Image.LANCZOS).save(O+f'k_{k}_n.jpg',quality=84)
+    for f in 'cnem':
         if os.path.exists(O+f'k_{k}_{f}.jpg'):
             x=Image.open(O+f'k_{k}_{f}.jpg');x.resize((x.width//2,)*2,Image.LANCZOS).save(O+f's/k_{k}_{f}.jpg',quality=84)
     print(k,sum(os.path.getsize(O+f) for f in os.listdir(O) if f.startswith(f'k_{k}.') or f.startswith(f'k_{k}_'))//1024,'КБ')

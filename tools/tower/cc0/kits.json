@@ -1240,7 +1240,8 @@
     "tri": 26000,
     "expr": "((abs(x)<.33)&(z<=.34)|(z<=-.3)&(abs(x)>=.33))&(y>-.45)"
    }
-  }
+  },
+  "metal": 1
  },
  "dawp": {
   "src": "DawnV",
@@ -1253,7 +1254,8 @@
     "tri": 40000,
     "expr": "(abs(x)<.4)&(z>.34)&(y>-.45)"
    }
-  }
+  },
+  "metal": 1
  },
  "dawl": {
   "src": "DawnV",
@@ -1266,7 +1268,8 @@
     "tri": 40000,
     "expr": "((x<-.33)&(z<=.34)|(x<=-.4))&(z>-.3)&(y>-.45)"
    }
-  }
+  },
+  "metal": 1
  },
  "dawr": {
   "src": "DawnV",
@@ -1279,6 +1282,74 @@
     "tri": 40000,
     "expr": "((x>.33)&(z<=.34)|(x>=.4))&(z>-.3)&(y>-.45)"
    }
+  },
+  "metal": 1
+ },
+ "dhc": {
+  "src": "DawnV",
+  "size": 2048,
+  "rel": 1,
+  "bake": 1,
+  "dense": 1,
+  "metal": 1,
+  "nfull": 1,
+  "items": {
+   "dhc": {
+    "tri": 52000,
+    "expr": "(abs(x)<.2)&(z>.34)&(y>-.45)"
+   }
   }
+ },
+ "dhl": {
+  "src": "DawnV",
+  "size": 2048,
+  "rel": 1,
+  "bake": 1,
+  "dense": 1,
+  "metal": 1,
+  "nfull": 1,
+  "items": {
+   "dhl": {
+    "tri": 42000,
+    "expr": "(x<=-.2)&(x>-.4)&(z>.34)&(y>-.45)"
+   }
+  }
+ },
+ "dhr": {
+  "src": "DawnV",
+  "size": 2048,
+  "rel": 1,
+  "bake": 1,
+  "dense": 1,
+  "metal": 1,
+  "nfull": 1,
+  "items": {
+   "dhr": {
+    "tri": 42000,
+    "expr": "(x>=.2)&(x<.4)&(z>.34)&(y>-.45)"
+   }
+  }
+ },
+ "iva": {
+  "src": "Willowlight_Marsh",
+  "size": 2048,
+  "items": {
+   "iva": {
+    "tri": 28000
+   }
+  },
+  "bake": 1,
+  "dense": 1
+ },
+ "elka": {
+  "src": "Evergreen_Solitude",
+  "size": 1024,
+  "items": {
+   "elka": {
+    "tri": 9000
+   }
+  },
+  "bake": 1,
+  "dense": 1
  }
 }
