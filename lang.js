@@ -2,6 +2,14 @@
 export const LANGS = [['en', 'English', 'EN'], ['ru', 'Русский', 'RU'], ['uk', 'Українська', 'UA'], ['fr', 'Français', 'FR'], ['es', 'Español', 'ES'], ['pt', 'Português', 'PT'], ['zh', '简体中文', '中文']];
 // русский | English | українська | français | 简体中文 | español | português
 const ROWS = [
+  ['Арена', 'Arena', 'Арена', 'Arène', '竞技场', 'Arena', 'Arena'],
+  ['Вернуться в зал', 'Back to the hall', 'Повернутися до зали', 'Retour au hall', '返回大厅', 'Volver a la sala', 'Voltar ao salão'],
+  ['Скелет', 'Skeleton', 'Скелет', 'Squelette', '骷髅', 'Esqueleto', 'Esqueleto'],
+  ['Лучник', 'Archer', 'Лучник', 'Archer', '弓箭手', 'Arquero', 'Arqueiro'],
+  ['Паук', 'Spider', 'Павук', 'Araignée', '蜘蛛', 'Araña', 'Aranha'],
+  ['Гоблины', 'Goblins', 'Гобліни', 'Gobelins', '哥布林', 'Goblins', 'Goblins'],
+  ['Громила', 'Brute', 'Громило', 'Brute', '巨汉', 'Bruto', 'Brutamontes'],
+  ['Открываю ворота…', 'Opening the gate…', 'Відчиняю браму…', 'Ouverture des portes…', '正在开门…', 'Abriendo las puertas…', 'Abrindo os portões…'],
   ['Зверолюды', 'Beastfolk', 'Звіролюди', 'Bestiaux', '兽耳族', 'Bestiales', 'Ferinos'],
   ['Дворфы', 'Dwarves', 'Дворфи', 'Nains', '矮人', 'Enanos', 'Anões'],
   ['Орки', 'Orcs', 'Орки', 'Orques', '兽人', 'Orcos', 'Orcs'],
