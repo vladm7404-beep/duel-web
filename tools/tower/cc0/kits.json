@@ -1351,5 +1351,47 @@
   },
   "bake": 1,
   "dense": 1
+ },
+ "tava": {
+  "src": "TavV",
+  "size": 2048,
+  "rel": 1,
+  "bake": 1,
+  "dense": 1,
+  "nfull": 1,
+  "items": {
+   "tava": {
+    "tri": 24000,
+    "expr": "x<-.405"
+   }
+  }
+ },
+ "tavb": {
+  "src": "TavV",
+  "size": 2048,
+  "rel": 1,
+  "bake": 1,
+  "dense": 1,
+  "nfull": 1,
+  "items": {
+   "tavb": {
+    "tri": 26000,
+    "expr": "(x>=-.405)&(x<-.046)"
+   }
+  }
+ },
+ "tavc": {
+  "src": "TavV",
+  "size": 2048,
+  "rel": 1,
+  "bake": 1,
+  "dense": 1,
+  "nfull": 1,
+  "items": {
+   "tavc": {
+    "tri": 24000,
+    "expr": "(x>=-.046)&(x<.39)"
+   }
+  }
  }
 }
