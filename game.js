@@ -13,6 +13,7 @@ if (new URLSearchParams(location.search).has('vse')) { store.set('vse', '1'); fo
 
 // ---------- звук ----------
 const audio = { ctx: null, buf: {} }, SOUNDS = ['mag_in', 'swap', 'clap', 'win', 'bolt', 'smash', 'swing', 'boom', 'hit', 'pump', 'chop', 'spin', 'shot_50', 'shot_12', 'shot_57', 'shot_556', 'shot_762'];
+window.gameSound = audio; // страницы башни говорят через этот звук, пока их собственный ждёт касания
 function wakeAudio() {
   if (!audio.ctx) {
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
