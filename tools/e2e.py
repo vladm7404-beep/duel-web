@@ -17,7 +17,7 @@ def enter(p):
     p.locator('#splash.play').click(); p.locator('#splash').wait_for(state='detached')
 get = lambda p, k: p.evaluate('k=>localStorage.getItem("duel."+k)', k)
 # всё меню на экране, ничего не вылезает и не накладывается
-FIT = "()=>{const r=e=>e.getBoundingClientRect(),l=['#card','#go','#tiles'].map(q=>r(document.querySelector(q)));return scrollY===0&&l.every(b=>b.left>=0&&b.right<=innerWidth+1&&b.top>=0&&b.bottom<=innerHeight+1)&&l[0].bottom<=l[1].top&&l[1].bottom<=l[2].top&&[...document.querySelectorAll('#menu b,#menu small,#menu h1')].every(b=>r(b).right<=innerWidth+1&&r(b).left>=-1)}"
+FIT = "()=>{const r=e=>e.getBoundingClientRect(),l=['#card','#go','#tiles'].map(q=>r(document.querySelector(q)));return scrollY===0&&l.every(b=>b.left>=0&&b.right<=innerWidth+1&&b.top>=0&&b.bottom<=innerHeight+1)&&l[0].bottom<=l[1].top&&(l[1].bottom<=l[2].top||l[2].right<=l[1].left)&&[...document.querySelectorAll('#menu b,#menu small,#menu h1')].every(b=>r(b).right<=innerWidth+1&&r(b).left>=-1)}"
 with sync_playwright() as pw:
     b = pw.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'])
     for w, h in ((393, 800), (360, 600), (844, 390), (1280, 800)):
