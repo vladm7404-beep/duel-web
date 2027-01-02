@@ -2,6 +2,10 @@
 export const LANGS = [['en', 'English', 'EN'], ['ru', 'Русский', 'RU'], ['uk', 'Українська', 'UA'], ['fr', 'Français', 'FR'], ['es', 'Español', 'ES'], ['pt', 'Português', 'PT'], ['zh', '简体中文', '中文']];
 // русский | English | українська | français | 简体中文 | español | português
 const ROWS = [
+  ['Книга Создателя', 'Book of the Creator', 'Книга Творця', 'Livre du Créateur', '创造者之书', 'Libro del Creador', 'Livro do Criador'],
+  ['Навык «Длань Создателя». Что он делает, скрыто', 'Skill: Hand of the Creator. Its effect is hidden', 'Навичка «Долоня Творця». Що вона робить, приховано', 'Compétence : Main du Créateur. Son effet est caché', '技能：创造者之手。效果未知', 'Habilidad: Mano del Creador. Su efecto está oculto', 'Habilidade: Mão do Criador. O efeito está oculto'],
+  ['В этой книге хранится навык, который не смог освоить ни один из ныне живущих магов, покоряющих башню. Говорят, он принадлежал самому создателю башни.', 'This book holds a skill that no living mage climbing the tower has managed to master. They say it belonged to the creator of the tower.', 'У цій книзі зберігається навичка, яку не зміг опанувати жоден із нині живих магів, що підкорюють вежу. Кажуть, вона належала самому творцеві вежі.', 'Ce livre renferme une compétence qu’aucun mage vivant gravissant la tour n’a su maîtriser. On dit qu’elle appartenait au créateur de la tour.', '书中藏着一项技能，攀登高塔的在世法师无人能够掌握。据说它属于高塔的创造者。', 'Este libro guarda una habilidad que ningún mago vivo que asciende la torre ha logrado dominar. Dicen que perteneció al creador de la torre.', 'Este livro guarda uma habilidade que nenhum mago vivo que sobe a torre conseguiu dominar. Dizem que pertencia ao criador da torre.'],
+  ['Запечатана', 'Sealed', 'Запечатана', 'Scellé', '已封印', 'Sellado', 'Selado'],
   ['Арена', 'Arena', 'Арена', 'Arène', '竞技场', 'Arena', 'Arena'],
   ['Вернуться в зал', 'Back to the hall', 'Повернутися до зали', 'Retour au hall', '返回大厅', 'Volver a la sala', 'Voltar ao salão'],
   ['Скелет', 'Skeleton', 'Скелет', 'Squelette', '骷髅', 'Esqueleto', 'Esqueleto'],
